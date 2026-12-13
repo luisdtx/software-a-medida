@@ -29,6 +29,12 @@ const preguntasNegocio = [
   { area: 'Tesorería', p: '¿Llegaré con dinero a final de mes?' },
 ];
 const faqPortada = preguntas.filter((p) => p.portada);
+// Bloque "todo a medida" bajo la demo
+const aMedida = [
+  { icono: 'users', titulo: 'Para cualquier negocio o puesto', texto: 'Un bar, un taller, una tienda, un almacén, una flota o tu propio puesto de trabajo.' },
+  { icono: 'layout-dashboard', titulo: 'Con lo que tú pidas', texto: 'Los informes, indicadores, avisos y pantallas que necesites, y nada que te sobre.' },
+  { icono: 'plus', titulo: 'Crece cuando quieras', texto: '¿Se te ocurre algo nuevo? Lo añadimos. Los ajustes del día a día van en la cuota; lo grande te lo presupuestamos antes.' },
+];
 ---
 <Base
   titulo="Software a medida para pymes y trabajadores | Software a Medida"
@@ -41,12 +47,13 @@ const faqPortada = preguntas.filter((p) => p.portada);
     <div class="contenedor grid items-center gap-10 pb-14 pt-10 sm:pt-14 lg:grid-cols-[1.05fr_1fr] lg:gap-14 lg:pb-20 lg:pt-16">
       <div>
         <p class="mb-5 text-[0.95rem] font-semibold text-gris">
-          <span class="corchete" aria-hidden="true">[</span> Programas de gestión a medida para pymes y profesionales <span class="corchete" aria-hidden="true">]</span>
+          <span class="corchete" aria-hidden="true">[</span> Programas 100 % personalizados, para empresas y trabajadores <span class="corchete" aria-hidden="true">]</span>
         </p>
-        <h1 id="titular" class="titular-xl"><Marcado texto={sitio.marca.titular} /></h1>
+        <h1 id="titular" class="titular-xl lg:text-[clamp(3.4rem,4.6vw,5rem)]"><Marcado texto={sitio.marca.titular} /></h1>
         <p class="entradilla mt-6 max-w-xl">
-          Creamos el programa que tu negocio necesita y ningún programa estándar te da: tus costes, tus márgenes, tu stock
-          o tu flota, en un panel claro que abres desde el ordenador o el móvil.
+          Para cualquier negocio y cualquier puesto de trabajo. Nos cuentas qué quieres controlar o saber (costes, márgenes,
+          stock, turnos, flota o algo que no trae ningún programa) y lo creamos desde cero, solo para ti. ¿Mañana se te
+          ocurre algo más? <strong class="font-semibold text-tinta">También lo añadimos.</strong>
         </p>
         <div class="mt-8 grid gap-3 sm:flex sm:flex-wrap">
           <Boton href="/contacto/" tam="grande" icono="arrow-right">Cuéntame tu idea</Boton>
@@ -78,6 +85,29 @@ const faqPortada = preguntas.filter((p) => p.portada);
       </Encabezado>
       <div class="mt-12"><DemoPanel id="demo" /></div>
       <p class="mt-4 text-sm text-gris">Ejemplo con datos ficticios.</p>
+
+      <!-- Todo a medida: lo de arriba son solo ejemplos -->
+      <div class="mt-14 grid gap-10 rounded-tarjeta bg-tinta p-7 text-crema sm:p-10 lg:grid-cols-[1fr_1.15fr] lg:items-center lg:gap-14">
+        <div>
+          <h3 class="titular-l">Esto son solo ejemplos. El tuyo se crea <Marcado texto="[desde cero]" />.</h3>
+          <p class="mt-5 text-lg text-[#d9d1c5]">
+            No te adaptamos el programa de otro. Diseñamos el tuyo con tus datos, tus pantallas y tu forma de trabajar.
+            Si quieres controlarlo o entenderlo, se puede crear.
+          </p>
+          <div class="mt-8"><Boton href="/contacto/" icono="arrow-right">Cuéntame qué necesitas</Boton></div>
+        </div>
+        <ul class="grid gap-3">
+          {aMedida.map((x) => (
+            <li class="flex gap-4 rounded-2xl border border-white/10 p-5">
+              <span class="grid size-10 shrink-0 place-items-center rounded-xl bg-naranja text-tinta"><Icono nombre={x.icono} class="size-5" /></span>
+              <span>
+                <span class="block text-lg font-bold">{x.titulo}</span>
+                <span class="mt-1 block text-[#d9d1c5]">{x.texto}</span>
+              </span>
+            </li>
+          ))}
+        </ul>
+      </div>
     </div>
   </section>
 

@@ -9,14 +9,14 @@ const activo = (href: string) => ruta === href || (href !== '/' && ruta.startsWi
 <header class="sticky top-0 z-40 bg-crema/95 backdrop-blur-md border-b border-transparent transition-colors data-[sombra]:border-linea" data-cabecera>
   <div class="contenedor flex h-16 items-center justify-between gap-4 lg:h-[4.5rem]">
     <a href="/" class="shrink-0 rounded-md" aria-label="Software a Medida: ir al inicio">
-      <Logo class="h-[21px] w-auto sm:h-6 lg:h-[26px]" decorativo />
+      <Logo class="h-[21px] w-auto sm:h-6 xl:h-[26px]" decorativo />
     </a>
     <nav aria-label="Principal" class="hidden lg:block">
-      <ul class="flex items-center gap-1 text-[0.98rem] font-semibold">
+      <ul class="flex items-center gap-0.5 whitespace-nowrap text-[0.92rem] font-semibold xl:gap-1 xl:text-[0.98rem]">
         {menuPrincipal.map((e) => (
           <li>
             <a href={e.href} aria-current={activo(e.href) ? 'page' : undefined}
-              class="group/nav flex items-center rounded-lg px-2 py-2 hover:text-tinta">
+              class="group/nav flex items-center rounded-lg px-1.5 py-2 hover:text-tinta xl:px-2">
               <span class="corchete opacity-0 transition-opacity group-hover/nav:opacity-60 group-aria-[current=page]/nav:opacity-100" aria-hidden="true">[</span>
               <span class="px-0.5">{e.texto}</span>
               <span class="corchete opacity-0 transition-opacity group-hover/nav:opacity-60 group-aria-[current=page]/nav:opacity-100" aria-hidden="true">]</span>
@@ -26,7 +26,7 @@ const activo = (href: string) => ruta === href || (href !== '/' && ruta.startsWi
       </ul>
     </nav>
     <div class="flex items-center gap-2">
-      <div class="hidden sm:block"><Boton href="/contacto/" tam="peque">Cuéntame tu idea</Boton></div>
+      <div class="hidden whitespace-nowrap sm:block"><Boton href="/contacto/" tam="peque">Cuéntame tu idea</Boton></div>
       <button type="button" class="inline-flex size-11 items-center justify-center rounded-xl border-2 border-tinta lg:hidden"
         aria-expanded="false" aria-controls="menu-movil" data-menu-boton>
         <Icono nombre="menu" class="size-5" />
