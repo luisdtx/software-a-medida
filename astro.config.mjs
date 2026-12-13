@@ -11,7 +11,7 @@ const pendiente = (v) => /^\[[^\]]+\]$/.test(String(v).trim());
 const site = pendiente(cfg.web.dominio) ? 'https://www.dominio-pendiente.es' : cfg.web.dominio.replace(/\/$/, '');
 
 // Páginas que no deben aparecer en Google
-const privadas = ['/estilo/', '/gracias/', '/enlaces/', '/prueba/programa/', '/admin/'];
+const privadas = ['/estilo/', '/gracias/', '/404'];
 
 export default defineConfig({
   site,

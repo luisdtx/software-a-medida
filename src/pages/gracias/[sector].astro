@@ -1,13 +1,14 @@
 ---
 // Página que se ve tras pedir las plantillas o la prueba de un sector.
 // Sin programa de emails conectado: muestra los enlaces al momento.
-// Con Brevo o MailerLite: pide confirmar el email (doble confirmación).
+// Con Brevo o MailerLite: pide confirmar el email (doble confirmación); el email
+// de confirmación lleva después a /gracias/<sector>/descargas/.
 import { getCollection, type CollectionEntry } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import Boton from '../../components/ui/Boton.astro';
-import Icono from '../../components/ui/Icono.astro';
+import Recursos from '../../components/sector/Recursos.astro';
 import Marcado from '../../components/ui/Marcado.astro';
-import { sitio, pendiente, conDobleConfirmacion, enlaceWhatsApp } from '../../config';
+import { sitio, conDobleConfirmacion, enlaceWhatsApp } from '../../config';
 
 export async function getStaticPaths() {
   const sectores = await getCollection('sectores', (s) => s.data.estado === 'publicado');
@@ -16,12 +17,6 @@ export async function getStaticPaths() {
 interface Props { s: CollectionEntry<'sectores'> }
 const { s } = Astro.props;
 const d = s.data;
-const recursos = [
-  ...d.plantillas.map((p) => ({ id: p.id!, nombre: p.nombre, texto: p.resumen!, icono: p.icono ?? 'file-text', enlace: p.enlace! })),
-  ...(sitio.prueba.activa
-    ? [{ id: 'prueba', nombre: `Prueba gratis del programa (${sitio.prueba.dias} días)`, texto: `Una versión básica del programa de ${d.nombre.toLowerCase()} para que veas cómo funciona.`, icono: 'timer', enlace: d.automatica!.prueba }]
-    : []),
-];
 ---
 <Base titulo={`¡Hecho! Tus plantillas de ${d.nombre.toLowerCase()}`} descripcion="Gracias por pedir tus plantillas gratis." noindex
   ctaMovil={{ texto: 'Cuéntame tu idea', href: `/contacto/?tipo=empresa&sector=${s.id}` }}>
@@ -45,20 +40,7 @@ const recursos = [
         <p class="mb-5 text-[0.95rem] font-semibold text-gris"><span class="corchete">[</span> Gracias <span class="corchete">]</span></p>
         <h1 class="titular-xl"><Marcado texto="Aquí tienes lo que has [pedido]." /></h1>
         <p class="entradilla mt-6">Guarda esta página en favoritos para volver cuando quieras. Te llevas también el resto del kit: es todo gratis.</p>
-        <ul class="mt-10 grid gap-3">
-          {recursos.map((r) => (
-            <li data-recurso-item={r.id} class="flex flex-wrap items-center gap-4 rounded-2xl border border-linea bg-white p-5 data-[elegido]:border-tinta data-[elegido]:shadow-ventana sm:flex-nowrap">
-              <span class="grid size-11 shrink-0 place-items-center rounded-xl bg-arena"><Icono nombre={r.icono} class="size-5" /></span>
-              <span class="min-w-0 flex-1">
-                <span class="block font-semibold">{r.nombre} <span class="ml-1 hidden rounded-full bg-naranja px-2 py-0.5 align-middle text-[0.72rem] font-semibold text-tinta" data-etiqueta-elegido>Lo que has pedido</span></span>
-                <span class="block text-[0.92rem] text-gris">{r.texto}</span>
-              </span>
-              {pendiente(r.enlace)
-                ? <span class="rounded-xl border-2 border-dashed border-linea px-4 py-2.5 text-sm font-semibold text-gris">{r.enlace}</span>
-                : <Boton href={r.enlace} tam="peque" icono="arrow-up-right" externo>Abrir</Boton>}
-            </li>
-          ))}
-        </ul>
+        <Recursos s={s} />
       </>
     )}
 

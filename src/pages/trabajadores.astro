@@ -9,7 +9,7 @@ import Faq from '../components/secciones/Faq.astro';
 import CtaFinal from '../components/secciones/CtaFinal.astro';
 import { sitio, precios, etiquetaIva, enlaceWhatsApp } from '../config';
 import { preguntas } from '../data/faq';
-import { faqPage, migas } from '../lib/schema';
+import { faqPage, migas, servicio } from '../lib/schema';
 
 const t = precios.trabajadores;
 const puestos = [
@@ -33,9 +33,10 @@ const incluye = [
   ...(!sitio.condiciones.permanencia ? ['Sin permanencia'] : []),
 ];
 ---
-<Base titulo="Programa a medida para trabajadores: organiza tu trabajo a tu manera"
-  descripcion={`Tu propio programa para trabajar mejor: seguimiento, indicadores y menos tareas repetitivas. Para jefes de almacén, encargados, comerciales y administrativos. ${t.puesta.principal} + ${t.cuota.principal}/mes.`}
-  datosEstructurados={[migas([{ nombre: 'Para trabajadores', ruta: '/trabajadores/' }]), faqPage(faq)]}
+<Base titulo="Programa a medida para trabajadores"
+  imagen="/og/trabajadores.png"
+  descripcion={`Tu propio programa para trabajar mejor: seguimiento, indicadores y menos Excel. Para jefes de almacén, encargados, comerciales y administrativos.`}
+  datosEstructurados={[migas([{ nombre: 'Para trabajadores', ruta: '/trabajadores/' }]), faqPage(faq), servicio()]}
   ctaMovil={{ texto: 'Cuéntame tu idea', href: '/contacto/?tipo=trabajador' }}>
 
   <section aria-labelledby="titular">

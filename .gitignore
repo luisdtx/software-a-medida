@@ -4,3 +4,5 @@ dist/
 vista-previa/
 .DS_Store
 *.log
+netlify/generado/
+.netlify/

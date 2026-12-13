@@ -5,10 +5,8 @@ export const GET: APIRoute = ({ site }) =>
     [
       'User-agent: *',
       'Allow: /',
-      'Disallow: /admin/',
       'Disallow: /gracias/',
       'Disallow: /estilo/',
-      'Disallow: /prueba/programa/',
       '',
       `Sitemap: ${new URL('sitemap-index.xml', site).href}`,
       '',

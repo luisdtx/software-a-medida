@@ -16,7 +16,7 @@ import HeroVisual from '../components/portada/HeroVisual.astro';
 import Sectores from '../components/portada/Sectores.astro';
 import { sitio, precios, enlaceInstagram } from '../config';
 import { preguntas } from '../data/faq';
-import { organizacion, webSite, servicio } from '../lib/schema';
+import { organizacion, webSite, servicio, faqPage } from '../lib/schema';
 
 const preguntasNegocio = [
   { area: 'Costes', p: '¿Cuánto me cuesta de verdad cada servicio que hago?' },
@@ -33,8 +33,8 @@ const faqPortada = preguntas.filter((p) => p.portada);
 <Base
   titulo="Software a medida para pymes y trabajadores | Software a Medida"
   tituloCompleto
-  descripcion="Programas de gestión a medida para pymes y trabajadores: costes, márgenes, stock, personal o flota. Empieza gratis con las plantillas de tu sector y prueba el programa. Online para toda España."
-  datosEstructurados={[organizacion(), webSite(), servicio()]}
+  descripcion="Programas de gestión a medida para pymes y trabajadores: costes, márgenes, stock, personal o flota. Plantillas gratis por sector. 100 % online en toda España."
+  datosEstructurados={[organizacion(), webSite(), servicio(), faqPage(faqPortada)]}
 >
   <!-- ============ PORTADA ============ -->
   <section class="relative overflow-hidden" aria-labelledby="titular">

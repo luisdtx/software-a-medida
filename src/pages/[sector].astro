@@ -29,7 +29,7 @@ const demo = demoPorId(s.id);
 const e = precios.empresas;
 const dias = sitio.prueba.dias;
 ---
-<Base titulo={d.seo!.titulo} descripcion={d.seo!.descripcion} tituloCompleto
+<Base titulo={d.seo!.titulo} descripcion={d.seo!.descripcion} tituloCompleto imagen={`/og/${s.id}.png`}
   ctaMovil={{ texto: 'Plantillas gratis', href: '#descarga' }}
   datosEstructurados={[migas([{ nombre: d.nombre, ruta: `/${s.id}/` }]), faqPage(faq), servicio()]}>
 

@@ -20,7 +20,7 @@ const e = precios.empresas, t = precios.trabajadores, c = sitio.condiciones, pr 
       <tr><td>Trabajadores por cuenta ajena</td><td>{t.puesta.principal} {etiquetaIva(t.puesta)} ({t.puesta.detalle})</td><td>{t.cuota.principal} {etiquetaIva(t.cuota)} ({t.cuota.detalle})</td></tr>
     </tbody>
   </table>
-  <p>El IVA aplicado es el {sitio.precios.iva} %. Forma de pago: {c.forma_de_pago}. La cuota se paga por meses [ADELANTADOS / VENCIDOS: DECIDIR].</p>
+  <p>El IVA aplicado es el {sitio.precios.iva} %. Forma de pago: {c.forma_de_pago}. La cuota se paga [POR ADELANTADO O A MES VENCIDO], cada mes.</p>
 
   <h3>Qué incluye la puesta en marcha</h3>
   <p>Entender tu idea, diseñar el programa{c.boceto_gratis ? ' (con un boceto previo gratuito)' : ''}, crearlo, cargar tus datos iniciales (si usas nuestras plantillas, los pasamos nosotros) y explicarte cómo se usa. El programa queda completo según lo acordado por escrito antes de empezar.</p>
@@ -55,10 +55,10 @@ const e = precios.empresas, t = precios.trabajadores, c = sitio.condiciones, pr 
   <p>Si eres trabajador por cuenta ajena y tu programa usa datos de tu empresa, eres responsable de contar con su permiso.</p>
 
   <h2>{pr.activa ? '8' : '7'}. Propiedad del programa</h2>
-  <p>[DECIDIR: el cliente tiene derecho de uso del programa mientras la cuota esté activa, y {sitio.marca.nombre} conserva la propiedad del código y de las piezas comunes que usa en todos los programas.]</p>
+  <p>[DECIDIR PROPIEDAD DEL PROGRAMA] Propuesta: el cliente tiene derecho a usar su programa mientras la cuota esté activa, y {sitio.marca.nombre} conserva la propiedad del código y de las piezas comunes que usa en todos los programas. Los datos son siempre del cliente.</p>
 
   <h2>{pr.activa ? '9' : '8'}. Responsabilidad</h2>
-  <p>Ponemos todos los medios razonables para que tu programa funcione bien y esté disponible, con copias de seguridad automáticas. No respondemos de interrupciones causadas por terceros (proveedores de internet o de la nube) ni de las decisiones que tomes con la información del programa. [LÍMITE DE RESPONSABILIDAD: REVISAR]</p>
+  <p>Ponemos todos los medios razonables para que tu programa funcione bien y esté disponible, con copias de seguridad automáticas. No respondemos de interrupciones causadas por terceros (proveedores de internet o de la nube) ni de las decisiones que tomes con la información del programa. [REVISAR LÍMITE DE RESPONSABILIDAD]</p>
 
   <h2>{pr.activa ? '10' : '9'}. Cambios en las condiciones o en los precios</h2>
   <p>Si cambiamos los precios o estas condiciones, te avisaremos por email con al menos 30 días de antelación. Si no estás de acuerdo, podrás darte de baja sin coste antes de que se apliquen.</p>

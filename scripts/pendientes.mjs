@@ -3,7 +3,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 const carpetas = ['src', 'public/admin'];
-const patron = /\[(?=[^\]]*[A-ZÁÉÍÓÚÑ]{3})[A-ZÁÉÍÓÚÑ0-9 @/_.,()-]{3,}\]/g;
+const patron = /\[(?=[^\]]*[A-ZÁÉÍÓÚÑ]{3})[A-ZÁÉÍÓÚÑ0-9 @/_.,:()-]{3,}\]/g;
 const hallados = new Map();
 function recorrer(dir) {
   if (!fs.existsSync(dir)) return;
