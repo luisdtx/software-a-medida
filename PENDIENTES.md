@@ -27,6 +27,8 @@ Las plantillas interactivas y la prueba de 7 días las preparas tú aparte. Cuan
 | `[ENLACE PRUEBA RESTAURACIÓN]` | Enlace a la prueba de 7 días del programa | ídem → `automatica.prueba` |
 | `[VÍDEO DEMO RESTAURACIÓN]` | Enlace de YouTube del vídeo de demo (vale un Short) | ídem → `automatica.video` |
 
+**Trabajadores (decisión pendiente):** la página `/trabajadores/` ofrece probar el programa 7 días. Antes de publicar, o preparas una prueba por puesto (como la de restauración) o quito esa mención y se quedan la demo de la web, las plantillas y el boceto gratis. Las plantillas para trabajadores también están pendientes de que apruebes la lista.
+
 ## 3. Datos legales (los revisará tu gestoría o tu abogado)
 
 | Marcador | Qué poner |
