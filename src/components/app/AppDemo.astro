@@ -1,6 +1,7 @@
 ---
 // Programa de ejemplo completo: barra superior, menú de módulos y pantallas.
 // Los módulos con pantalla se pueden abrir; el resto se ven en el menú como en un programa real.
+// Debajo, más módulos que se pueden pedir y un botón para añadir el que el cliente necesite.
 import Icono from '../ui/Icono.astro';
 import VistaDemo from './VistaDemo.astro';
 import { PERIODO, type SectorDemo } from '../../data/demo';
@@ -8,9 +9,7 @@ interface Props { sector: SectorDemo; id: string; inicial?: string; class?: stri
 const { sector, id, inicial, class: clase } = Astro.props;
 const conVista = sector.modulos.filter((m) => m.vista);
 const ini = conVista.find((m) => m.id === inicial)?.id ?? conVista[0].id;
-const general = [
-  { n: 'Ventas', i: 'chart-line' }, { n: 'Compras', i: 'shopping-cart' }, { n: 'Informes', i: 'file-text' }, { n: 'Ajustes', i: 'sliders-horizontal' },
-];
+const pedir = `/contacto/?tipo=empresa&sector=${sector.id}`;
 ---
 <figure class:list={['overflow-hidden rounded-[1.25rem] border border-linea bg-white text-left shadow-ventana', clase]}>
   <div class="flex h-14 items-center gap-3 border-b border-linea bg-white px-3 sm:px-4">
@@ -52,13 +51,20 @@ const general = [
           </span>
         ))}
       </div>
-      <div class="mt-6 hidden lg:block" aria-hidden="true">
-        <p class="px-3 pb-2 text-[0.7rem] font-semibold uppercase tracking-wider text-gris">General</p>
-        {general.map((g) => (
-          <span class="flex min-h-10 items-center gap-2.5 rounded-lg px-3 text-[0.86rem] text-gris">
-            <Icono nombre={g.i} class="size-4 shrink-0" />{g.n}
-          </span>
-        ))}
+      <div class="mt-6 hidden lg:block">
+        <p class="px-3 pb-2 text-[0.7rem] font-semibold uppercase tracking-wider text-gris">Más módulos que puedes pedir</p>
+        <ul>
+          {sector.masModulos.map((m) => (
+            <li class="flex min-h-9 items-center gap-2.5 px-3 text-[0.84rem] text-gris">
+              <Icono nombre={m.icono} class="size-4 shrink-0 opacity-70" />{m.nombre}
+            </li>
+          ))}
+        </ul>
+      </div>
+      <div class="px-3 pb-3 lg:mt-3 lg:p-0">
+        <a href={pedir} class="flex min-h-11 items-center gap-2.5 rounded-lg border border-dashed border-naranja-tinta/60 px-3 text-[0.86rem] font-semibold text-naranja-tinta transition-colors hover:bg-white lg:min-h-10">
+          <Icono nombre="circle-plus" class="size-4 shrink-0" />Añadir más módulos
+        </a>
       </div>
     </div>
 

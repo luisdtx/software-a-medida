@@ -39,6 +39,8 @@ export interface VistaDemo {
 export interface ModuloDemo { id: string; nombre: string; icono: string; vista?: VistaDemo }
 export interface SectorDemo {
   id: string; nombre: string; empresa: string; buscar: string; avisos: number; modulos: ModuloDemo[];
+  /** Otros módulos que se pueden pedir (se ven en el menú, sin pantalla) */
+  masModulos: { nombre: string; icono: string }[];
 }
 
 const estado = (estado: Nivel, texto: string): Celda => ({ estado, texto });
@@ -87,6 +89,14 @@ const restauracion: SectorDemo = {
   empresa: 'Tu restaurante',
   buscar: 'Buscar plato, proveedor…',
   avisos: 4,
+  masModulos: [
+    { nombre: 'Compras y proveedores', icono: 'shopping-cart' },
+    { nombre: 'Ventas por día y turno', icono: 'chart-no-axes-column' },
+    { nombre: 'Reservas y ocupación', icono: 'calendar-check' },
+    { nombre: 'Inventario de almacén', icono: 'warehouse' },
+    { nombre: 'Caja y tesorería', icono: 'banknote' },
+    { nombre: 'Qué platos promocionar', icono: 'book-open-text' },
+  ],
   modulos: [
     {
       id: 'escandallo', nombre: 'Escandallo', icono: 'chef-hat',
@@ -274,6 +284,14 @@ const talleres: SectorDemo = {
   empresa: 'Tu taller',
   buscar: 'Buscar matrícula, cliente…',
   avisos: 4,
+  masModulos: [
+    { nombre: 'Presupuestos aceptados', icono: 'file-text' },
+    { nombre: 'Productividad por mecánico', icono: 'user-check' },
+    { nombre: 'Clientes y vehículos', icono: 'car' },
+    { nombre: 'Cobros pendientes', icono: 'hand-coins' },
+    { nombre: 'Compras a proveedores', icono: 'shopping-cart' },
+    { nombre: 'Garantías y reclamaciones', icono: 'shield-alert' },
+  ],
   modulos: [
     { id: 'hora', nombre: 'Coste de la hora', icono: 'clock' },
     {
@@ -334,6 +352,14 @@ const tiendas: SectorDemo = {
   empresa: 'Tu tienda',
   buscar: 'Buscar artículo, referencia…',
   avisos: 4,
+  masModulos: [
+    { nombre: 'Compras y pedidos', icono: 'shopping-cart' },
+    { nombre: 'Inventario', icono: 'warehouse' },
+    { nombre: 'Clientes y fidelización', icono: 'star' },
+    { nombre: 'Rebajas y promociones', icono: 'tags' },
+    { nombre: 'Objetivos de venta', icono: 'target' },
+    { nombre: 'Caja diaria', icono: 'banknote' },
+  ],
   modulos: [
     { id: 'margen', nombre: 'Margen por producto', icono: 'percent' },
     {
@@ -408,6 +434,14 @@ const transporte: SectorDemo = {
   empresa: 'Tu empresa de transporte',
   buscar: 'Buscar camión, cliente, viaje…',
   avisos: 4,
+  masModulos: [
+    { nombre: 'Chóferes y horas', icono: 'users' },
+    { nombre: 'Viajes y rutas', icono: 'map' },
+    { nombre: 'Facturación y cobros', icono: 'receipt' },
+    { nombre: 'Peajes y dietas', icono: 'wallet' },
+    { nombre: 'Tacógrafo y descansos', icono: 'clock' },
+    { nombre: 'Seguros y vencimientos', icono: 'shield-check' },
+  ],
   modulos: [
     {
       id: 'camiones', nombre: 'Coste y margen por camión', icono: 'truck',
