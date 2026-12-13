@@ -55,6 +55,133 @@ CSS = r"""
 .grafico-dias text{font-family:var(--fuente);fill:var(--gris);font-size:11px}
 .solo-lectura .campo,.solo-lectura button.btn,.solo-lectura .btn-linea,.solo-lectura .quitar{pointer-events:none;opacity:.55}
 @media print{.dias,.estado-guardado,.cab-der{display:none !important}}
+
+/* ===== Ventana de programa, igual que la demo de la web ===== */
+body{background:#FAF7F2}
+.pagina{max-width:1280px;margin:0 auto;padding:20px}
+.app{background:#fff;border:1px solid var(--linea);border-radius:20px;overflow:hidden;box-shadow:0 1px 0 rgb(23 20 15 / .04),0 12px 40px -12px rgb(23 20 15 / .18)}
+.topbar{display:flex;align-items:center;gap:12px;height:56px;border-bottom:1px solid var(--linea);padding:0 16px;background:#fff}
+.tb-marca{display:flex;align-items:center;gap:8px;min-width:0;width:12.25rem;flex:none;font-weight:600;font-size:.875rem}
+.tb-marca img{width:26px;height:26px;border-radius:6px;flex:none}
+.tb-marca span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tb-der{margin-left:auto;display:flex;gap:8px;align-items:center;min-width:0}
+.pill-prueba{border-radius:99px;border:1px solid rgb(242 84 13 / .35);background:#FFF6F0;color:#B93A06;padding:4px 10px;font-size:.75rem;font-weight:600;white-space:nowrap}
+#guardado{font-size:.78rem;color:var(--gris);white-space:nowrap}
+.tb-btn{display:inline-flex;align-items:center;gap:6px;height:36px;border:1px solid var(--linea);border-radius:8px;padding:0 12px;font-size:.82rem;font-weight:500;background:#fff;color:var(--tinta);cursor:pointer}
+.tb-btn:hover{border-color:var(--tinta)}
+.tb-btn svg{width:16px;height:16px;color:var(--gris)}
+.avatar{width:36px;height:36px;border-radius:99px;background:var(--tinta);color:#FAF7F2;display:grid;place-items:center;font-size:.72rem;font-weight:700;flex:none}
+.app-cuerpo{display:grid;grid-template-columns:13.75rem minmax(0,1fr)}
+.lateral{background:#FBF9F6;border-right:1px solid var(--linea);padding:16px 12px}
+.lat-tit{padding:0 12px 8px;font-size:.7rem;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--gris);margin:0}
+.lat-mods{display:flex;flex-direction:column;gap:4px;padding:0;margin:0;max-width:none;overflow:visible}
+.lateral .pestana{display:flex;align-items:center;gap:10px;min-height:40px;border-radius:8px;padding:0 12px;text-align:left;font-size:.86rem;font-weight:500;color:var(--gris);border:0;background:none;white-space:nowrap}
+.lateral .pestana:hover{background:#fff;color:var(--tinta)}
+.lateral .pestana[aria-selected="true"]{background:#fff;color:var(--tinta);font-weight:600;box-shadow:0 0 0 1px var(--linea);border-bottom:0}
+.lateral .pestana.venta[aria-selected="false"]{color:#B93A06}
+.lateral svg{width:16px;height:16px;flex:none}
+.lat-mas{list-style:none;margin:0;padding:0}
+.lat-mas li{display:flex;align-items:center;gap:10px;min-height:36px;padding:0 12px;font-size:.84rem;color:var(--gris)}
+.lat-mas svg{opacity:.7}
+.lat-anadir{display:flex;align-items:center;gap:10px;min-height:40px;border:1px dashed rgb(185 58 6 / .6);border-radius:8px;padding:0 12px;font-size:.86rem;font-weight:600;color:#B93A06;text-decoration:none;margin-top:12px}
+.lat-anadir:hover{background:#fff}
+.lat-prueba{margin-top:20px;padding:12px;border-radius:10px;background:#fff;border:1px solid var(--linea);font-size:.8rem;color:var(--gris);line-height:1.45}
+.lat-prueba strong{color:var(--tinta)}
+.lat-prueba a{color:var(--tinta);font-weight:600;text-decoration-color:var(--naranja);text-decoration-thickness:2px;text-underline-offset:3px}
+.contenido{background:#FDFCFA;padding:24px;min-width:0;max-width:none;margin:0}
+.vista-cab{margin-bottom:18px}
+.miga{display:flex;align-items:center;gap:4px;font-size:.78rem;color:var(--gris);margin:0}
+.miga svg{width:12px;height:12px}
+.vista-tit{font-size:1.25rem;font-weight:700;letter-spacing:-.02em;margin:4px 0 0;line-height:1.2}
+.vista-meta{font-size:.8rem;color:var(--gris);margin:4px 0 0}
+/* Pregunta y respuesta */
+.pregunta{border:1px solid rgb(242 84 13 / .3);background:#FFF6F0;border-radius:12px;padding:20px;margin:0 0 16px}
+.preg-etq{display:flex;gap:6px;align-items:center;font-size:.78rem;font-weight:600;color:#B93A06;margin:0}
+.preg-etq svg{width:16px;height:16px}
+.preg-tit{font-size:1.125rem;font-weight:700;margin:4px 0 0;letter-spacing:-.01em}
+.preg-resp{font-size:.94rem;margin:8px 0 0;line-height:1.6;max-width:none}
+.preg-resp a{color:var(--tinta);text-decoration-color:var(--naranja);text-decoration-thickness:2px}
+.pregunta .progreso{background:#fff;border:1px solid rgb(242 84 13 / .2)}
+/* Indicadores */
+.kpis,.cifras{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;border:0;margin:0 0 16px}
+.kpi,.cifras > div,.cifras > div + div{background:#fff;border:1px solid var(--linea);border-radius:12px;padding:14px 16px}
+.kpi-etq,.cifras span{font-size:.82rem;color:var(--gris);margin:0;display:block}
+.kpi-val,.cifras strong{font-size:1.55rem;font-weight:600;letter-spacing:-.02em;margin:4px 0 0;line-height:1.15;display:block}
+.kpi-per{font-size:.78rem;color:var(--gris);margin:6px 0 0}
+/* Bloques */
+.bloques{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.caja,.bloque{background:#fff;border:1px solid var(--linea);border-radius:12px;padding:20px;min-width:0}
+.bloque + .bloque,.dos-col + .bloque,.bloque + .dos-col,.alta + .bloque,.alta + .dos-col{margin-top:16px}
+.dos-col{gap:16px}
+.caja.completo{grid-column:1/-1}
+.caja-cab{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.caja-tit,.bloque h2,.cab-tabla h2{font-size:.875rem;font-weight:600;margin:0;letter-spacing:0}
+.bloque > p.intro{font-size:.84rem;margin:4px 0 14px}
+.caja-nota{font-size:.75rem;color:var(--gris);margin:0}
+#grafico-ventas{margin-top:12px}
+/* Avisos como en la demo */
+.avisos-lista{list-style:none;margin:12px 0 0;padding:0}
+.avisos-lista li{display:flex;gap:12px;padding:10px 0;border-top:1px solid rgb(229 221 209 / .8)}
+.avisos-lista li:first-child{border-top:0;padding-top:0}
+.av-ico{width:28px;height:28px;border-radius:8px;display:grid;place-items:center;flex:none;margin-top:2px}
+.av-ico svg{width:16px;height:16px}
+.av-alto{background:#FBEAE8;color:#B3261E}.av-medio{background:#FDF2DC;color:#8A5300}.av-ok{background:#E6F2EA;color:#1D6B3A}
+.av-tit{font-size:.86rem;font-weight:600;margin:0;line-height:1.35}
+.av-tit a{font-weight:500;color:var(--gris);margin-left:4px}
+.av-det{font-size:.8rem;color:var(--gris);margin:2px 0 0;line-height:1.35}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+/* Tablas como en la demo */
+.tabla-demo,.tabla,.tabla-lineas{width:100%;border-collapse:collapse;font-size:.875rem}
+.tabla-demo{margin-top:12px}
+.tabla-demo th,.tabla th,.tabla-lineas th{font-size:.78rem;color:var(--gris);font-weight:500;text-align:left;padding:0 12px 8px 0;border-bottom:1px solid var(--linea);white-space:nowrap}
+.tabla-demo td{padding:10px 12px 10px 0;border-bottom:1px solid rgb(229 221 209 / .7);white-space:nowrap}
+.tabla-demo tr:last-child td{border-bottom:0}
+.tabla-demo td:first-child{font-weight:600}
+.tabla td,.tabla-lineas td{border-top:0;border-bottom:1px solid rgb(229 221 209 / .7)}
+.dcha{text-align:right !important}
+.estado{display:inline-flex;align-items:center;gap:6px;border-radius:99px;padding:2px 8px;font-size:.75rem;font-weight:600;white-space:nowrap}
+.estado i{width:6px;height:6px;border-radius:99px;background:currentColor}
+.e-ok{background:#E6F2EA;color:#1D6B3A}.e-medio{background:#FDF2DC;color:#8A5300}.e-alto{background:#FBEAE8;color:#B3261E}
+/* Campos y botones como en la web */
+.campo{border:2px solid var(--linea);border-radius:12px;min-height:44px;padding:8px 12px}
+.campo:hover{border-color:rgb(23 20 15 / .3)}
+.campo:focus{border-color:var(--tinta);outline:none}
+.tabla .campo,.tabla-lineas .campo,.cuadrante .campo{min-height:38px;border-radius:10px;padding:6px 10px}
+.btn{border-radius:12px;min-height:44px;padding:0 18px}
+.btn-linea{border-radius:12px}
+/* Ficha de plato dentro del programa */
+.lista,.ficha{border-radius:12px}
+.aviso{border-radius:12px;margin-bottom:16px}
+/* Pantallas de acceso */
+.pantallas .pantalla{border-radius:20px;box-shadow:0 1px 0 rgb(23 20 15 / .04),0 12px 40px -12px rgb(23 20 15 / .18)}
+.pagina > footer{padding:18px 4px 0;margin:0;max-width:none}
+.pantalla p a{color:var(--tinta);font-weight:600;text-decoration-color:var(--naranja);text-decoration-thickness:2px;text-underline-offset:3px}
+.pantalla a.btn{text-decoration:none;display:inline-flex;align-items:center}
+/* Móvil */
+@media (max-width:1024px){
+  .app-cuerpo{grid-template-columns:minmax(0,1fr)}
+  .lateral{border-right:0;border-bottom:1px solid var(--linea);padding:8px 12px}
+  .lateral > .lat-tit,.lat-extra{display:none}
+  .lat-mods{flex-direction:row;overflow-x:auto;scrollbar-width:none}
+  .lat-mods::-webkit-scrollbar{display:none}
+  .lateral .pestana{flex:none;min-height:44px}
+}
+@media (max-width:820px){
+  .kpis,.cifras{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .bloques{grid-template-columns:minmax(0,1fr)}
+  .tb-marca{width:auto;flex:1 1 0;min-width:0}
+  .tb-der{flex:none}
+  .tb-btn span,#guardado,.avatar{display:none}
+  .tb-btn{padding:0 9px}
+  .pill-prueba{font-size:.7rem;padding:3px 8px}
+}
+@media (max-width:520px){
+  .pagina{padding:8px}
+  .contenido{padding:14px}
+  .app{border-radius:14px}
+  .kpi-val,.cifras strong{font-size:1.25rem}
+}
+@media print{.topbar,.lateral,.pagina > footer{display:none !important}.app{border:0;box-shadow:none}.app-cuerpo{display:block}}
 """
 
 HTML = r"""<!DOCTYPE html>
@@ -69,38 +196,43 @@ __CSS__
 </style>
 </head>
 <body>
-<header class="cabecera">
-  <div class="cabecera-in">
-    <div>
-      <p class="marca"><a href="/">Software a Medida</a> &nbsp;/&nbsp; Prueba gratis del programa de restauración</p>
-      <h1 class="titulo" id="titulo">Tu programa de restauración</h1>
-    </div>
-    <div class="cab-der oculto" id="cab-der">
-      <span class="dias" id="dias"></span>
-      <span class="estado-guardado" id="guardado" aria-live="polite"></span>
-      <button class="btn-claro" id="descargar" type="button">Descargar mis datos</button>
+<div class="pagina">
+<div class="app oculto" id="app-shell">
+  <div class="topbar">
+    <div class="tb-marca"><img src="/marca/icono.svg" alt="" width="26" height="26"><span id="titulo">Tu restaurante</span></div>
+    <div class="tb-der">
+      <span class="pill-prueba" id="dias"></span>
+      <span id="guardado" aria-live="polite"></span>
+      <button class="tb-btn" id="descargar" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3" /> <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /> <path d="m7 10 5 5 5-5" /></svg><span>Descargar mis datos</span></button>
+      <span class="avatar" aria-hidden="true">TU</span>
     </div>
   </div>
-  <nav class="pestanas oculto" role="tablist" aria-label="Secciones" id="nav">
-    <button class="pestana" role="tab" data-ir="inicio" aria-selected="true">Inicio</button>
-    <button class="pestana" role="tab" data-ir="ventas" aria-selected="false">Ventas</button>
-    <button class="pestana" role="tab" data-ir="carta" aria-selected="false">Carta</button>
-    <button class="pestana" role="tab" data-ir="ingredientes" aria-selected="false">Ingredientes</button>
-    <button class="pestana" role="tab" data-ir="mermas" aria-selected="false">Mermas</button>
-    <button class="pestana" role="tab" data-ir="equipo" aria-selected="false">Equipo</button>
-    <button class="pestana" role="tab" data-ir="gastos" aria-selected="false">Gastos y ajustes</button>
-    <button class="pestana venta" role="tab" data-ir="medida" aria-selected="false">Tu programa a medida</button>
-  </nav>
-</header>
-<div class="prueba oculto" role="note" id="franja">
-  <div class="prueba-in">
-    <span id="franja-texto"></span>
-    <span>Es una versión básica: el tuyo se hace a tu manera y con todo lo que necesites. <a href="#" data-ir-link="medida">Ver qué cambia</a></span>
-  </div>
-</div>
-
-<main id="app">
-  <div class="pantalla" id="cargando"><p>Cargando tu programa…</p></div>
+  <div class="app-cuerpo">
+    <aside class="lateral">
+      <p class="lat-tit">Módulos</p>
+      <nav class="lat-mods" role="tablist" aria-label="Módulos del programa" id="nav">
+        <button class="pestana" role="tab" data-ir="inicio" aria-selected="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="7" height="9" x="3" y="3" rx="1" /> <rect width="7" height="5" x="14" y="3" rx="1" /> <rect width="7" height="9" x="14" y="12" rx="1" /> <rect width="7" height="5" x="3" y="16" rx="1" /></svg>Inicio</button>
+        <button class="pestana" role="tab" data-ir="ventas" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21v-6" /> <path d="M12 21V3" /> <path d="M19 21V9" /></svg>Ventas</button>
+        <button class="pestana" role="tab" data-ir="carta" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 11v5" /> <path d="M14 11v5" /> <path d="M6 12.65c0-.457-.316-.844-.727-1.041A4 4 0 0 1 7.52 4.034a1.53 1.53 0 0 0 1.367-.547 4 4 0 0 1 6.225 0 1.53 1.53 0 0 0 1.367.547 4 4 0 0 1 2.248 7.575c-.411.197-.727.584-.727 1.04V19a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2z" /> <path d="M6 16h12" /></svg>Escandallo</button>
+        <button class="pestana" role="tab" data-ir="ingredientes" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z" /> <path d="M12 22V12" /> <polyline points="3.29 7 12 12 20.71 7" /> <path d="m7.5 4.27 9 5.15" /></svg>Ingredientes</button>
+        <button class="pestana" role="tab" data-ir="mermas" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 11v6" /> <path d="M14 11v6" /> <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6" /> <path d="M3 6h18" /> <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" /></svg>Mermas</button>
+        <button class="pestana" role="tab" data-ir="equipo" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /> <path d="M16 3.128a4 4 0 0 1 0 7.744" /> <path d="M22 21v-2a4 4 0 0 0-3-3.87" /> <circle cx="9" cy="7" r="4" /></svg>Equipo y turnos</button>
+        <button class="pestana" role="tab" data-ir="gastos" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 5H3" /> <path d="M12 19H3" /> <path d="M14 3v4" /> <path d="M16 17v4" /> <path d="M21 12h-9" /> <path d="M21 19h-5" /> <path d="M21 5h-7" /> <path d="M8 10v4" /> <path d="M8 12H3" /></svg>Gastos y ajustes</button>
+        <button class="pestana venta" role="tab" data-ir="medida" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z" /> <path d="M20 2v4" /> <path d="M22 4h-4" /> <circle cx="4" cy="20" r="2" /></svg>Tu programa a medida</button>
+      </nav>
+      <div class="lat-extra">
+        <p class="lat-tit" style="margin-top:22px">Más módulos que puedes pedir</p>
+        <ul class="lat-mas">
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m2.05 2.05 1.099-.028a1 1 0 0 1 1.008.815l2.69 14.347A1 1 0 0 0 7.83 18H18" /> <path d="M4.563 5h16.435a1 1 0 0 1 .981 1.204l-1.026 6.226A2 2 0 0 1 18.962 14H6.25" /> <circle cx="18" cy="20" r="2" /> <circle cx="8" cy="20" r="2" /></svg>Compras y proveedores</li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2v3" /> <path d="M16 2v3" /> <rect x="3" y="3" width="18" height="18" rx="2" /> <path d="M3 9h18" /> <path d="m9 15 2 2 4-4" /></svg>Reservas y ocupación</li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 21V10a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1v11" /> <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 1.132-1.803l7.95-3.974a2 2 0 0 1 1.837 0l7.948 3.974A2 2 0 0 1 22 8z" /> <path d="M6 13h12" /> <path d="M6 17h12" /></svg>Inventario de almacén</li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="20" height="12" x="2" y="6" rx="2" /> <circle cx="12" cy="12" r="2" /> <path d="M6 12h.01M18 12h.01" /></svg>Caja y tesorería</li>
+        </ul>
+        <a class="lat-anadir" href="/contacto/?tipo=empresa&amp;sector=restauracion"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10" /> <path d="M8 12h8" /> <path d="M12 8v8" /></svg>Añadir más módulos</a>
+        <div class="lat-prueba" id="franja"><span id="franja-texto"></span> Es una versión básica: el tuyo se hace a tu manera y con todo lo que necesites. <a href="#" data-ir-link="medida">Ver qué cambia</a></div>
+      </div>
+    </aside>
+    <main class="contenido" id="app">
 
   <div class="aviso oculto" id="aviso-ejemplo">
     <p>Tu programa viene con datos de ejemplo de un bar para que veas cómo funciona. Cuando quieras, bórralos y empieza con los tuyos.</p>
@@ -109,19 +241,19 @@ __CSS__
 
   <!-- INICIO -->
   <section class="vista" data-vista="inicio" hidden>
-    <div class="bloque">
-      <div class="destacado" id="hero-inicio" aria-live="polite"></div>
-      <h3 class="sub">Ventas de cada día este mes</h3>
-      <div id="grafico-ventas"></div>
-    </div>
-    <div class="dos-col">
-      <div class="bloque"><h2>Avisos</h2><ul class="avisos-lista" id="avisos"></ul></div>
-      <div class="bloque" style="margin-top:0"><h2>Este mes, en números</h2><div class="cifras cifras-2" id="cifras-inicio"></div></div>
+    <div class="vista-cab"><p class="miga">Restauración<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg>Inicio</p><h2 class="vista-tit">Cómo va el mes</h2><p class="vista-meta">Se actualiza solo con lo que apuntas en cada módulo.</p></div>
+    <div class="pregunta" id="hero-inicio" aria-live="polite"></div>
+    <div class="kpis" id="cifras-inicio"></div>
+    <div class="bloques">
+      <div class="caja completo"><p class="caja-tit">Ventas de cada día este mes</p><div id="grafico-ventas"></div></div>
+      <div class="caja"><div class="caja-cab"><p class="caja-tit">Avisos</p><p class="caja-nota" id="avisos-n"></p></div><ul class="avisos-lista" id="avisos"></ul></div>
+      <div class="caja"><p class="caja-tit">Los platos que menos te dejan</p><div id="peores-platos"></div></div>
     </div>
   </section>
 
   <!-- VENTAS -->
   <section class="vista" data-vista="ventas" hidden>
+    <div class="vista-cab"><p class="miga">Restauración<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg>Ventas</p><h2 class="vista-tit">Ventas por día</h2><p class="vista-meta">El total de cada día, con IVA.</p></div>
     <form class="bloque alta" id="f-venta" autocomplete="off">
       <h2>Apuntar la venta del día</h2>
       <p class="intro">El total de la caja de hoy, con IVA. Si ya habías apuntado ese día, se suma.</p>
@@ -144,6 +276,7 @@ __CSS__
 
   <!-- CARTA -->
   <section class="vista" data-vista="carta" hidden>
+    <div class="vista-cab"><p class="miga">Restauración<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg>Escandallo</p><h2 class="vista-tit">Escandallo de la carta</h2><p class="vista-meta">Coste y margen de cada plato con los precios de tus ingredientes.</p></div>
     <div class="platos">
       <nav class="lista" aria-label="Lista de platos"><h2>Tu carta</h2><ul id="lista-platos"></ul>
         <button class="btn-linea" id="nuevo-plato" type="button">+ Añadir plato</button></nav>
@@ -153,6 +286,7 @@ __CSS__
 
   <!-- INGREDIENTES -->
   <section class="vista" data-vista="ingredientes" hidden>
+    <div class="vista-cab"><p class="miga">Restauración<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg>Ingredientes</p><h2 class="vista-tit">Ingredientes y precios</h2><p class="vista-meta">Si cambias un precio, se recalculan todos los platos que lo llevan.</p></div>
     <div class="bloque">
       <h2>Ingredientes y precios de compra</h2>
       <p class="intro">Lo que pagas al proveedor, sin IVA, y lo que se pierde al limpiar. Si cambias un precio, se recalculan todos los platos que lo llevan.</p>
@@ -167,6 +301,7 @@ __CSS__
 
   <!-- MERMAS -->
   <section class="vista" data-vista="mermas" hidden>
+    <div class="vista-cab"><p class="miga">Restauración<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg>Mermas</p><h2 class="vista-tit">Mermas</h2><p class="vista-meta">Lo que se tira, en euros y por motivo.</p></div>
     <form class="bloque alta" id="f-merma" autocomplete="off">
       <h2>Apuntar lo que se tira</h2>
       <div class="grid-campos">
@@ -189,6 +324,7 @@ __CSS__
 
   <!-- EQUIPO -->
   <section class="vista" data-vista="equipo" hidden>
+    <div class="vista-cab"><p class="miga">Restauración<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg>Equipo y turnos</p><h2 class="vista-tit">Equipo y cuadrante</h2><p class="vista-meta">Lo que te cuesta cada persona y los turnos de la semana.</p></div>
     <div class="bloque">
       <h2>Tu equipo</h2>
       <p class="intro">El coste de cada persona entra solo en tus gastos del mes y en el punto de equilibrio.</p>
@@ -212,6 +348,7 @@ __CSS__
 
   <!-- GASTOS Y AJUSTES -->
   <section class="vista" data-vista="gastos" hidden>
+    <div class="vista-cab"><p class="miga">Restauración<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg>Gastos y ajustes</p><h2 class="vista-tit">Gastos fijos y ajustes</h2><p class="vista-meta">Lo que pagas cada mes y cómo trabaja tu local.</p></div>
     <div class="dos-col">
       <div class="bloque">
         <h2>Gastos fijos de cada mes</h2>
@@ -272,7 +409,13 @@ __CSS__
     </div>
   </section>
 
-  <!-- PANTALLAS DE ACCESO -->
+</main>
+  </div>
+</div>
+
+<!-- PANTALLAS DE ACCESO -->
+<div class="pantallas">
+  <div class="pantalla" id="cargando"><p>Cargando tu programa…</p></div>
   <div class="pantalla oculto" id="sin-acceso">
     <h2>Entra en tu prueba gratis</h2>
     <p>La prueba del programa es personal: se entra con el enlace que te enviamos por email. Si ya la pediste, escribe tu email y te lo mandamos otra vez.</p>
@@ -297,11 +440,12 @@ __CSS__
     <p>Comprueba tu conexión a internet y vuelve a intentarlo.</p>
     <div class="btns"><button class="btn" type="button" onclick="location.reload()">Volver a intentarlo</button></div>
   </div>
-</main>
+</div>
 
 <footer>
   <p>Prueba gratuita de Software a Medida. Es una herramienta de gestión interna y orientativa: no es contabilidad, no emite facturas ni sustituye a tu gestoría. Tus datos se guardan en nuestro servidor para que puedas entrar desde cualquier dispositivo con tu enlace personal.</p>
 </footer>
+</div>
 
 <script>
 const MODO = "__MODO__";          // "servidor" en la web; "local" solo en la vista previa
@@ -433,10 +577,10 @@ function pantallaTerminada(){
 
 function abrirPrograma(){
   mostrar(null);
-  ["cab-der","nav","franja"].forEach(id => $("#" + id).classList.remove("oculto"));
+  $("#app-shell").classList.remove("oculto");
   document.body.classList.toggle("solo-lectura", soloLectura);
   const n = estado.diasRestantes;
-  $("#dias").textContent = soloLectura ? "Prueba terminada" : (n <= 1 ? "Último día de prueba" : `Quedan ${n} días de prueba`);
+  $("#dias").textContent = soloLectura ? "Prueba terminada" : (n <= 1 ? "Prueba gratis · último día" : `Prueba gratis · quedan ${n} días`);
   $("#franja-texto").innerHTML = soloLectura ? `<strong>Tu prueba ha terminado.</strong> Puedes ver tus datos, pero ya no se guardan cambios.`
     : `<strong>Prueba gratis hasta el ${fechaLarga(estado.fin)}.</strong>${MODO === "local" ? " (Vista previa: los datos se guardan solo en este navegador.)" : ""}`;
   $("#aviso-ejemplo").classList.toggle("oculto", !D.ejemplo || soloLectura);
@@ -520,44 +664,55 @@ function irA(v){
 const PINTAR = {};
 
 /* ===== Inicio ===== */
+const ICO = {"triangle-alert": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3\" /> <path d=\"M12 9v4\" /> <path d=\"M12 17h.01\" /></svg>", "circle-alert": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"10\" /> <line x1=\"12\" x2=\"12\" y1=\"8\" y2=\"12\" /> <line x1=\"12\" x2=\"12.01\" y1=\"16\" y2=\"16\" /></svg>", "circle-check": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"10\" /> <path d=\"m16 9-5.5 5.5L8 12\" /></svg>", "message-square-text": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M22 17a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 21.286V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2z\" /> <path d=\"M7 11h10\" /> <path d=\"M7 15h6\" /> <path d=\"M7 7h8\" /></svg>"};
 PINTAR.inicio = function(){
   const r = resumenMes(), A = D.ajustes;
-  $("#titulo").textContent = A.negocio ? `${A.negocio}: tu programa` : "Tu programa de restauración";
+  $("#titulo").textContent = A.negocio || "Tu restaurante";
   const nombreMes = new Date().toLocaleDateString("es-ES", {month:"long"});
   const h = $("#hero-inicio");
+  let resp, barra = "";
   if (!r.vendido) {
-    h.innerHTML = `<p class="frase">Apunta las ventas de cada día y aquí verás si este mes llegas a cubrir gastos.</p>
-      <p class="frase-sub">Para no perder dinero en ${nombreMes} necesitas vender unos <strong class="num" style="color:var(--tinta)">${isFinite(r.equilibrio) ? fEur0(r.equilibrio) : "—"}</strong> con IVA.</p>
-      <button class="btn" type="button" data-ir-link="ventas">Apuntar ventas</button>`;
+    resp = `Aún no hay ventas apuntadas este mes. Para no perder dinero en ${nombreMes} necesitas vender unos <strong class="num">${isFinite(r.equilibrio) ? fEur0(r.equilibrio) : "—"}</strong> con IVA. <a href="#" data-ir-link="ventas">Apunta la venta de hoy</a>.`;
   } else {
     const falta = r.equilibrio - r.vendido, escala = Math.max(r.equilibrio * 1.12, r.vendido * 1.02);
-    const frase = falta > 0
-      ? `En ${nombreMes} llevas vendido <span class="num">${fEur0(r.vendido)}</span>. Te faltan <span class="num" style="color:var(--naranja-tinta,#B93A06)">${fEur0(falta)}</span> para cubrir gastos.`
-      : `En ${nombreMes} ya has cubierto los gastos: <span class="ok num">${fEur0(-falta)}</span> de lo que vendas desde aquí es para ti, menos ingredientes.`;
-    const prev = r.beneficio >= 0 ? `A este ritmo acabarás el mes ganando unos <strong class="num" style="color:var(--margen)">${fEur0(r.beneficio)}</strong> antes de impuestos.`
-      : `A este ritmo acabarás el mes <strong style="color:var(--coste)">perdiendo unos <span class="num">${fEur0(-r.beneficio)}</span></strong>. Necesitas vender unos <span class="num">${fEur0((r.equilibrio - r.prevision) / Math.max(num(A.dias) - r.diasConVenta, 1))}</span> más cada día que te queda.`;
-    h.innerHTML = `<p class="frase">${frase}</p>
-      <div class="progreso" role="img" aria-label="Vendido ${fEur0(r.vendido)} de ${fEur0(r.equilibrio)} necesarios"><div class="hecho ${falta > 0 ? "corto" : ""}" style="width:${r.vendido / escala * 100}%"></div><div class="meta" style="left:calc(${r.equilibrio / escala * 100}% - 1px)" title="Para cubrir gastos"></div></div>
-      <div class="progreso-pie num"><span>Vendido: ${fEur0(r.vendido)} en ${r.diasConVenta} ${r.diasConVenta === 1 ? "día" : "días"}</span><span>Para cubrir gastos: ${fEur0(r.equilibrio)}</span></div>
-      <p class="frase-sub" style="margin:12px 0 0;color:var(--tinta)">${prev}</p>`;
+    const ahora = falta > 0 ? `Todavía no. Llevas <strong class="num">${fEur0(r.vendido)}</strong> y te faltan <strong class="num">${fEur0(falta)}</strong> para cubrir los gastos del mes.`
+      : `Sí: ya has cubierto los gastos del mes y llevas <strong class="num">${fEur0(-falta)}</strong> por encima.`;
+    const prev = r.beneficio >= 0 ? ` A este ritmo acabarás ${nombreMes} ganando unos <strong class="num" style="color:var(--margen)">${fEur0(r.beneficio)}</strong> antes de impuestos.`
+      : ` A este ritmo acabarás ${nombreMes} <strong style="color:var(--coste)">perdiendo unos <span class="num">${fEur0(-r.beneficio)}</span></strong>: necesitas vender unos <span class="num">${fEur0((r.equilibrio - r.prevision) / Math.max(num(A.dias) - r.diasConVenta, 1))}</span> más cada día que te queda.`;
+    resp = ahora + prev;
+    barra = `<div class="progreso" role="img" aria-label="Vendido ${fEur0(r.vendido)} de ${fEur0(r.equilibrio)} necesarios"><div class="hecho ${falta > 0 ? "corto" : ""}" style="width:${r.vendido / escala * 100}%"></div><div class="meta" style="left:calc(${r.equilibrio / escala * 100}% - 1px)"></div></div>
+      <div class="progreso-pie num"><span>Vendido: ${fEur0(r.vendido)} en ${r.diasConVenta} ${r.diasConVenta === 1 ? "día" : "días"}</span><span>Para cubrir gastos: ${fEur0(r.equilibrio)}</span></div>`;
   }
+  h.innerHTML = `<p class="preg-etq">${ICO["message-square-text"]}Tu pregunta</p><p class="preg-tit">¿Voy a cubrir gastos este mes?</p>
+    <p class="preg-resp"><span style="font-weight:600">Respuesta del programa: </span>${resp}</p>${barra}`;
+  const kpi = (etq, val, per, mal) => `<div class="kpi"><p class="kpi-etq">${etq}</p><p class="kpi-val num" ${mal ? 'style="color:var(--coste)"' : ""}>${val}</p><p class="kpi-per">${per}</p></div>`;
+  $("#cifras-inicio").innerHTML =
+    kpi("Vendido este mes", fEur0(r.vendido), `${r.diasConVenta} ${r.diasConVenta === 1 ? "día" : "días"} apuntados`) +
+    kpi("Previsión de beneficio", r.vendido ? fEur0(r.beneficio) : "—", "Al acabar el mes", r.vendido && r.beneficio < 0) +
+    kpi("Coste de ingredientes", r.platosCalc ? fPct(r.fc) : "—", `Objetivo: ${ec(num(A.objetivo))} %`, r.fc > num(A.objetivo)/100) +
+    kpi("Tirado a la basura", fEur0(r.mermas), "Este mes");
   graficoVentas(r);
-  $("#cifras-inicio").innerHTML = `
-    <div><span>Coste medio de ingredientes</span><strong class="num" style="color:${r.fc > num(A.objetivo)/100 ? "var(--coste)" : "inherit"}">${r.platosCalc ? fPct(r.fc) : "—"}</strong></div>
-    <div><span>Personal sobre ventas previstas</span><strong class="num" style="color:${r.pctPersonal > num(A.objPersonal)/100 ? "var(--coste)" : "inherit"}">${fPct(r.pctPersonal)}</strong></div>
-    <div><span>Tirado a la basura este mes</span><strong class="num">${fEur0(r.mermas)}</strong></div>
-    <div><span>Gastos fijos del mes, con sueldos</span><strong class="num">${fEur0(r.fijos)}</strong></div>`;
-  // Avisos
+  // Avisos, como en tu programa a medida
   const av = [];
   D.platos.map(p => ({p, c:calcPlato(p)})).filter(x => x.c.est === "mal").sort((a,b) => b.c.pct - a.c.pct).slice(0,3)
-    .forEach(({p,c}) => av.push(["mal", `<strong>${esc(p.nombre)}</strong>: los ingredientes son el ${fPct(c.pct)} del precio. Para tu objetivo, cóbralo a ${fEur(c.recomendado)}.`, "carta"]));
-  D.empleados.forEach(e => { const d = horasSemana(e) - num(e.horas); if (d > .01) av.push(["justo", `<strong>${esc(e.nombre)}</strong> tiene ${fNum(d)} h más que su contrato en el cuadrante.`, "equipo"]); });
-  if (r.pctPersonal > num(A.objPersonal)/100) av.push(["justo", `El personal se lleva el ${fPct(r.pctPersonal)} de lo que prevés vender (tu máximo: ${ec(num(A.objPersonal))} %).`, "equipo"]);
+    .forEach(({p,c}) => av.push(["alto", `${esc(p.nombre)} te deja poco`, `Los ingredientes son el ${fPct(c.pct)} del precio. Para tu objetivo, cóbralo a ${fEur(c.recomendado)}.`, "carta"]));
+  if (r.vendido && r.beneficio < 0) av.unshift(["alto", "Este mes no llegas a cubrir gastos", `A este ritmo perderás unos ${fEur0(-r.beneficio)}.`, "ventas"]);
+  D.empleados.forEach(e => { const d = horasSemana(e) - num(e.horas); if (d > .01) av.push(["medio", `${esc(e.nombre)}: ${fNum(d)} h más que su contrato`, "En el cuadrante de esta semana. Son horas extra que hay que pagar o compensar.", "equipo"]); });
+  if (r.pctPersonal > num(A.objPersonal)/100) av.push(["medio", `El personal se lleva el ${fPct(r.pctPersonal)} de las ventas`, `Tu máximo es el ${ec(num(A.objPersonal))} %.`, "equipo"]);
   const mm = new Map(); D.mermas.filter(x => mesDe(x.fecha) === mesDe(hoy())).forEach(x => mm.set(x.producto, (mm.get(x.producto) || 0) + num(x.cantidad) * num(x.coste)));
   const top = [...mm.entries()].sort((a,b) => b[1]-a[1])[0];
-  if (top && top[1] > 5) av.push(["justo", `Lo que más dinero se tira este mes: <strong>${esc(top[0])}</strong> (${fEur(top[1])}).`, "mermas"]);
-  $("#avisos").innerHTML = av.length ? av.map(([e,t,v]) => `<li><span class="punto ${e}" aria-hidden="true"></span><span>${t} <a href="#" data-ir-link="${v}">Ver</a></span></li>`).join("")
-    : `<li><span class="punto ok" aria-hidden="true"></span><span>Todo en orden. Ningún plato, turno ni merma se sale de lo normal.</span></li>`;
+  if (top && top[1] > 5) av.push(["medio", `Lo que más se tira: ${esc(top[0])}`, `${fEur(top[1])} este mes.`, "mermas"]);
+  const est = {alto:["av-alto","triangle-alert","Importante"], medio:["av-medio","circle-alert","Atención"], ok:["av-ok","circle-check","Bien"]};
+  if (!av.length) av.push(["ok", "Todo en orden", "Ningún plato, turno ni merma se sale de lo normal.", ""]);
+  $("#avisos-n").textContent = av[0][0] === "ok" ? "" : `${av.length} pendientes`;
+  $("#avisos").innerHTML = av.map(([n,t,d,v]) => `<li><span class="av-ico ${est[n][0]}">${ICO[est[n][1]]}<span class="sr-only">${est[n][2]}:</span></span>
+    <div><p class="av-tit">${t}${v ? ` <a href="#" data-ir-link="${v}">Ver</a>` : ""}</p><p class="av-det">${d}</p></div></li>`).join("");
+  // Platos que menos dejan
+  const filas = D.platos.map(p => ({p, c:calcPlato(p)})).filter(x => x.c.est !== "vacio").sort((a,b) => b.c.pct - a.c.pct).slice(0, 5);
+  const etq = {ok:["ok","Rentable"], justo:["medio","Revisar"], mal:["alto","Te deja poco"]};
+  $("#peores-platos").innerHTML = filas.length ? `<div class="scroll"><table class="tabla-demo"><thead><tr><th>Plato</th><th class="dcha">Precio</th><th class="dcha">Ingredientes</th><th>Estado</th></tr></thead><tbody>
+    ${filas.map(({p,c}) => `<tr><td>${esc(p.nombre)}</td><td class="dcha num">${fEur(c.precio)}</td><td class="dcha num">${fPct(c.pct)}</td><td><span class="estado e-${etq[c.est][0]}"><i></i>${etq[c.est][1]}</span></td></tr>`).join("")}</tbody></table></div>`
+    : `<p class="vacio-msg">Añade platos con su precio en “Escandallo”.</p>`;
 };
 
 function graficoVentas(r){
@@ -570,14 +725,14 @@ function graficoVentas(r){
   let barras = "";
   for (let d = 1; d <= nd; d++) {
     const v = por.get(d) || 0, x = L + (d - 1) * bw;
-    if (v) barras += `<rect x="${x + 1.5}" y="${Y(v)}" width="${Math.max(bw - 3, 1)}" height="${H - B - Y(v)}" rx="2" fill="${isFinite(necesaria) && v >= necesaria ? "var(--margen)" : "var(--naranja)"}"><title>${d}: ${fEur0(v)}</title></rect>`;
+    if (v) barras += `<rect x="${x + 1.5}" y="${Y(v)}" width="${Math.max(bw - 3, 1)}" height="${H - B - Y(v)}" rx="2" fill="${isFinite(necesaria) && v >= necesaria ? "var(--margen)" : "#D6CDBF"}"><title>${d}: ${fEur0(v)}</title></rect>`;
     if (d === 1 || d % 5 === 0) barras += `<text x="${x + bw/2}" y="${H - 6}" text-anchor="middle">${d}</text>`;
   }
   const lin = isFinite(necesaria) ? `<line x1="${L}" x2="${W - 4}" y1="${Y(necesaria)}" y2="${Y(necesaria)}" stroke="var(--tinta)" stroke-dasharray="5 4"/><text x="${W - 6}" y="${Y(necesaria) - 5}" text-anchor="end" style="fill:var(--tinta);font-weight:650">Lo que necesitas al día: ${fEur0(necesaria)}</text>` : "";
   $("#grafico-ventas").innerHTML = `<svg class="grafico-dias" viewBox="0 0 ${W} ${H}" role="img" aria-label="Ventas de cada día del mes">
     <text x="${L - 6}" y="${Y(max/1.1) + 4}" text-anchor="end">${fEur0(max/1.1)}</text><text x="${L - 6}" y="${H - B + 4}" text-anchor="end">0</text>
     <line x1="${L}" x2="${W - 4}" y1="${H - B}" y2="${H - B}" stroke="var(--linea)"/>${barras}${lin}</svg>
-    <p class="nota" style="margin:4px 0 0">Verde: días que llegaron a lo necesario. Naranja: días que no.</p>`;
+    <p class="nota" style="margin:4px 0 0">En verde, los días que llegaron a lo que necesitas; en gris, los que no.</p>`;
 }
 
 /* ===== Ventas ===== */
