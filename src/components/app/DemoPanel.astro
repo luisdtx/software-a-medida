@@ -1,16 +1,22 @@
 ---
-// Demo interactiva de la portada: el visitante elige un sector y ve "su" programa con datos ficticios.
+// Demo interactiva: el visitante elige un sector (o un puesto) y ve "su" programa con datos ficticios.
 import AppDemo from './AppDemo.astro';
-import { sectoresDemo } from '../../data/demo';
-interface Props { inicial?: string; id?: string }
-const { inicial = 'restauracion', id = 'demo' } = Astro.props;
-const iIni = Math.max(0, sectoresDemo.findIndex((s) => s.id === inicial));
+import { sectoresDemo, type SectorDemo } from '../../data/demo';
+interface Props {
+  inicial?: string; id?: string;
+  /** Programas entre los que se elige (por defecto, los sectores de la portada) */
+  lista?: SectorDemo[];
+  /** Texto delante de las pestañas */
+  rotulo?: string;
+}
+const { inicial, id = 'demo', lista = sectoresDemo, rotulo = 'Elige un sector:' } = Astro.props;
+const iIni = Math.max(0, lista.findIndex((s) => s.id === (inicial ?? lista[0].id)));
 ---
 <div id={id}>
   <div class="mb-4 flex items-center gap-3 overflow-x-auto pb-1 [scrollbar-width:none]">
-    <span class="shrink-0 text-sm font-semibold text-gris">Elige un sector:</span>
-    <div role="tablist" aria-label="Sector del ejemplo" data-pestanas class="flex shrink-0 gap-1.5">
-      {sectoresDemo.map((s, i) => (
+    <span class="shrink-0 text-sm font-semibold text-gris">{rotulo}</span>
+    <div role="tablist" aria-label={rotulo.replace(/:$/, '')} data-pestanas class="flex shrink-0 gap-1.5">
+      {lista.map((s, i) => (
         <button type="button" role="tab" id={`${id}-tab-${s.id}`} aria-controls={`${id}-panel-${s.id}`}
           aria-selected={i === iIni ? 'true' : 'false'} tabindex={i === iIni ? 0 : -1}
           class="min-h-11 rounded-full border-2 border-tinta/15 px-4 text-[0.95rem] font-semibold text-gris transition-colors hover:border-tinta/40 hover:text-tinta aria-selected:border-tinta aria-selected:bg-tinta aria-selected:text-crema">
@@ -19,7 +25,7 @@ const iIni = Math.max(0, sectoresDemo.findIndex((s) => s.id === inicial));
       ))}
     </div>
   </div>
-  {sectoresDemo.map((s, i) => (
+  {lista.map((s, i) => (
     <div role="tabpanel" id={`${id}-panel-${s.id}`} aria-labelledby={`${id}-tab-${s.id}`} hidden={i !== iIni}>
       <AppDemo sector={s} id={`${id}-${s.id}`} />
     </div>

@@ -10,7 +10,7 @@ const agrupar = (n: number, dec = 0) => {
 export const num = (n: number, dec = 0) => agrupar(n, dec);
 export const eur = (n: number, dec = 0) => `${agrupar(n, dec)} €`;
 export const pct = (n: number, dec = 0) => `${agrupar(n, dec)} %`;
-export type Formato = 'eur' | 'eur2' | 'pct' | 'num' | 'num1' | 'h' | 'dias' | 'eurh' | 'eurkm';
+export type Formato = 'eur' | 'eur2' | 'pct' | 'num' | 'num1' | 'h' | 'dias' | 'eurh' | 'eurkm' | 'min' | 'h1';
 export function formatear(n: number, f: Formato = 'num') {
   switch (f) {
     case 'eur': return eur(n);
@@ -21,6 +21,8 @@ export function formatear(n: number, f: Formato = 'num') {
     case 'dias': return `${num(n)} días`;
     case 'eurh': return `${num(n)} €/h`;
     case 'eurkm': return `${num(n, 2)} €/km`;
+    case 'min': return `${num(n)} min`;
+    case 'h1': return `${num(n, 1)} h`;
     default: return num(n);
   }
 }

@@ -7,8 +7,10 @@ interface Dato { etiqueta: string; valor: number; malo?: boolean }
 interface Props {
   titulo: string; datos: Dato[]; formato?: Formato; destacar?: 'max' | 'ninguno' | number; nota?: string;
   referencia?: { valor: number; nombre: string };
+  /** Si es false, los valores negativos no salen en rojo (p. ej., gastar menos horas de las previstas) */
+  negativoMalo?: boolean;
 }
-const { titulo, datos, formato = 'num', destacar = 'max', nota, referencia } = Astro.props;
+const { titulo, datos, formato = 'num', destacar = 'max', nota, referencia, negativoMalo = true } = Astro.props;
 const valores = datos.map((d) => d.valor);
 const min = Math.min(0, ...valores), max = Math.max(0, ...valores, referencia?.valor ?? 0);
 const izq = min < 0 ? 22 : 0, der = 22;
@@ -30,7 +32,8 @@ const iDest = destacar === 'max' ? valores.indexOf(Math.max(...valores)) : desta
     {datos.map((d, i) => {
       const neg = d.valor < 0;
       const ini = neg ? x(d.valor) : cero, ancho = Math.abs(x(d.valor) - cero);
-      const color = neg || d.malo ? 'bg-baja' : i === iDest ? 'bg-naranja' : 'bg-dato-apagado';
+      const mal = (neg && negativoMalo) || d.malo;
+      const color = mal ? 'bg-baja' : i === iDest ? 'bg-naranja' : 'bg-dato-apagado';
       return (
         <li class="grid items-center gap-1 text-[0.82rem] sm:grid-cols-[10.5rem_1fr] sm:gap-0 sm:text-sm">
           <span class="truncate pr-3 text-tinta">{d.etiqueta}</span>
@@ -39,7 +42,7 @@ const iDest = destacar === 'max' ? valores.indexOf(Math.max(...valores)) : desta
             <span class:list={['absolute inset-y-0', color, neg ? 'rounded-l-[4px]' : 'rounded-r-[4px]']}
               style={`left:${ini}%;width:max(${ancho}%,2px)`} />
             {referencia && <span class="absolute -inset-y-1.5 border-l-[1.5px] border-dashed border-gris" style={`left:${x(referencia.valor)}%`} aria-hidden="true" />}
-            <span class:list={['cifras absolute top-1/2 -translate-y-1/2 whitespace-nowrap font-semibold', (neg || d.malo) && 'text-baja']}
+            <span class:list={['cifras absolute top-1/2 -translate-y-1/2 whitespace-nowrap font-semibold', mal && 'text-baja']}
               style={neg ? `right:calc(${100 - x(d.valor)}% + 6px)` : `left:calc(${Math.max(x(d.valor), referencia ? x(referencia.valor) : 0)}% + 6px)`}>
               {formatear(d.valor, formato)}
             </span>

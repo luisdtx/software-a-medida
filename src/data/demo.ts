@@ -22,14 +22,16 @@ export type Nivel = 'alto' | 'medio' | 'ok' | 'info';
 export type Celda = string | { estado: Nivel; texto: string };
 export interface KpiDemo {
   etiqueta: string; valor: string; delta?: string; direccion?: 'sube' | 'baja'; bueno?: boolean; serie?: number[];
+  /** Texto tras la variación (por defecto, "vs. mes anterior") o, sin variación, debajo de la cifra */
+  periodo?: string;
 }
 type Ancho = 'medio' | 'completo';
 export type Bloque =
   | { tipo: 'barras'; titulo: string; formato: Formato; datos: { etiqueta: string; valor: number; malo?: boolean }[];
-      destacar?: 'max' | 'ninguno'; referencia?: { valor: number; nombre: string }; nota?: string; ancho?: Ancho }
+      destacar?: 'max' | 'ninguno'; referencia?: { valor: number; nombre: string }; negativoMalo?: boolean; nota?: string; ancho?: Ancho }
   | { tipo: 'linea'; titulo: string; formato: Formato; etiquetas: string[]; valores: number[];
       referencia?: { valor: number; nombre: string }; cadaEtiqueta?: number; etiquetasEje?: string[]; nota?: string; ancho?: Ancho }
-  | { tipo: 'segmentos'; titulo: string; partes: { nombre: string; valor: number }[]; nota?: string; ancho?: Ancho }
+  | { tipo: 'segmentos'; titulo: string; partes: { nombre: string; valor: number }[]; formato?: Formato; nota?: string; ancho?: Ancho }
   | { tipo: 'avisos'; titulo: string; lista: { nivel: Nivel; titulo: string; detalle: string }[]; ancho?: Ancho }
   | { tipo: 'tabla'; titulo: string; columnas: { titulo: string; num?: boolean; ocultarMovil?: boolean }[];
       filas: Celda[][]; pie?: string; ancho?: Ancho };
@@ -41,9 +43,13 @@ export interface SectorDemo {
   id: string; nombre: string; empresa: string; buscar: string; avisos: number; modulos: ModuloDemo[];
   /** Otros módulos que se pueden pedir (se ven en el menú, sin pantalla) */
   masModulos: { nombre: string; icono: string }[];
+  /** Enlace del botón "Añadir más módulos" (por defecto, el contacto de empresa con su sector) */
+  pedir?: string;
+  /** Para quién es el programa, en el texto alternativo (por defecto, el nombre del sector) */
+  paraQuien?: string;
 }
 
-const estado = (estado: Nivel, texto: string): Celda => ({ estado, texto });
+export const estado = (estado: Nivel, texto: string): Celda => ({ estado, texto });
 
 // =====================================================================
 //  RESTAURACIÓN · los 4 módulos son las 4 plantillas gratis del sector

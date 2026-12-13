@@ -6,7 +6,7 @@ interface Props {
   etiqueta: string; valor: string; delta?: string; direccion?: 'sube' | 'baja'; bueno?: boolean;
   periodo?: string; serie?: number[];
 }
-const { etiqueta, valor, delta, direccion = 'sube', bueno = true, periodo = 'vs. mes anterior', serie } = Astro.props;
+const { etiqueta, valor, delta, direccion = 'sube', bueno = true, periodo = delta ? 'vs. mes anterior' : 'Este mes', serie } = Astro.props;
 const color = bueno ? 'text-sube' : 'text-baja';
 const W = 60, H = 22, M = 3;
 let puntos = '', ultimo: [number, number] | null = null;
@@ -36,6 +36,6 @@ if (serie && serie.length > 1) {
       <span class="text-gris max-sm:hidden">{periodo}</span>
     </p>
   ) : (
-    <p class="mt-1.5 text-[0.75rem] text-gris sm:text-[0.78rem]">Este mes</p>
+    <p class="mt-1.5 text-[0.75rem] text-gris sm:text-[0.78rem]">{periodo}</p>
   )}
 </div>

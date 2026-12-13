@@ -37,9 +37,9 @@ const { vista, sector, modulo } = Astro.props;
   <div class="mt-4 grid gap-3 sm:gap-4 lg:grid-cols-2">
     {vista.bloques.map((b) => (
       <div class:list={['min-w-0 rounded-xl border border-linea bg-white p-4 sm:p-5', b.ancho === 'completo' && 'lg:col-span-2']}>
-        {b.tipo === 'barras' && <Barras titulo={b.titulo} datos={b.datos} formato={b.formato} destacar={b.destacar} referencia={b.referencia} nota={b.nota} />}
+        {b.tipo === 'barras' && <Barras titulo={b.titulo} datos={b.datos} formato={b.formato} destacar={b.destacar} referencia={b.referencia} negativoMalo={b.negativoMalo} nota={b.nota} />}
         {b.tipo === 'linea' && <Linea titulo={b.titulo} etiquetas={b.etiquetas} valores={b.valores} formato={b.formato} referencia={b.referencia} cadaEtiqueta={b.cadaEtiqueta} etiquetasEje={b.etiquetasEje} nota={b.nota} />}
-        {b.tipo === 'segmentos' && <Segmentos titulo={b.titulo} partes={b.partes} nota={b.nota} />}
+        {b.tipo === 'segmentos' && <Segmentos titulo={b.titulo} partes={b.partes} formato={b.formato} nota={b.nota} />}
         {b.tipo === 'avisos' && <Avisos titulo={b.titulo} lista={b.lista} />}
         {b.tipo === 'tabla' && <Tabla titulo={b.titulo} columnas={b.columnas} filas={b.filas} pie={b.pie} />}
       </div>

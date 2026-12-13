@@ -9,7 +9,8 @@ interface Props { sector: SectorDemo; id: string; inicial?: string; class?: stri
 const { sector, id, inicial, class: clase } = Astro.props;
 const conVista = sector.modulos.filter((m) => m.vista);
 const ini = conVista.find((m) => m.id === inicial)?.id ?? conVista[0].id;
-const pedir = `/contacto/?tipo=empresa&sector=${sector.id}`;
+const pedir = sector.pedir ?? `/contacto/?tipo=empresa&sector=${sector.id}`;
+const paraQuien = sector.paraQuien ?? sector.nombre.toLowerCase();
 ---
 <figure class:list={['overflow-hidden rounded-[1.25rem] border border-linea bg-white text-left shadow-ventana', clase]}>
   <div class="flex h-14 items-center gap-3 border-b border-linea bg-white px-3 sm:px-4">
@@ -37,7 +38,7 @@ const pedir = `/contacto/?tipo=empresa&sector=${sector.id}`;
   <div class="lg:grid lg:grid-cols-[13.75rem_1fr]">
     <div class="border-b border-linea bg-[#fbf9f6] lg:border-b-0 lg:border-r lg:px-3 lg:py-4">
       <p class="hidden px-3 pb-2 text-[0.7rem] font-semibold uppercase tracking-wider text-gris lg:block">Módulos</p>
-      <div role="tablist" aria-label={`Módulos del programa de ejemplo para ${sector.nombre.toLowerCase()}`} data-pestanas
+      <div role="tablist" aria-label={`Módulos del programa de ejemplo para ${paraQuien}`} data-pestanas
         class="flex gap-1 overflow-x-auto px-3 py-2 [scrollbar-width:none] lg:flex-col lg:overflow-visible lg:p-0">
         {sector.modulos.map((m) => m.vista ? (
           <button type="button" role="tab" id={`${id}-tab-${m.id}`} aria-controls={`${id}-panel-${m.id}`}
@@ -76,7 +77,7 @@ const pedir = `/contacto/?tipo=empresa&sector=${sector.id}`;
       ))}
     </div>
   </div>
-  <figcaption class="sr-only">Pantalla de ejemplo de un programa a medida para {sector.nombre.toLowerCase()}, con datos ficticios.</figcaption>
+  <figcaption class="sr-only">Pantalla de ejemplo de un programa a medida para {paraQuien}, con datos ficticios.</figcaption>
 </figure>
 
 <script>

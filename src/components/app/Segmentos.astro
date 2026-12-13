@@ -1,9 +1,9 @@
 ---
 // Reparto de un total en partes (por ejemplo, en qué se van los gastos):
 // una barra dividida en colores y una leyenda con importe y porcentaje.
-import { eur, pct } from '../../lib/formato';
-interface Props { titulo: string; partes: { nombre: string; valor: number }[]; nota?: string }
-const { titulo, partes, nota } = Astro.props;
+import { pct, formatear, type Formato } from '../../lib/formato';
+interface Props { titulo: string; partes: { nombre: string; valor: number }[]; formato?: Formato; nota?: string }
+const { titulo, partes, formato = 'eur', nota } = Astro.props;
 const total = partes.reduce((a, p) => a + p.valor, 0);
 // Colores en orden; en los claros el texto va en negro y en los oscuros en blanco
 const colores = [
@@ -15,10 +15,10 @@ const colores = [
 ];
 const p100 = (v: number) => (v / total) * 100;
 ---
-<div>
+<div class="@container">
   <div class="flex flex-wrap items-baseline justify-between gap-x-4">
     <p class="text-sm font-semibold">{titulo}</p>
-    <p class="text-[0.8rem] text-gris">Total: <span class="cifras font-semibold text-tinta">{eur(total)}</span></p>
+    <p class="text-[0.8rem] text-gris">Total: <span class="cifras font-semibold text-tinta">{formatear(total, formato)}</span></p>
   </div>
   <div class="mt-3 flex h-7 gap-[2px] overflow-hidden rounded-md" aria-hidden="true">
     {partes.map((p, i) => (
@@ -28,12 +28,12 @@ const p100 = (v: number) => (v / total) * 100;
       </span>
     ))}
   </div>
-  <ul class="mt-3 grid gap-x-6 gap-y-1.5 text-[0.82rem] sm:grid-cols-2">
+  <ul class="mt-3 grid gap-x-6 gap-y-1.5 text-[0.82rem] @md:grid-cols-2">
     {partes.map((p, i) => (
       <li class="flex items-center gap-2">
         <span class:list={['size-2.5 shrink-0 rounded-sm', colores[i % 5].fondo]} aria-hidden="true" />
         <span class="min-w-0 flex-1 truncate">{p.nombre}</span>
-        <span class="cifras font-semibold">{eur(p.valor)}</span>
+        <span class="cifras font-semibold">{formatear(p.valor, formato)}</span>
         <span class="cifras w-10 text-right text-gris">{pct(Math.round(p100(p.valor)))}</span>
       </li>
     ))}

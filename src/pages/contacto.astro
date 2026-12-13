@@ -204,6 +204,9 @@ const etiqueta = 'mb-1.5 block text-sm font-semibold';
     const tipoQ = q.get('tipo'), sectorQ = q.get('sector');
     if (tipoQ) { const r = form.querySelector<HTMLInputElement>(`input[name="tipo"][value="${tipoQ}"]`); if (r) r.checked = true; }
     if (sectorQ) { const s = campo('sector') as HTMLSelectElement; if ([...s.options].some((o) => o.value === sectorQ)) s.value = sectorQ; }
+    // Si viene de la demo por puesto (?tipo=trabajador&puesto=Comercial), dejamos escrito el puesto
+    const puestoQ = q.get('puesto')?.trim().slice(0, 60);
+    if (puestoQ) (campo('puesto') as HTMLInputElement).value = puestoQ;
     ajustarTipo();
     mostrar(tipoQ === 'trabajador' || (tipoQ && sectorQ) ? (tipoQ === 'trabajador' ? 1 : 2) : 0, false);
   }

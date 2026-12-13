@@ -8,6 +8,8 @@ import Boton from '../components/ui/Boton.astro';
 import Icono from '../components/ui/Icono.astro';
 import Faq from '../components/secciones/Faq.astro';
 import CtaFinal from '../components/secciones/CtaFinal.astro';
+import DemoPanel from '../components/app/DemoPanel.astro';
+import { puestosDemo } from '../data/demo-puestos';
 import { sitio, precios, etiquetaIva } from '../config';
 import { preguntas } from '../data/faq';
 import { faqPage, migas, servicio } from '../lib/schema';
@@ -21,14 +23,22 @@ const puestos = [
   { p: 'Administrativo', i: 'file-text', q: ['¿Qué cobros están pendientes y desde cuándo?', '¿Qué tareas repito cada semana a mano?'] },
   { p: 'Jefe de taller', i: 'wrench', q: ['¿Qué coche lleva más días esperando?', '¿Cuántas horas hace cada mecánico?'] },
 ];
+// Todo a medida: lo de la demo son solo ejemplos
+const aMedida = [
+  { icono: 'user-check', titulo: 'Para tu puesto, sea cual sea', texto: 'Jefe de obra, comercial, encargado, administrativo, técnico, jefe de taller… Si tu puesto no sale en los ejemplos, también se hace.' },
+  { icono: 'layout-dashboard', titulo: 'Las pantallas y los módulos que quieras', texto: 'Tus indicadores, tus avisos y tus informes. Lo que te sirve a ti, y nada que te sobre.' },
+  { icono: 'sliders-horizontal', titulo: 'Con tus palabras y tu forma de trabajar', texto: 'Los nombres, las columnas y los pasos que usas tú, no los de un programa estándar.' },
+  { icono: 'plus', titulo: 'Crece contigo', texto: '¿Cambian tus tareas o se te ocurre algo nuevo? Lo añadimos. Los ajustes del día a día van en la cuota.' },
+];
 const pasos = [
-  { t: 'Pruébalo gratis', d: `Usa las plantillas de tu sector, mira la demo o prueba el programa ${sitio.prueba.dias} días. Sin pagar nada.` },
+  { t: 'Pruébalo gratis', d: `Mira la demo de tu puesto en esta página, usa las plantillas gratis o prueba el programa ${sitio.prueba.dias} días. Sin pagar nada.` },
   { t: 'Cuéntanos tu idea', d: 'Qué quieres organizar o saber de tu trabajo. Te preparamos un boceto gratis de tu programa.' },
   { t: 'Enséñaselo a tu empresa', d: 'Con el boceto y el kit de abajo: un mensaje listo para enviar y una hoja resumen con lo que hace y lo que cuesta.' },
   { t: 'Lo ponemos en marcha', d: 'Tu empresa lo contrata y en pocos días tienes tu programa, con tus datos, en el ordenador y en el móvil.' },
 ];
 const faq = [
   preguntas.find((p) => p.id === 'trabajador')!,
+  { id: 'mi-puesto', grupo: 'Para trabajadores', pregunta: '¿Y si mi puesto no sale en los ejemplos?', respuesta: 'Da igual: los ejemplos son solo eso, ejemplos. Tu programa se diseña desde cero para tu puesto y tu forma de trabajar, con las pantallas, los indicadores y los avisos que tú quieras. Y si mañana necesitas algo más, se añade.' },
   { id: 'proponer', grupo: 'Para trabajadores', pregunta: '¿Cómo se lo propongo a mi empresa?', respuesta: 'Con el kit de esta página: un mensaje que puedes enviar por WhatsApp o email y una hoja resumen con lo que hace el programa, lo que cuesta y cómo empezar sin compromiso. Si tu empresa quiere saber más, nos escribe y le preparamos un boceto gratis.' },
   { id: 'informatica-t', grupo: 'Para trabajadores', pregunta: '¿Necesito saber informática?', respuesta: 'No. Nos cuentas con tus palabras qué quieres organizar o saber, y nosotros hacemos el resto. Se usa desde el navegador o el móvil, sin instalar nada.' },
   preguntas.find((p) => p.id === 'impuestos')!,
@@ -54,7 +64,7 @@ Para un puesto son ${t.puesta.principal} de puesta en marcha y ${t.cuota.princip
 ---
 <Base titulo="Programa a medida para trabajadores"
   imagen="/og/trabajadores.png"
-  descripcion="Tu propio programa para trabajar mejor: seguimiento, indicadores y menos Excel. Para jefes de obra, de almacén, encargados, comerciales y administrativos."
+  descripcion="Tu propio programa, 100 % a medida de tu puesto: seguimiento, indicadores y menos Excel. Demo gratis para jefes de obra, de almacén, encargados y comerciales."
   datosEstructurados={[migas([{ nombre: 'Para trabajadores', ruta: '/trabajadores/' }]), faqPage(faq), servicio()]}
   ctaMovil={{ texto: 'Cuéntame tu idea', href: '/contacto/?tipo=trabajador' }}>
 
@@ -64,23 +74,65 @@ Para un puesto son ${t.puesta.principal} de puesta en marcha y ${t.cuota.princip
       <h1 id="titular" class="titular-xl max-w-4xl"><Marcado texto="Tu propio programa para trabajar [mejor]." /></h1>
       <p class="entradilla mt-6 max-w-2xl">
         ¿Sabes que irías mejor con tu propio programa? Organiza tu trabajo, haz seguimiento, saca tus propios indicadores y
-        olvídate de las tareas repetitivas y de los Excel caóticos. Pruébalo gratis y, cuando lo tengas claro, enséñaselo a tu empresa.
+        olvídate de las tareas repetitivas y de los Excel caóticos. Lo hacemos <strong class="font-semibold text-tinta">100 % a medida de tu puesto</strong>,
+        con lo que tú quieras ver. Pruébalo gratis y, cuando lo tengas claro, enséñaselo a tu empresa.
       </p>
       <div class="mt-8 grid gap-3 sm:flex sm:flex-wrap">
         <Boton href="/contacto/?tipo=trabajador" tam="grande" icono="arrow-right">Cuéntame tu idea</Boton>
-        <Boton href="#kit" variante="secundario" tam="grande">Kit para tu empresa</Boton>
+        <Boton href="#demo-titulo" variante="secundario" tam="grande">Prueba la demo</Boton>
       </div>
       <p class="mt-5 text-[0.98rem]">
-        ¿Quieres verlo antes?{' '}<a href="/#demo" class="enlace">Mira la demo</a> o <a href="/#sectores" class="enlace">usa gratis las plantillas de tu sector</a>.
+        ¿Se lo quieres proponer a tu empresa?{' '}<a href="#kit" class="enlace">Te dejamos un kit preparado</a>.
       </p>
+      <ul class="mt-6 flex flex-wrap gap-x-5 gap-y-2 text-[0.95rem] text-gris">
+        <li class="flex items-center gap-1.5"><Icono nombre="check" class="size-4 text-naranja-tinta" />Demo gratis</li>
+        {sitio.prueba.activa && <li class="flex items-center gap-1.5"><Icono nombre="check" class="size-4 text-naranja-tinta" />Prueba gratis {sitio.prueba.dias} días</li>}
+        {sitio.condiciones.boceto_gratis && <li class="flex items-center gap-1.5"><Icono nombre="check" class="size-4 text-naranja-tinta" />Boceto antes de pagar</li>}
+        {!sitio.condiciones.permanencia && <li class="flex items-center gap-1.5"><Icono nombre="check" class="size-4 text-naranja-tinta" />Sin permanencia</li>}
+      </ul>
+    </div>
+  </section>
+
+  <!-- ============ DEMO POR PUESTO ============ -->
+  <section class="bg-arena" aria-labelledby="demo-titulo">
+    <div class="contenedor py-20 lg:py-28">
+      <Encabezado etiqueta="Demo gratis" id="demo-titulo">
+        Así sería <Marcado texto="[tu]" /> programa.
+        <Fragment slot="entradilla">Elige un puesto y toca los módulos: así lo usarías desde el ordenador o el móvil. Son solo ejemplos; el tuyo tendrá tus datos, tus pantallas y todos los módulos que necesites.</Fragment>
+      </Encabezado>
+      <div class="mt-12"><DemoPanel id="demo-puestos" lista={puestosDemo} rotulo="Elige un puesto:" /></div>
+      <p class="mt-4 text-sm text-gris">Ejemplo con datos ficticios.</p>
+
+      <!-- Todo a medida: lo de arriba son solo ejemplos -->
+      <div class="mt-14 grid gap-10 rounded-tarjeta bg-tinta p-7 text-crema sm:p-10 lg:grid-cols-[1fr_1.15fr] lg:items-center lg:gap-14">
+        <div>
+          <h3 class="titular-l">Esto son solo ejemplos. El tuyo se hace <Marcado texto="[a tu medida]" />.</h3>
+          <p class="mt-5 text-lg text-[#d9d1c5]">
+            No te damos el programa de otro jefe de obra o de otro comercial. Diseñamos el tuyo, desde cero, con lo que tú
+            quieres ver y como tú trabajas. Si te ayuda a organizarte o a entender tu trabajo, se puede crear.
+          </p>
+          <div class="mt-8"><Boton href="/contacto/?tipo=trabajador" icono="arrow-right">Cuéntame qué necesitas</Boton></div>
+        </div>
+        <ul class="grid gap-3 sm:grid-cols-2">
+          {aMedida.map((x) => (
+            <li class="flex gap-4 rounded-2xl border border-white/10 p-5 sm:flex-col sm:gap-3">
+              <span class="grid size-10 shrink-0 place-items-center rounded-xl bg-naranja text-tinta"><Icono nombre={x.icono} class="size-5" /></span>
+              <span>
+                <span class="block text-lg font-bold">{x.titulo}</span>
+                <span class="mt-1 block text-[#d9d1c5]">{x.texto}</span>
+              </span>
+            </li>
+          ))}
+        </ul>
+      </div>
     </div>
   </section>
 
   <section class="bg-white" aria-labelledby="puestos">
     <div class="contenedor py-20 lg:py-28">
-      <Encabezado etiqueta="Ejemplos por puesto" id="puestos">
+      <Encabezado etiqueta="Más ejemplos por puesto" id="puestos">
         Lo que tu programa te <Marcado texto="[responde]" />.
-        <Fragment slot="entradilla">Algunos ejemplos. El tuyo empezará por tus preguntas.</Fragment>
+        <Fragment slot="entradilla">¿No ves tu puesto? Da igual: el programa se hace para el tuyo, y empieza por tus preguntas.</Fragment>
       </Encabezado>
       <ul class="mt-12 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {puestos.map((x) => (
