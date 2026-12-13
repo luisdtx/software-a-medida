@@ -1,0 +1,712 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Punto de equilibrio · Software a Medida</title>
+<meta name="description" content="Calcula cuánto necesita facturar tu bar o restaurante para no perder dinero y cuántos clientes al día te hacen falta. Plantilla gratuita de Software a Medida.">
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/archivo@5/index.css">
+<style>
+:root{
+  --loza:#F3F5F2;
+  --papel:#FFFFFF;
+  --tinta:#1E2B2F;
+  --gris:#5F6A6E;
+  --linea:#D9DED9;
+  --coste:#C2362B;
+  --coste-suave:#F6DEDA;
+  --iva:#A7AFB1;
+  --margen:#55752A;
+  --margen-suave:#E3EBD5;
+  --ambar:#B9800E;
+  --ambar-suave:#F5E8C8;
+  --accion:#1F3B4D;
+  --accion-hover:#16303F;
+  --radio:6px;
+  --fuente:"Archivo Variable","Archivo",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --fuente-titulo:var(--fuente);
+  --fuente-num:inherit;
+  --accion-texto:#fff;
+  --campo:#fff;
+  --sel:#E6ECEE;
+  --linea-suave:#EEF0EE;
+  --aviso-borde:#E5D19E;
+  --cab-fondo:var(--tinta);
+  --cab-texto:#fff;
+  --cab-suave:#B9C4C7;
+  --cab-borde:#4A5B61;
+  --cab-hover:#2C3C41;
+  --cab-venta:#D9E5C6;
+  --oscuro:var(--tinta);
+  --oscuro-texto:#fff;
+  --prueba:#E3EBD5;
+  --prueba-texto:#2E3F17;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--loza);color:var(--tinta);font-family:var(--fuente);font-size:16px;line-height:1.45}
+button,input,select{font:inherit;color:inherit}
+.num{font-variant-numeric:tabular-nums;font-family:var(--fuente-num)}
+:focus-visible{outline:3px solid #6FA3C7;outline-offset:2px}
+
+/* Cabecera */
+.cabecera{background:var(--cab-fondo);color:var(--cab-texto);position:relative}
+.cabecera-in{max-width:1120px;margin:0 auto;padding:18px 20px 0;display:flex;flex-wrap:wrap;gap:12px 24px;align-items:flex-end;justify-content:space-between}
+.marca{font-size:.88rem;color:var(--cab-suave);margin:0 0 2px}
+.marca a{color:inherit;text-decoration:none}
+.titulo{font-family:var(--fuente-titulo);font-size:clamp(1.6rem,3.4vw,2.2rem);font-weight:780;letter-spacing:-.01em;margin:0;line-height:1.1;font-stretch:90%}
+.herramientas{display:flex;flex-wrap:wrap;gap:8px;padding-bottom:14px}
+.btn-claro{background:transparent;border:1px solid var(--cab-borde);color:var(--cab-texto);border-radius:var(--radio);padding:7px 12px;font-size:.9rem;cursor:pointer}
+.btn-claro:hover{background:var(--cab-hover)}
+.pestanas{max-width:1120px;margin:0 auto;padding:0 12px;display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
+.pestanas::-webkit-scrollbar{display:none}
+.pestana{background:none;border:0;color:var(--cab-suave);padding:12px 12px 11px;font-weight:560;cursor:pointer;white-space:nowrap;border-bottom:3px solid transparent}
+.pestana:hover{color:var(--cab-texto)}
+.pestana[aria-selected="true"]{color:var(--cab-texto);border-bottom-color:var(--cab-texto)}
+.pestana.venta[aria-selected="false"]{color:var(--cab-venta)}
+
+main{max-width:1120px;margin:0 auto;padding:20px}
+
+/* Aviso de ejemplo */
+.aviso{background:var(--ambar-suave);border:1px solid var(--aviso-borde);border-radius:var(--radio);padding:12px 14px;display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;margin-bottom:18px}
+.aviso p{margin:0}
+.aviso[hidden]{display:none}
+
+/* Ajustes */
+.ajustes{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;margin-bottom:18px;color:var(--gris);font-size:.94rem}
+.ajustes label{display:flex;align-items:center;gap:8px}
+.ajustes input{width:64px}
+
+/* Campos */
+.campo{background:var(--campo);border:1px solid var(--linea);border-radius:var(--radio);padding:7px 9px;min-width:0}
+.campo:hover{border-color:#B8C0BB}
+.campo:focus{border-color:var(--accion)}
+input.dcha{text-align:right}
+select.campo{padding-right:6px}
+
+.btn{background:var(--accion);color:var(--accion-texto);border:0;border-radius:var(--radio);padding:9px 14px;font-weight:600;cursor:pointer}
+.btn:hover{background:var(--accion-hover)}
+.btn-linea{background:transparent;border:1px dashed var(--gris);color:var(--accion);border-radius:var(--radio);padding:9px 14px;font-weight:600;cursor:pointer}
+.btn-linea:hover{border-style:solid}
+.quitar{background:none;border:0;color:#8A9396;cursor:pointer;padding:6px 8px;border-radius:var(--radio);font-size:1.05rem;line-height:1}
+.quitar:hover{color:var(--coste);background:var(--coste-suave)}
+
+/* Vista platos */
+.platos{display:grid;grid-template-columns:260px 1fr;gap:20px;align-items:start}
+.lista{background:var(--papel);border:1px solid var(--linea);border-radius:var(--radio);padding:8px}
+.lista h2{font-size:.95rem;color:var(--gris);font-weight:560;margin:6px 8px 8px}
+.lista ul{list-style:none;margin:0 0 8px;padding:0}
+.item-plato{width:100%;text-align:left;background:none;border:0;border-radius:4px;padding:9px 8px;display:flex;gap:10px;align-items:center;cursor:pointer}
+.item-plato:hover{background:var(--loza)}
+.item-plato[aria-current="true"]{background:var(--sel);font-weight:620}
+.item-plato .nom{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.item-plato .pct{font-size:.86rem;color:var(--gris)}
+.punto{width:10px;height:10px;border-radius:50%;flex:none;background:var(--iva)}
+.punto.ok{background:var(--margen)}
+.punto.justo{background:var(--ambar)}
+.punto.mal{background:var(--coste)}
+.lista .btn-linea{width:100%}
+
+.ficha{background:var(--papel);border:1px solid var(--linea);border-radius:var(--radio);padding:22px}
+.ficha-cab{display:grid;grid-template-columns:1fr 200px;gap:12px 16px;align-items:end;margin-bottom:22px}
+.ficha-cab label{display:block;font-size:.86rem;color:var(--gris);margin-bottom:4px}
+.ficha-cab .nombre{font-size:1.3rem;font-weight:650;width:100%}
+.ficha-cab .precio{font-size:1.3rem;font-weight:650;width:100%}
+
+/* El reparto del euro: el elemento protagonista */
+.reparto{border-top:2px solid var(--tinta);padding-top:16px;margin-bottom:26px}
+.reparto-frase{font-family:var(--fuente-titulo);font-size:clamp(1.25rem,2.6vw,1.7rem);font-weight:700;line-height:1.2;margin:0 0 14px;font-stretch:92%;max-width:30ch}
+.reparto-frase .q{color:var(--margen)}
+.reparto-frase.perdida .q{color:var(--coste)}
+.barra{display:flex;height:46px;border-radius:4px;overflow:hidden;background:var(--loza)}
+.barra > div{min-width:0;transition:flex-basis .35s ease}
+.b-coste{background:var(--coste)}
+.b-iva{background:var(--iva)}
+.b-margen{background:var(--margen)}
+.b-local{background:#D08A2E}
+.b-sueldos{background:#4F6D7A}
+.gastos{border:1px solid var(--linea);border-radius:var(--radio);padding:16px;margin-bottom:24px;background:var(--loza)}
+.gastos h3{margin:0 0 4px;font-size:1.05rem}
+.gastos > p{margin:0 0 14px;color:var(--gris);font-size:.92rem;max-width:72ch}
+.gastos-campos{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
+.gastos-campos > div{display:flex;flex-direction:column;justify-content:flex-end}
+.gastos-campos label{display:block;font-size:.84rem;color:var(--gris);margin-bottom:4px}
+.gastos-campos input{width:100%}
+.leyenda-mini{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:.84rem;color:var(--gris);margin:0 0 10px}
+.leyenda-mini span{display:inline-flex;align-items:center;gap:6px}
+.leyenda-mini i{width:10px;height:10px;border-radius:2px;display:inline-block}
+.real-linea{margin:10px 0 0;font-size:.95rem}
+.real-linea[hidden]{display:none}
+.leyenda{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.leyenda div{border-left:4px solid;padding:2px 0 2px 10px}
+.leyenda .l-coste{border-color:var(--coste)}
+.leyenda .l-iva{border-color:var(--iva)}
+.leyenda .l-margen{border-color:var(--margen)}
+.leyenda span{display:block;font-size:.84rem;color:var(--gris)}
+.leyenda strong{font-size:1.15rem}
+.veredicto{margin-top:16px;padding:12px 14px;border-radius:var(--radio);display:flex;flex-wrap:wrap;gap:6px 18px;align-items:baseline}
+.veredicto.ok{background:var(--margen-suave)}
+.veredicto.justo{background:var(--ambar-suave)}
+.veredicto.mal{background:var(--coste-suave)}
+.veredicto.vacio{background:var(--loza)}
+.veredicto p{margin:0}
+
+.lineas h3{font-size:1rem;margin:0 0 10px}
+.tabla-lineas{width:100%;border-collapse:collapse}
+.tabla-lineas th{font-size:.82rem;color:var(--gris);font-weight:560;text-align:left;padding:0 6px 6px}
+.tabla-lineas th.dcha,.tabla-lineas td.dcha{text-align:right}
+.tabla-lineas td{padding:4px 6px;border-top:1px solid var(--linea-suave);vertical-align:middle}
+.tabla-lineas select{width:100%}
+.tabla-lineas .cant{width:90px}
+.tabla-lineas .ud{color:var(--gris);font-size:.9rem;width:34px}
+.tabla-lineas .coste-linea{width:90px;font-weight:600}
+.tabla-lineas tfoot td{border-top:2px solid var(--linea);font-weight:700;padding-top:10px}
+.lineas .btn-linea{margin-top:10px}
+.nota{font-size:.88rem;color:var(--gris);margin:12px 0 0;max-width:70ch}
+.ficha-pie{margin-top:22px;display:flex;justify-content:flex-end}
+.btn-borrar{background:none;border:0;color:var(--gris);text-decoration:underline;cursor:pointer;padding:4px}
+.btn-borrar:hover{color:var(--coste)}
+
+/* Ingredientes */
+.bloque{background:var(--papel);border:1px solid var(--linea);border-radius:var(--radio);padding:22px}
+.bloque > h2{font-family:var(--fuente-titulo);font-size:1.3rem;margin:0 0 4px}
+.bloque > p.intro{color:var(--gris);margin:0 0 18px;max-width:72ch}
+.scroll{overflow-x:auto}
+.tabla-ing{width:100%;border-collapse:collapse;min-width:760px}
+.tabla-ing th{font-size:.82rem;color:var(--gris);font-weight:560;text-align:left;padding:0 6px 6px;vertical-align:bottom}
+.tabla-ing th.dcha,.tabla-ing td.dcha{text-align:right}
+.tabla-ing td{padding:4px 6px;border-top:1px solid var(--linea-suave)}
+.tabla-ing .w-nom{width:100%}
+.tabla-ing input.n{width:86px}
+.tabla-ing input.m{width:64px}
+.tabla-ing .real{font-weight:650;white-space:nowrap}
+.tabla-ing .usos{color:var(--gris);font-size:.86rem;white-space:nowrap}
+.mensaje{margin-top:12px;padding:10px 12px;border-radius:var(--radio);background:var(--coste-suave)}
+.mensaje[hidden]{display:none}
+
+/* Resumen */
+.cifras{display:grid;grid-template-columns:repeat(4,1fr);gap:0;border-top:2px solid var(--tinta);border-bottom:1px solid var(--linea);margin-bottom:24px}
+.cifras div{padding:14px 14px 14px 0}
+.cifras div + div{padding-left:14px;border-left:1px solid var(--linea)}
+.cifras span{display:block;color:var(--gris);font-size:.88rem}
+.cifras strong{font-size:1.55rem;font-weight:720}
+.tabla-res{width:100%;border-collapse:collapse;min-width:900px}
+.tabla-res th{font-size:.82rem;color:var(--gris);font-weight:560;text-align:left;padding:0 8px 8px}
+.tabla-res th.dcha,.tabla-res td.dcha{text-align:right}
+.tabla-res td{padding:10px 8px;border-top:1px solid var(--linea-suave)}
+.tabla-res tbody tr{cursor:pointer}
+.tabla-res tbody tr:hover{background:var(--loza)}
+.mini{display:flex;height:10px;border-radius:2px;overflow:hidden;width:140px;background:var(--loza)}
+.tabla-res .nomc{display:flex;gap:10px;align-items:center;font-weight:600}
+
+/* Versión automática */
+.venta-cab{max-width:62ch;margin-bottom:22px}
+.venta-cab h2{font-family:var(--fuente-titulo);font-size:clamp(1.5rem,3vw,2rem);margin:0 0 8px;line-height:1.15;font-stretch:92%}
+.venta-cab p{color:var(--gris);margin:0}
+.comparar{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--linea);border-radius:var(--radio);overflow:hidden;margin-bottom:22px}
+.comparar > div{padding:20px}
+.comparar > div + div{background:var(--oscuro);color:var(--oscuro-texto)}
+.comparar h3{margin:0 0 12px;font-size:1.05rem}
+.comparar ul{margin:0;padding-left:20px}
+.comparar li{margin-bottom:8px}
+.comparar > div + div li::marker{color:#A9C77A}
+.oferta{display:flex;flex-wrap:wrap;gap:16px 28px;align-items:center;background:var(--papel);border:1px solid var(--linea);border-radius:var(--radio);padding:20px}
+.oferta .precio-of{font-size:1.5rem;font-weight:740}
+.oferta .precio-of small{display:block;font-size:.9rem;color:var(--gris);font-weight:450}
+.oferta .btn{font-size:1.05rem;padding:12px 18px;text-decoration:none;display:inline-block}
+.oferta p{margin:0;flex:1 1 260px;max-width:46ch;color:var(--gris)}
+
+.prueba{background:var(--prueba);color:var(--prueba-texto)}
+.prueba-in{max-width:1120px;margin:0 auto;padding:9px 20px;display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;font-size:.92rem}
+.prueba strong{font-weight:700}
+.prueba a{color:inherit;font-weight:650}
+.limite{margin:14px 0 0;padding:10px 12px;border-left:3px solid var(--accion);background:var(--papel);font-size:.9rem;color:var(--tinta)}
+.limite a{color:var(--accion);font-weight:650}
+.etiqueta-prueba{display:inline-block;font-size:.78rem;font-weight:650;padding:2px 8px;border-radius:99px;background:var(--prueba);color:var(--prueba-texto);vertical-align:middle;margin-left:6px}
+
+
+footer{max-width:1120px;margin:0 auto;padding:10px 20px 40px;color:var(--gris);font-size:.85rem}
+
+[hidden]{display:none !important}
+
+@media (max-width:820px){
+  .platos{grid-template-columns:1fr}
+  .lista ul{display:flex;flex-wrap:wrap;gap:4px}
+  .lista li{flex:1 1 45%}
+  .cifras{grid-template-columns:1fr 1fr}
+  .gastos-campos{grid-template-columns:1fr 1fr}
+  .cifras div:nth-child(3){padding-left:0;border-left:0}
+  .cifras div:nth-child(n+3){border-top:1px solid var(--linea)}
+  .comparar{grid-template-columns:1fr}
+}
+@media (max-width:520px){
+  main{padding:14px}
+  .ficha,.bloque{padding:16px}
+  .ficha-cab{grid-template-columns:1fr}
+  .leyenda strong{font-size:1rem}
+  .tabla-lineas .cant{width:64px}
+  .tabla-lineas .coste-linea{width:70px}
+  .lista li{flex:1 1 100%}
+  .tabla-lineas thead{display:none}
+  .tabla-lineas tbody tr{display:grid;grid-template-columns:84px 30px 1fr 36px;align-items:center;gap:6px 6px;padding:8px 0;border-top:1px solid var(--linea-suave)}
+  .tabla-lineas tbody td{border:0;padding:0}
+  .tabla-lineas tbody td:first-child{grid-column:1/-1}
+  .tabla-lineas .cant{width:84px}
+  .tabla-lineas .coste-linea{width:auto}
+  .tabla-lineas tfoot tr{display:flex;justify-content:space-between}
+  .tabla-lineas tfoot td:empty{display:none}
+}
+@media (prefers-reduced-motion:reduce){.barra > div{transition:none}}
+@media print{
+  body{background:#fff}
+  .prueba{display:none !important}
+  .cabecera .herramientas,.pestanas,.aviso,.ajustes,.btn,.btn-linea,.quitar,.btn-borrar,footer .no-print{display:none !important}
+  .cabecera{background:#fff;color:#000}
+  .vista{display:block !important}
+  .vista[data-vista="automatico"],.vista[data-vista="ingredientes"],.vista[data-vista="platos"] .lista{display:none !important}
+  .platos{grid-template-columns:1fr}
+  .ficha,.bloque{border:0;padding:0}
+  .gastos input{border:0;padding:0}
+  .barra > div,.b-coste,.b-iva,.b-margen,.b-local,.b-sueldos,.punto,.mini > div{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+
+
+/* ===== Componentes comunes de las plantillas generadas ===== */
+.tabla{width:100%;border-collapse:collapse}
+.tabla th{font-size:.82rem;color:var(--gris);font-weight:560;text-align:left;padding:0 6px 6px;vertical-align:bottom}
+.tabla td{padding:5px 6px;border-top:1px solid var(--linea-suave);vertical-align:middle}
+.tabla .dcha{text-align:right}
+.tabla input.n{width:96px}
+.tabla input.s{width:70px}
+.tabla input.w{width:100%;min-width:140px}
+.tabla tfoot td{border-top:2px solid var(--linea);font-weight:700;padding-top:10px}
+.grid-campos{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px 14px}
+.grid-campos > div{display:flex;flex-direction:column;justify-content:flex-end}
+.grid-campos label{font-size:.84rem;color:var(--gris);margin-bottom:4px}
+.grid-campos input,.grid-campos select{width:100%}
+.dos-col{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:start}
+.sub{font-size:1.05rem;margin:26px 0 10px}
+.sub:first-child{margin-top:0}
+.bloque + .bloque{margin-top:20px}
+.frase{font-size:clamp(1.25rem,2.6vw,1.7rem);font-weight:700;line-height:1.2;margin:0 0 6px;font-stretch:92%;max-width:34ch}
+.frase .ok{color:var(--margen)}
+.frase .mal{color:var(--coste)}
+.frase-sub{color:var(--gris);margin:0 0 18px;max-width:70ch}
+.destacado{border-top:2px solid var(--tinta);padding-top:16px;margin-bottom:22px}
+.barras .fila{display:grid;grid-template-columns:minmax(110px,190px) 1fr 96px;gap:10px;align-items:center;padding:6px 0}
+.barras .nom{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.barras .pista{height:14px;background:var(--loza);border-radius:3px;overflow:hidden}
+.barras .relleno{height:100%;background:var(--coste);border-radius:3px}
+.barras .val{text-align:right;font-weight:650}
+.vacio-msg{color:var(--gris);padding:12px 0}
+.grafico{width:100%;height:auto;display:block}
+.grafico text{font-family:var(--fuente);fill:var(--gris);font-size:12px}
+.rango{display:flex;align-items:center;gap:12px}
+.rango input[type=range]{flex:1;accent-color:var(--accion)}
+.rango output{min-width:70px;text-align:right;font-weight:700}
+.chip{display:inline-block;padding:1px 8px;border-radius:99px;font-size:.84rem;font-weight:600}
+.chip.ok{background:var(--margen-suave);color:#34501A}
+.chip.justo{background:var(--ambar-suave);color:#6B4A06}
+.chip.mal{background:var(--coste-suave);color:#8E2219}
+.legal{font-size:.86rem;color:var(--gris);margin:14px 0 0;max-width:80ch}
+@media (max-width:820px){.dos-col{grid-template-columns:1fr}}
+@media (max-width:520px){.barras .fila{grid-template-columns:1fr 80px}.barras .pista{grid-column:1/-1;grid-row:2}}
+
+
+#resultado .cifras,#sim-resultado .cifras{border-bottom:0;border-top:1px solid var(--linea)}
+@media (max-width:520px){.tabla input.n{width:78px}}
+
+</style>
+</head>
+<body>
+
+<header class="cabecera">
+  <div class="cabecera-in">
+    <div>
+      <p class="marca"><a href="#" id="enlace-marca">Software a Medida</a> &nbsp;/&nbsp; Plantilla de prueba para restauración</p>
+      <h1 class="titulo">Punto de equilibrio</h1>
+    </div>
+    <div class="herramientas">
+      <button class="btn-claro" id="guardar-copia" type="button">Guardar copia</button>
+      <button class="btn-claro" id="abrir-copia" type="button">Abrir copia</button>
+      <button class="btn-claro" id="exportar" type="button">Descargar para Excel</button>
+      <button class="btn-claro" id="imprimir" type="button">Imprimir</button>
+      <input type="file" id="archivo" accept=".json,application/json" hidden>
+    </div>
+  </div>
+  <nav class="pestanas" role="tablist" aria-label="Secciones">
+    <button class="pestana" role="tab" data-ir="numeros" aria-selected="true">Mis números</button>
+    <button class="pestana" role="tab" data-ir="simulador" aria-selected="false">¿Y si…?</button>
+    <button class="pestana venta" role="tab" data-ir="automatico" aria-selected="false">¿Y si esto se hiciera solo?</button>
+  </nav>
+</header>
+<div class="prueba" role="note">
+  <div class="prueba-in">
+    <span><strong>Plantilla de prueba gratuita.</strong> Hace los cálculos básicos a mano y tiene límites a propósito.</span>
+    <span>Tu programa a medida lo hace solo, sin esos límites y con todo lo que quieras añadir. <a href="#" data-ir-link="automatico">Ver qué cambia</a></span>
+  </div>
+</div>
+
+<main>
+  <div class="aviso" id="aviso-ejemplo" hidden>
+    <p>Estás viendo datos de ejemplo para que veas cómo funciona. Cuando quieras, empieza con los tuyos.</p>
+    <button class="btn" id="empezar" type="button">Empezar con mis datos</button>
+  </div>
+
+
+  <section class="vista" data-vista="numeros">
+    <div class="bloque">
+      <div class="destacado" id="resultado" aria-live="polite"></div>
+      <div class="dos-col">
+        <div>
+          <h3 class="sub">Gastos fijos de cada mes</h3>
+          <p class="nota" style="margin:0 0 10px">Lo que pagas aunque no entre ni un cliente.</p>
+          <div class="scroll"><table class="tabla">
+            <thead><tr><th>Gasto</th><th class="dcha">€ al mes</th><th></th></tr></thead>
+            <tbody id="cuerpo-fijos"></tbody>
+            <tfoot><tr><td>Total gastos fijos</td><td class="dcha num" id="total-fijos"></td><td></td></tr></tfoot>
+          </table></div>
+          <button class="btn-linea" id="nuevo-fijo" type="button" style="margin-top:10px">+ Añadir gasto</button>
+        </div>
+        <div>
+          <h3 class="sub">Cómo funciona tu local</h3>
+          <div class="grid-campos">
+            <div><label for="v-ing">Ingredientes y bebida, en % de lo que vendes (sin IVA)</label><input class="campo dcha num" id="v-ing" data-campo="ingredientes" inputmode="decimal"></div>
+            <div><label for="v-otros">Otros gastos que suben con las ventas: comisiones de tarjeta, delivery, desechables (%)</label><input class="campo dcha num" id="v-otros" data-campo="otros" inputmode="decimal"></div>
+            <div><label for="v-ticket">Gasto medio por cliente, con IVA (€)</label><input class="campo dcha num" id="v-ticket" data-campo="ticket" inputmode="decimal"></div>
+            <div><label for="v-dias">Días que abres al mes</label><input class="campo dcha num" id="v-dias" data-campo="dias" inputmode="decimal"></div>
+            <div><label for="v-iva">IVA que cobras (%)</label><input class="campo dcha num" id="v-iva" data-campo="iva" inputmode="decimal"></div>
+            <div><label for="v-real">Lo que facturas ahora al mes, con IVA (€)</label><input class="campo dcha num" id="v-real" data-campo="real" inputmode="decimal"></div>
+          </div>
+          <p class="nota">El % de ingredientes lo puedes sacar de la plantilla de escandallo: es el “coste medio de ingredientes” de tu carta.</p>
+        </div>
+      </div>
+      <h3 class="sub">Dónde empiezas a ganar dinero</h3>
+      <div id="grafico"></div>
+      <p class="limite"><strong>Límite de la versión de prueba:</strong> calcula con un mes tipo y un % de ingredientes medio para toda la carta, así que no ve los meses flojos ni los platos que más venden. En tu programa a medida el punto de equilibrio sale de tus ventas reales de cada día y te avisa a mitad de mes si vas por debajo. <a href="#" data-ir-link="automatico">Ver la versión a medida</a></p>
+    </div>
+  </section>
+
+  <section class="vista" data-vista="simulador" hidden>
+    <div class="bloque">
+      <h2>¿Y si…?</h2>
+      <p class="intro">Mueve las barras y mira qué pasaría con tu beneficio. Parte de lo que facturas ahora.</p>
+      <div class="grid-campos" style="grid-template-columns:1fr;max-width:640px">
+        <div><label for="s-precio">Subo los precios de la carta</label><div class="rango"><input type="range" id="s-precio" min="0" max="20" step="1" value="0"><output id="o-precio" class="num">0 %</output></div></div>
+        <div><label for="s-clientes">Consigo más clientes al día</label><div class="rango"><input type="range" id="s-clientes" min="0" max="40" step="1" value="0"><output id="o-clientes" class="num">+0</output></div></div>
+        <div><label for="s-ing">Bajo el coste de ingredientes (renegociando con proveedores o ajustando raciones)</label><div class="rango"><input type="range" id="s-ing" min="0" max="8" step="0.5" value="0"><output id="o-ing" class="num">−0 puntos</output></div></div>
+      </div>
+      <div class="destacado" id="sim-resultado" style="margin-top:24px" aria-live="polite"></div>
+      <p class="nota">Supone que, al subir precios, vienen los mismos clientes. En la realidad alguno puede dejar de venir: úsalo como orientación.</p>
+    </div>
+  </section>
+
+
+  <section class="vista" data-vista="automatico" hidden>
+    <div class="venta-cab">
+      <h2>Esto es solo una prueba. Tu programa a medida sabe cada día si vas bien, y lo que tú quieras</h2>
+      <p>La plantilla te dice cuánto necesitas vender en un mes tipo. Pero ningún mes es igual: hay agostos, puentes y lunes vacíos. Tu programa lo calcula con tus ventas de verdad, día a día.</p>
+    </div>
+    <div class="comparar">
+      <div>
+        <h3>Plantilla de prueba</h3>
+        <ul>
+          <li>Un mes tipo: no distingue temporadas ni días flojos.</li>
+          <li>Un % de ingredientes medio para toda la carta.</li>
+          <li>Metes las ventas a mano y no guarda histórico.</li>
+          <li>Te dice dónde está el punto de equilibrio, pero no si este mes vas a llegar.</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Con tu programa de Software a Medida</h3>
+        <ul>
+          <li>Ves cada día cuánto llevas vendido y cuánto te falta para cubrir el mes.</li>
+          <li>Te avisa a mitad de mes si vas por debajo, cuando aún hay tiempo de reaccionar.</li>
+          <li>Conectado con tu escandallo: el coste de ingredientes sale de lo que vendes de verdad.</li>
+          <li>Comparativa mes a mes y con el año anterior, desde el móvil.</li>
+          <li><strong>Y lo que tú quieras:</strong> previsión de compras, control de caja, comparativa entre locales… Se añade a tu medida cuando lo pidas (las ampliaciones grandes se presupuestan aparte).</li>
+        </ul>
+      </div>
+    </div>
+    <div class="oferta">
+      <div class="precio-of num">100 € + 25 €/mes<small>Puesta en marcha y cuota mensual.</small></div>
+      <p>Con la copia que guardas desde esta plantilla montamos tu programa con tus datos ya cargados. No empiezas de cero.</p>
+      <a class="btn" id="cta" href="#">Quiero mi versión a medida</a>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <p>Plantilla gratuita de Software a Medida. Es una herramienta de cálculo orientativa para ayudarte a decidir: no es contabilidad ni un documento oficial. Tus datos se guardan solo en este navegador; usa “Guardar copia” para tenerlos a salvo o llevarlos a otro equipo.</p>
+</footer>
+
+<script>
+/* ===== Configuración para la web ===== */
+const CONFIG = {
+  urlOferta: "/restauracion/#programa",   // Bloque de la versión a medida en la página del sector
+  urlMarca: "/",                            // Portada de Software a Medida
+  clave: "sam-equilibrio-v1",
+  app: "equilibrio",
+  archivo: "punto-de-equilibrio",
+  nombre: "Punto de equilibrio"
+};
+
+/* ===== Utilidades comunes ===== */
+const $ = (s, c = document) => c.querySelector(s);
+const $$ = (s, c = document) => [...c.querySelectorAll(s)];
+const uid = () => Math.random().toString(36).slice(2, 9);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function num(v){
+  if (typeof v === "number") return isFinite(v) ? v : 0;
+  let s = String(v ?? "").replace(/[€%\s]/g, "");
+  if (s.includes(",")) s = s.replace(/\./g, "").replace(",", ".");
+  else if (/^-?\d{1,3}(\.\d{3})+$/.test(s)) s = s.replace(/\./g, "");   // 1.200 = mil doscientos
+  const n = parseFloat(s);
+  return isFinite(n) ? n : 0;
+}
+const vacioONum = v => String(v).trim() === "" ? "" : num(v);
+const fEur = (n, dec = 2) => (isFinite(n) ? n : 0).toLocaleString("es-ES", {style:"currency", currency:"EUR", minimumFractionDigits:dec, maximumFractionDigits:dec});
+const fEur0 = n => fEur(n, 0);
+const fPct = n => isFinite(n) ? (n*100).toLocaleString("es-ES", {maximumFractionDigits:1}) + " %" : "—";
+const fNum = (n, d = 1) => (isFinite(n) ? n : 0).toLocaleString("es-ES", {maximumFractionDigits:d});
+const enCampo = n => (n === 0 || n) ? String(n).replace(".", ",") : "";
+const enCampo2 = n => (n === "" || n == null) ? "" : num(n).toFixed(2).replace(".", ",");
+const isoLocal = f => `${f.getFullYear()}-${String(f.getMonth()+1).padStart(2,"0")}-${String(f.getDate()).padStart(2,"0")}`;
+const hoy = () => isoLocal(new Date());
+
+/* ===== Guardado ===== */
+let D, vistaActual = null, tGuardar;
+function cargar(){
+  try {
+    const raw = localStorage.getItem(CONFIG.clave);
+    if (raw) { const d = JSON.parse(raw); if (T.valido(d)) return d; }
+  } catch(e) {}
+  return T.ejemplo();
+}
+function guardar(){
+  clearTimeout(tGuardar);
+  tGuardar = setTimeout(() => { try { localStorage.setItem(CONFIG.clave, JSON.stringify(D)); } catch(e) {} }, 250);
+}
+function descargar(texto, nombre, tipo){
+  const b = new Blob([texto], {type:tipo});
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(b); a.download = nombre;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+/* CSV para Excel en español: separador ; y coma decimal */
+const cN = v => (isFinite(v) ? v : 0).toFixed(2).replace(".", ",");
+function csv(filas, nombre){
+  const q = v => typeof v === "number" ? cN(v) : `"${String(v ?? "").replace(/"/g,'""')}"`;
+  const texto = "﻿" + filas.map(f => f.map(q).join(";")).join("\r\n");
+  descargar(texto, `${nombre}-${hoy()}.csv`, "text/csv;charset=utf-8");
+}
+
+/* ===== Navegación ===== */
+function irA(v){
+  vistaActual = v;
+  $$(".pestana").forEach(b => b.setAttribute("aria-selected", b.dataset.ir === v ? "true" : "false"));
+  $$(".vista").forEach(s => s.hidden = s.dataset.vista !== v);
+  if (T.pintar[v]) T.pintar[v]();
+}
+function repintar(){ if (T.pintar[vistaActual]) T.pintar[vistaActual](); }
+function pintarAviso(){ $("#aviso-ejemplo").hidden = !D.ejemplo; }
+
+document.addEventListener("click", e => {
+  const t = e.target.closest("button, a");
+  if (!t) return;
+  if (t.matches(".pestana")) return irA(t.dataset.ir);
+  if (t.dataset.irLink) { e.preventDefault(); return irA(t.dataset.irLink); }
+  if (t.id === "empezar") {
+    if (!confirm("Se borrarán los datos de ejemplo para que empieces con los tuyos. ¿Seguimos?")) return;
+    D = T.vacio(); guardar(); pintarAviso(); return irA(T.vistas[0]);
+  }
+  if (t.id === "guardar-copia") return descargar(JSON.stringify({app:CONFIG.app, version:1, guardado:new Date().toISOString(), datos:D}, null, 2), `${CONFIG.archivo}-${hoy()}.json`, "application/json");
+  if (t.id === "abrir-copia") return $("#archivo").click();
+  if (t.id === "exportar") return T.exportarCSV();
+  if (t.id === "imprimir") { if (T.vistaImprimir && vistaActual === "automatico") irA(T.vistaImprimir); return setTimeout(() => window.print(), 60); }
+});
+document.addEventListener("change", e => {
+  const el = e.target;
+  if (el.id === "archivo" && el.files[0]) {
+    const fr = new FileReader();
+    fr.onload = () => {
+      try {
+        const o = JSON.parse(fr.result); const d = o.datos || o;
+        if ((o.app && o.app !== CONFIG.app) || !T.valido(d)) throw new Error();
+        if (!confirm("Se sustituirán los datos actuales por los de la copia. ¿Seguimos?")) return;
+        D = d; D.ejemplo = false; guardar(); pintarAviso(); irA(T.vistas[0]);
+      } catch(err) { alert(`Este archivo no es una copia de esta plantilla. Elige el archivo .json que guardaste con “Guardar copia” en ${CONFIG.nombre}.`); }
+    };
+    fr.readAsText(el.files[0]); el.value = "";
+  }
+});
+
+
+const FIJOS_EJ = [["Alquiler",1200],["Luz, agua y gas",450],["Sueldos y Seguridad Social",6500],["Tu cuota de autónomo",310],["Seguros",120],["Gestoría",90],["Préstamos y renting (cafetera, cámara…)",180],["Otros (limpieza, música, mantenimiento)",150]];
+const T = {
+  vistas: ["numeros","simulador"],
+  vistaImprimir: "numeros",
+  ejemplo(){ return {ejemplo:true, fijos:FIJOS_EJ.map(([n,i]) => ({id:uid(), nombre:n, importe:i})), v:{ingredientes:30, otros:3, ticket:12, dias:26, iva:10, real:18000}}; },
+  vacio(){ return {ejemplo:false, fijos:["Alquiler","Luz, agua y gas","Sueldos y Seguridad Social","Tu cuota de autónomo","Seguros","Gestoría"].map(n => ({id:uid(), nombre:n, importe:""})), v:{ingredientes:30, otros:3, ticket:"", dias:26, iva:10, real:""}}; },
+  valido: d => d && Array.isArray(d.fijos) && d.v,
+  pintar: {},
+};
+
+function calc(extra = {}){
+  const v = D.v;
+  const fijos = D.fijos.reduce((s,f) => s + num(f.importe), 0);
+  const iva = num(v.iva)/100, ing = num(v.ingredientes)/100, otros = num(v.otros)/100;
+  const ticket = num(v.ticket), dias = num(v.dias), real = num(v.real);
+  const m = 1 - ing - otros;                        // lo que queda de cada euro sin IVA para pagar fijos
+  const eqNeto = m > 0 ? fijos / m : NaN;
+  const eqIva = eqNeto * (1 + iva);
+  const eqDia = dias > 0 ? eqIva / dias : NaN;
+  const eqClientes = ticket > 0 ? eqDia / ticket : NaN;
+  const realNeto = real / (1 + iva);
+  const beneficio = realNeto * m - fijos;
+  const seguridad = real > 0 ? (real - eqIva) / real : NaN;
+  const clientesReal = ticket > 0 && dias > 0 ? real / ticket / dias : NaN;
+  return {fijos, iva, ing, otros, ticket, dias, real, m, eqNeto, eqIva, eqDia, eqClientes, realNeto, beneficio, seguridad, clientesReal};
+}
+
+T.pintar.numeros = function(){
+  $("#cuerpo-fijos").innerHTML = D.fijos.map(f => `<tr data-fijo="${f.id}">
+    <td><input class="campo w" data-f="nombre" value="${esc(f.nombre)}" aria-label="Gasto"></td>
+    <td class="dcha"><input class="campo n dcha num" data-f="importe" inputmode="decimal" value="${enCampo(f.importe)}" aria-label="Euros al mes"></td>
+    <td><button class="quitar" type="button" data-quitar-fijo="${f.id}" aria-label="Quitar gasto">✕</button></td></tr>`).join("");
+  $$("[data-campo]").forEach(el => { if (document.activeElement !== el) el.value = enCampo(D.v[el.dataset.campo]); });
+  actualizar();
+};
+
+function actualizar(){
+  const c = calc();
+  $("#total-fijos").textContent = fEur0(c.fijos);
+  const r = $("#resultado");
+  if (!(c.fijos > 0) || !(c.m > 0)) {
+    r.innerHTML = `<p class="frase">Apunta tus gastos fijos y el % de ingredientes para ver cuánto necesitas vender.</p>`;
+    $("#grafico").innerHTML = ""; return;
+  }
+  let real = "";
+  if (c.real > 0) {
+    real = c.beneficio >= 0
+      ? `<p class="frase-sub" style="margin:14px 0 0;color:var(--tinta)">Con lo que facturas ahora (<span class="num">${fEur0(c.real)}</span>) ganas unos <strong class="num" style="color:var(--margen)">${fEur0(c.beneficio)} al mes</strong> antes de impuestos.</p>`
+      : `<p class="frase-sub" style="margin:14px 0 0;color:var(--tinta)">Con lo que facturas ahora (<span class="num">${fEur0(c.real)}</span>) <strong style="color:var(--coste)">pierdes unos <span class="num">${fEur0(-c.beneficio)}</span> al mes</strong>. Te faltan <span class="num">${fEur0(c.eqIva - c.real)}</span> de ventas al mes.</p>`;
+  }
+  r.innerHTML = `
+    <p class="frase">Para no perder dinero necesitas facturar <span class="num">${fEur0(c.eqIva)}</span> al mes.</p>
+    <div class="cifras" style="margin:14px 0 0">
+      <div><span>Cada día que abres</span><strong class="num">${isFinite(c.eqDia) ? fEur0(c.eqDia) : "—"}</strong></div>
+      <div><span>Clientes al día</span><strong class="num">${isFinite(c.eqClientes) ? fNum(Math.ceil(c.eqClientes),0) : "—"}</strong></div>
+      <div><span>De cada euro sin IVA te queda para fijos</span><strong class="num">${fEur(c.m)}</strong></div>
+      <div><span>Margen de seguridad</span><strong class="num" style="color:${c.seguridad < 0 ? "var(--coste)" : "inherit"}">${c.real > 0 ? fPct(c.seguridad) : "—"}</strong></div>
+    </div>${real}`;
+  grafico(c);
+}
+
+function grafico(c){
+  if (!(c.ticket > 0 && c.dias > 0)) { $("#grafico").innerHTML = `<p class="vacio-msg">Pon el gasto medio por cliente y los días que abres para ver el gráfico.</p>`; return; }
+  const ancho = $("#grafico").clientWidth || 760, estrecho = ancho < 560;
+  const W = Math.max(340, Math.min(760, ancho)), H = estrecho ? 280 : 300, L = estrecho ? 58 : 70, R = 14, Tp = 16, B = 42;
+  const maxX = Math.max(10, Math.ceil(Math.max(c.eqClientes * 1.8, (c.clientesReal || 0) * 1.25) / 10) * 10);
+  const ingresos = x => x * c.ticket / (1 + c.iva) * c.dias;
+  const costes = x => c.fijos + ingresos(x) * (c.ing + c.otros);
+  const maxY = Math.max(ingresos(maxX), costes(maxX)) * 1.05;
+  const X = x => L + x / maxX * (W - L - R), Y = y => Tp + (1 - y / maxY) * (H - Tp - B);
+  const ticksX = []; for (let i = 0; i <= 5; i++) ticksX.push(Math.round(maxX / 5 * i));
+  const pasoY = Math.pow(10, Math.floor(Math.log10(maxY / 4))); const nY = Math.ceil(maxY / 4 / pasoY) * pasoY;
+  const ticksY = []; for (let y = 0; y <= maxY; y += nY) ticksY.push(y);
+  const eqX = c.eqClientes, eqY = ingresos(eqX);
+  const perdida = `${X(0)},${Y(ingresos(0))} ${X(eqX)},${Y(eqY)} ${X(0)},${Y(costes(0))}`;
+  const ganancia = `${X(eqX)},${Y(eqY)} ${X(maxX)},${Y(ingresos(maxX))} ${X(maxX)},${Y(costes(maxX))}`;
+  let tu = "";
+  if (c.clientesReal > 0 && c.clientesReal <= maxX) {
+    const xr = X(c.clientesReal);
+    tu = `<line x1="${xr}" x2="${xr}" y1="${Tp}" y2="${H-B}" stroke="var(--accion)" stroke-dasharray="4 4"/>
+      <text x="${xr + 6}" y="${H - B - 8}" style="fill:var(--accion);font-weight:700">Tú ahora: ${fNum(c.clientesReal,0)}${estrecho ? "" : " clientes/día"}</text>`;
+  }
+  $("#grafico").innerHTML = `<svg class="grafico" viewBox="0 0 ${W} ${H}" role="img" aria-label="Gráfico: empiezas a ganar dinero a partir de ${fNum(Math.ceil(eqX),0)} clientes al día">
+    ${ticksY.map(y => `<line x1="${L}" x2="${W-R}" y1="${Y(y)}" y2="${Y(y)}" stroke="var(--linea-suave)"/><text x="${L-8}" y="${Y(y)+4}" text-anchor="end">${fEur0(y)}</text>`).join("")}
+    ${ticksX.map(x => `<text x="${X(x)}" y="${H-B+18}" text-anchor="middle">${x}</text>`).join("")}
+    <text x="${(L + W - R)/2}" y="${H-6}" text-anchor="middle">Clientes al día</text>
+    <polygon points="${perdida}" fill="var(--coste)" opacity=".13"/>
+    <polygon points="${ganancia}" fill="var(--margen)" opacity=".16"/>
+    <line x1="${X(0)}" y1="${Y(costes(0))}" x2="${X(maxX)}" y2="${Y(costes(maxX))}" stroke="var(--coste)" stroke-width="3"/>
+    <line x1="${X(0)}" y1="${Y(ingresos(0))}" x2="${X(maxX)}" y2="${Y(ingresos(maxX))}" stroke="var(--margen)" stroke-width="3"/>
+    <circle cx="${X(eqX)}" cy="${Y(eqY)}" r="6" fill="var(--tinta)"/>
+    <text x="${X(eqX) + 10}" y="${Y(eqY) + 22}" style="fill:var(--tinta);font-weight:700">${estrecho ? "Ganas desde " + fNum(Math.ceil(eqX),0) + "/día" : "A partir de " + fNum(Math.ceil(eqX),0) + " clientes/día ganas dinero"}</text>
+    <text x="${X(maxX) - 4}" y="${Y(ingresos(maxX)) - 8}" text-anchor="end" style="fill:var(--margen);font-weight:650">${estrecho ? "Ingresos" : "Lo que ingresas (sin IVA)"}</text>
+    <text x="${X(maxX) - 4}" y="${Y(costes(maxX)) + 18}" text-anchor="end" style="fill:var(--coste);font-weight:650">${estrecho ? "Gastos" : "Lo que gastas"}</text>
+    ${tu}
+  </svg>`;
+}
+
+T.pintar.simulador = function(){
+  const c = calc();
+  const p = num($("#s-precio").value)/100, extra = num($("#s-clientes").value), baja = num($("#s-ing").value)/100;
+  $("#o-precio").textContent = `+${Math.round(p*100)} %`;
+  $("#o-clientes").textContent = `+${extra}`;
+  $("#o-ing").textContent = `−${fNum(baja*100)} puntos`;
+  const out = $("#sim-resultado");
+  if (!(c.real > 0 && c.ticket > 0 && c.dias > 0)) { out.innerHTML = `<p class="frase">Rellena en “Mis números” lo que facturas, el gasto medio por cliente y los días que abres.</p>`; return; }
+  const clientes = c.clientesReal + extra;
+  const volumen = clientes / c.clientesReal;
+  const neto = c.realNeto * volumen * (1 + p);
+  const ingredientes = c.realNeto * volumen * Math.max(c.ing - baja, 0);   // mismo coste por ración: subir precio no lo cambia
+  const otros = neto * c.otros;
+  const nuevo = neto - ingredientes - otros - c.fijos;
+  const dif = nuevo - c.beneficio;
+  out.innerHTML = `
+    <p class="frase">Ganarías <span class="num ${nuevo < 0 ? "mal" : "ok"}">${fEur0(nuevo)}</span> al mes.</p>
+    <div class="cifras" style="margin:14px 0 0">
+      <div><span>Ahora</span><strong class="num">${fEur0(c.beneficio)}</strong></div>
+      <div><span>Diferencia al mes</span><strong class="num" style="color:${dif < 0 ? "var(--coste)" : "var(--margen)"}">${dif >= 0 ? "+" : ""}${fEur0(dif)}</strong></div>
+      <div><span>Diferencia al año</span><strong class="num" style="color:${dif < 0 ? "var(--coste)" : "var(--margen)"}">${dif >= 0 ? "+" : ""}${fEur0(dif*12)}</strong></div>
+      <div><span>Facturarías al mes (con IVA)</span><strong class="num">${fEur0(neto*(1+c.iva))}</strong></div>
+    </div>`;
+};
+
+T.init = function(){
+  let tR; window.addEventListener("resize", () => { clearTimeout(tR); tR = setTimeout(() => { if (vistaActual === "numeros") grafico(calc()); }, 150); });
+  document.addEventListener("input", e => {
+    const el = e.target;
+    if (el.dataset.campo) { D.v[el.dataset.campo] = vacioONum(el.value); guardar(); return actualizar(); }
+    const tr = el.closest("tr[data-fijo]");
+    if (tr && el.dataset.f) {
+      const f = D.fijos.find(x => x.id === tr.dataset.fijo);
+      f[el.dataset.f] = el.dataset.f === "nombre" ? el.value : vacioONum(el.value);
+      guardar(); return actualizar();
+    }
+    if (el.type === "range") T.pintar.simulador();
+  });
+  document.addEventListener("click", e => {
+    const t = e.target.closest("button"); if (!t) return;
+    if (t.id === "nuevo-fijo") { D.fijos.push({id:uid(), nombre:"", importe:""}); guardar(); T.pintar.numeros(); $$("#cuerpo-fijos input[data-f=nombre]").pop()?.focus(); }
+    if (t.dataset.quitarFijo) { D.fijos = D.fijos.filter(f => f.id !== t.dataset.quitarFijo); guardar(); T.pintar.numeros(); }
+  });
+};
+
+T.exportarCSV = function(){
+  const c = calc();
+  const f = [["Gasto fijo","€ al mes"], ...D.fijos.map(x => [x.nombre, num(x.importe)]), ["Total gastos fijos", c.fijos], [],
+    ["Dato","Valor"],
+    ["Ingredientes y bebida (% ventas sin IVA)", num(D.v.ingredientes)], ["Otros gastos variables (%)", num(D.v.otros)],
+    ["Gasto medio por cliente con IVA (€)", c.ticket], ["Días abiertos al mes", c.dias], ["IVA (%)", num(D.v.iva)],
+    ["Facturación actual al mes con IVA (€)", c.real], [],
+    ["Resultado","Valor"],
+    ["Facturación para no perder dinero al mes (con IVA)", c.eqIva], ["Al día", c.eqDia], ["Clientes al día", Math.ceil(c.eqClientes)],
+    ["Beneficio actual estimado al mes", c.beneficio], ["Margen de seguridad (%)", c.seguridad*100]];
+  csv(f, CONFIG.archivo);
+};
+
+/* ===== Arranque ===== */
+D = cargar();
+$("#cta").href = CONFIG.urlOferta;
+$("#enlace-marca").href = CONFIG.urlMarca;
+pintarAviso();
+if (T.init) T.init();
+irA(T.vistas[0]);
+</script>
+</body>
+</html>
