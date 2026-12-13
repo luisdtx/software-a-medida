@@ -48,8 +48,8 @@ EXTRA_CSS = r"""
 .rango input[type=range]{flex:1;accent-color:var(--accion)}
 .rango output{min-width:70px;text-align:right;font-weight:700}
 .chip{display:inline-block;padding:1px 8px;border-radius:99px;font-size:.84rem;font-weight:600}
-.chip.ok{background:var(--margen-suave);color:#34501A}
-.chip.justo{background:var(--ambar-suave);color:#6B4A06}
+.chip.ok{background:var(--margen-suave);color:#1D6B3A}
+.chip.justo{background:var(--ambar-suave);color:#8A5300}
 .chip.mal{background:var(--coste-suave);color:#8E2219}
 .legal{font-size:.86rem;color:var(--gris);margin:14px 0 0;max-width:80ch}
 @media (max-width:820px){.dos-col{grid-template-columns:1fr}}
@@ -194,7 +194,6 @@ def pagina(*, archivo, titulo, descripcion, sector, pestanas, vistas_html, venta
 <title>{titulo} · Software a Medida</title>
 <meta name="description" content="{descripcion}">
 <meta name="robots" content="noindex">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/archivo@5/index.css">
 <style>
 {BASE_CSS}
 {EXTRA_CSS}

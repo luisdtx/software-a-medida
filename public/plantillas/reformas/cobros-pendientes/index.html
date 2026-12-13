@@ -1,0 +1,709 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cobros pendientes · Software a Medida</title>
+<meta name="description" content="Controla quién te debe dinero, desde cuándo y cuánto ha vencido, y copia un recordatorio de pago en un clic. Plantilla gratuita de Software a Medida.">
+<meta name="robots" content="noindex">
+<style>
+:root{
+  /* Paleta de la marca Software a Medida (igual que la web) */
+  --loza:#FAF7F2;
+  --papel:#FFFFFF;
+  --tinta:#17140F;
+  --gris:#5F574C;
+  --linea:#E5DDD1;
+  --coste:#B3261E;
+  --coste-suave:#FBEAE8;
+  --iva:#D6CDBF;
+  --margen:#1D6B3A;
+  --margen-suave:#E6F2EA;
+  --ambar:#C98A00;
+  --ambar-suave:#FDF2DC;
+  --naranja:#F2540D;
+  --naranja-claro:#FF6A2B;
+  --accion:#17140F;
+  --accion-hover:#000000;
+  --radio:10px;
+  --fuente:"Inter","Inter Respaldo",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+  --fuente-titulo:var(--fuente);
+  --fuente-num:inherit;
+  --accion-texto:#fff;
+  --campo:#fff;
+  --sel:#F2EDE5;
+  --linea-suave:#EFE9E0;
+  --aviso-borde:#EBD9AE;
+  --cab-fondo:#17140F;
+  --cab-texto:#FAF7F2;
+  --cab-suave:#B8AEA1;
+  --cab-borde:#4A443B;
+  --cab-hover:#2A251E;
+  --cab-venta:#FF6A2B;
+  --oscuro:#17140F;
+  --oscuro-texto:#FAF7F2;
+  --prueba:#F2EDE5;
+  --prueba-texto:#17140F;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--loza);color:var(--tinta);font-family:var(--fuente);font-size:16px;line-height:1.45}
+button,input,select{font:inherit;color:inherit}
+.num{font-variant-numeric:tabular-nums;font-family:var(--fuente-num)}
+:focus-visible{outline:3px solid var(--naranja);outline-offset:2px}
+
+/* Cabecera */
+.cabecera{background:var(--cab-fondo);color:var(--cab-texto);position:relative}
+.cabecera-in{max-width:1120px;margin:0 auto;padding:18px 20px 0;display:flex;flex-wrap:wrap;gap:12px 24px;align-items:flex-end;justify-content:space-between}
+.marca{font-size:.88rem;color:var(--cab-suave);margin:0 0 2px}
+.marca a{color:inherit;text-decoration:none}
+.titulo{font-family:var(--fuente-titulo);font-size:clamp(1.6rem,3.4vw,2.2rem);font-weight:780;letter-spacing:-.01em;margin:0;line-height:1.1;font-stretch:90%}
+.herramientas{display:flex;flex-wrap:wrap;gap:8px;padding-bottom:14px}
+.btn-claro{background:transparent;border:1px solid var(--cab-borde);color:var(--cab-texto);border-radius:var(--radio);padding:7px 12px;font-size:.9rem;cursor:pointer}
+.btn-claro:hover{background:var(--cab-hover)}
+.pestanas{max-width:1120px;margin:0 auto;padding:0 12px;display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
+.pestanas::-webkit-scrollbar{display:none}
+.pestana{background:none;border:0;color:var(--cab-suave);padding:12px 12px 11px;font-weight:560;cursor:pointer;white-space:nowrap;border-bottom:3px solid transparent}
+.pestana:hover{color:var(--cab-texto)}
+.pestana[aria-selected="true"]{color:var(--cab-texto);border-bottom-color:var(--cab-texto)}
+.pestana.venta[aria-selected="false"]{color:var(--cab-venta)}
+
+main{max-width:1120px;margin:0 auto;padding:20px}
+
+/* Aviso de ejemplo */
+.aviso{background:var(--ambar-suave);border:1px solid var(--aviso-borde);border-radius:var(--radio);padding:12px 14px;display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;margin-bottom:18px}
+.aviso p{margin:0}
+.aviso[hidden]{display:none}
+
+/* Ajustes */
+.ajustes{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;margin-bottom:18px;color:var(--gris);font-size:.94rem}
+.ajustes label{display:flex;align-items:center;gap:8px}
+.ajustes input{width:64px}
+
+/* Campos */
+.campo{background:var(--campo);border:1px solid var(--linea);border-radius:var(--radio);padding:7px 9px;min-width:0}
+.campo:hover{border-color:#CFC5B6}
+.campo:focus{border-color:var(--accion)}
+input.dcha{text-align:right}
+select.campo{padding-right:6px}
+
+.btn{background:var(--accion);color:var(--accion-texto);border:0;border-radius:var(--radio);padding:9px 14px;font-weight:600;cursor:pointer}
+.btn:hover{background:var(--accion-hover)}
+.btn-linea{background:transparent;border:1px dashed var(--gris);color:var(--accion);border-radius:var(--radio);padding:9px 14px;font-weight:600;cursor:pointer}
+.btn-linea:hover{border-style:solid}
+.quitar{background:none;border:0;color:#8A8174;cursor:pointer;padding:6px 8px;border-radius:var(--radio);font-size:1.05rem;line-height:1}
+.quitar:hover{color:var(--coste);background:var(--coste-suave)}
+
+/* Vista platos */
+.platos{display:grid;grid-template-columns:260px 1fr;gap:20px;align-items:start}
+.lista{background:var(--papel);border:1px solid var(--linea);border-radius:var(--radio);padding:8px}
+.lista h2{font-size:.95rem;color:var(--gris);font-weight:560;margin:6px 8px 8px}
+.lista ul{list-style:none;margin:0 0 8px;padding:0}
+.item-plato{width:100%;text-align:left;background:none;border:0;border-radius:4px;padding:9px 8px;display:flex;gap:10px;align-items:center;cursor:pointer}
+.item-plato:hover{background:var(--loza)}
+.item-plato[aria-current="true"]{background:var(--sel);font-weight:620}
+.item-plato .nom{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.item-plato .pct{font-size:.86rem;color:var(--gris)}
+.punto{width:10px;height:10px;border-radius:50%;flex:none;background:var(--iva)}
+.punto.ok{background:var(--margen)}
+.punto.justo{background:var(--ambar)}
+.punto.mal{background:var(--coste)}
+.lista .btn-linea{width:100%}
+
+.ficha{background:var(--papel);border:1px solid var(--linea);border-radius:var(--radio);padding:22px}
+.ficha-cab{display:grid;grid-template-columns:1fr 200px;gap:12px 16px;align-items:end;margin-bottom:22px}
+.ficha-cab label{display:block;font-size:.86rem;color:var(--gris);margin-bottom:4px}
+.ficha-cab .nombre{font-size:1.3rem;font-weight:650;width:100%}
+.ficha-cab .precio{font-size:1.3rem;font-weight:650;width:100%}
+
+/* El reparto del euro: el elemento protagonista */
+.reparto{border-top:2px solid var(--tinta);padding-top:16px;margin-bottom:26px}
+.reparto-frase{font-family:var(--fuente-titulo);font-size:clamp(1.25rem,2.6vw,1.7rem);font-weight:700;line-height:1.2;margin:0 0 14px;font-stretch:92%;max-width:30ch}
+.reparto-frase .q{color:var(--margen)}
+.reparto-frase.perdida .q{color:var(--coste)}
+.barra{display:flex;height:46px;border-radius:4px;overflow:hidden;background:var(--loza)}
+.barra > div{min-width:0;transition:flex-basis .35s ease}
+.b-coste{background:var(--coste)}
+.b-iva{background:var(--iva)}
+.b-margen{background:var(--margen)}
+.gastos{border:1px solid var(--linea);border-radius:var(--radio);padding:16px;margin-bottom:24px;background:var(--loza)}
+.gastos h3{margin:0 0 4px;font-size:1.05rem}
+.gastos > p{margin:0 0 14px;color:var(--gris);font-size:.92rem;max-width:72ch}
+.gastos-campos{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
+.gastos-campos > div{display:flex;flex-direction:column;justify-content:flex-end}
+.gastos-campos label{display:block;font-size:.84rem;color:var(--gris);margin-bottom:4px}
+.gastos-campos input{width:100%}
+.leyenda-mini{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:.84rem;color:var(--gris);margin:0 0 10px}
+.leyenda-mini span{display:inline-flex;align-items:center;gap:6px}
+.leyenda-mini i{width:10px;height:10px;border-radius:2px;display:inline-block}
+.real-linea{margin:10px 0 0;font-size:.95rem}
+.real-linea[hidden]{display:none}
+.leyenda{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.leyenda div{border-left:4px solid;padding:2px 0 2px 10px}
+.leyenda .l-coste{border-color:var(--coste)}
+.leyenda .l-iva{border-color:var(--iva)}
+.leyenda .l-margen{border-color:var(--margen)}
+.leyenda span{display:block;font-size:.84rem;color:var(--gris)}
+.leyenda strong{font-size:1.15rem}
+.veredicto{margin-top:16px;padding:12px 14px;border-radius:var(--radio);display:flex;flex-wrap:wrap;gap:6px 18px;align-items:baseline}
+.veredicto.ok{background:var(--margen-suave)}
+.veredicto.justo{background:var(--ambar-suave)}
+.veredicto.mal{background:var(--coste-suave)}
+.veredicto.vacio{background:var(--loza)}
+.veredicto p{margin:0}
+
+.lineas h3{font-size:1rem;margin:0 0 10px}
+.tabla-lineas{width:100%;border-collapse:collapse}
+.tabla-lineas th{font-size:.82rem;color:var(--gris);font-weight:560;text-align:left;padding:0 6px 6px}
+.tabla-lineas th.dcha,.tabla-lineas td.dcha{text-align:right}
+.tabla-lineas td{padding:4px 6px;border-top:1px solid var(--linea-suave);vertical-align:middle}
+.tabla-lineas select{width:100%}
+.tabla-lineas .cant{width:90px}
+.tabla-lineas .ud{color:var(--gris);font-size:.9rem;width:34px}
+.tabla-lineas .coste-linea{width:90px;font-weight:600}
+.tabla-lineas tfoot td{border-top:2px solid var(--linea);font-weight:700;padding-top:10px}
+.lineas .btn-linea{margin-top:10px}
+.nota{font-size:.88rem;color:var(--gris);margin:12px 0 0;max-width:70ch}
+.ficha-pie{margin-top:22px;display:flex;justify-content:flex-end}
+.btn-borrar{background:none;border:0;color:var(--gris);text-decoration:underline;cursor:pointer;padding:4px}
+.btn-borrar:hover{color:var(--coste)}
+
+/* Ingredientes */
+.bloque{background:var(--papel);border:1px solid var(--linea);border-radius:var(--radio);padding:22px}
+.bloque > h2{font-family:var(--fuente-titulo);font-size:1.3rem;margin:0 0 4px}
+.bloque > p.intro{color:var(--gris);margin:0 0 18px;max-width:72ch}
+.scroll{overflow-x:auto}
+.tabla-ing{width:100%;border-collapse:collapse;min-width:760px}
+.tabla-ing th{font-size:.82rem;color:var(--gris);font-weight:560;text-align:left;padding:0 6px 6px;vertical-align:bottom}
+.tabla-ing th.dcha,.tabla-ing td.dcha{text-align:right}
+.tabla-ing td{padding:4px 6px;border-top:1px solid var(--linea-suave)}
+.tabla-ing .w-nom{width:100%}
+.tabla-ing input.n{width:86px}
+.tabla-ing input.m{width:64px}
+.tabla-ing .real{font-weight:650;white-space:nowrap}
+.tabla-ing .usos{color:var(--gris);font-size:.86rem;white-space:nowrap}
+.mensaje{margin-top:12px;padding:10px 12px;border-radius:var(--radio);background:var(--coste-suave)}
+.mensaje[hidden]{display:none}
+
+/* Resumen */
+.cifras{display:grid;grid-template-columns:repeat(4,1fr);gap:0;border-top:2px solid var(--tinta);border-bottom:1px solid var(--linea);margin-bottom:24px}
+.cifras div{padding:14px 14px 14px 0}
+.cifras div + div{padding-left:14px;border-left:1px solid var(--linea)}
+.cifras span{display:block;color:var(--gris);font-size:.88rem}
+.cifras strong{font-size:1.55rem;font-weight:720}
+.tabla-res{width:100%;border-collapse:collapse;min-width:900px}
+.tabla-res th{font-size:.82rem;color:var(--gris);font-weight:560;text-align:left;padding:0 8px 8px}
+.tabla-res th.dcha,.tabla-res td.dcha{text-align:right}
+.tabla-res td{padding:10px 8px;border-top:1px solid var(--linea-suave)}
+.tabla-res tbody tr{cursor:pointer}
+.tabla-res tbody tr:hover{background:var(--loza)}
+.mini{display:flex;height:10px;border-radius:2px;overflow:hidden;width:140px;background:var(--loza)}
+.tabla-res .nomc{display:flex;gap:10px;align-items:center;font-weight:600}
+
+/* Versión automática */
+.venta-cab{max-width:62ch;margin-bottom:22px}
+.venta-cab h2{font-family:var(--fuente-titulo);font-size:clamp(1.5rem,3vw,2rem);margin:0 0 8px;line-height:1.15;font-stretch:92%}
+.venta-cab p{color:var(--gris);margin:0}
+.comparar{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--linea);border-radius:var(--radio);overflow:hidden;margin-bottom:22px}
+.comparar > div{padding:20px}
+.comparar > div + div{background:var(--oscuro);color:var(--oscuro-texto)}
+.comparar h3{margin:0 0 12px;font-size:1.05rem}
+.comparar ul{margin:0;padding-left:20px}
+.comparar li{margin-bottom:8px}
+.comparar > div + div li::marker{color:#A9C77A}
+.oferta{display:flex;flex-wrap:wrap;gap:16px 28px;align-items:center;background:var(--papel);border:1px solid var(--linea);border-radius:var(--radio);padding:20px}
+.oferta .precio-of{font-size:1.5rem;font-weight:740}
+.oferta .precio-of small{display:block;font-size:.9rem;color:var(--gris);font-weight:450}
+.oferta .btn{font-size:1.05rem;padding:12px 18px;text-decoration:none;display:inline-block}
+.oferta p{margin:0;flex:1 1 260px;max-width:46ch;color:var(--gris)}
+
+.prueba{background:var(--prueba);color:var(--prueba-texto)}
+.prueba-in{max-width:1120px;margin:0 auto;padding:9px 20px;display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;font-size:.92rem}
+.prueba strong{font-weight:700}
+.prueba a{color:inherit;font-weight:650}
+.limite{margin:14px 0 0;padding:10px 12px;border-left:3px solid var(--accion);background:var(--papel);font-size:.9rem;color:var(--tinta)}
+.limite a{color:var(--accion);font-weight:650}
+.etiqueta-prueba{display:inline-block;font-size:.78rem;font-weight:650;padding:2px 8px;border-radius:99px;background:var(--prueba);color:var(--prueba-texto);vertical-align:middle;margin-left:6px}
+
+
+footer{max-width:1120px;margin:0 auto;padding:10px 20px 40px;color:var(--gris);font-size:.85rem}
+
+[hidden]{display:none !important}
+
+@media (max-width:820px){
+  .platos{grid-template-columns:1fr}
+  .lista ul{display:flex;flex-wrap:wrap;gap:4px}
+  .lista li{flex:1 1 45%}
+  .cifras{grid-template-columns:1fr 1fr}
+  .gastos-campos{grid-template-columns:1fr 1fr}
+  .cifras div:nth-child(3){padding-left:0;border-left:0}
+  .cifras div:nth-child(n+3){border-top:1px solid var(--linea)}
+  .comparar{grid-template-columns:1fr}
+}
+@media (max-width:520px){
+  main{padding:14px}
+  .ficha,.bloque{padding:16px}
+  .ficha-cab{grid-template-columns:1fr}
+  .leyenda strong{font-size:1rem}
+  .tabla-lineas .cant{width:64px}
+  .tabla-lineas .coste-linea{width:70px}
+  .lista li{flex:1 1 100%}
+  .tabla-lineas thead{display:none}
+  .tabla-lineas tbody tr{display:grid;grid-template-columns:84px 30px 1fr 36px;align-items:center;gap:6px 6px;padding:8px 0;border-top:1px solid var(--linea-suave)}
+  .tabla-lineas tbody td{border:0;padding:0}
+  .tabla-lineas tbody td:first-child{grid-column:1/-1}
+  .tabla-lineas .cant{width:84px}
+  .tabla-lineas .coste-linea{width:auto}
+  .tabla-lineas tfoot tr{display:flex;justify-content:space-between}
+  .tabla-lineas tfoot td:empty{display:none}
+}
+@media (prefers-reduced-motion:reduce){.barra > div{transition:none}}
+@media print{
+  body{background:#fff}
+  .prueba{display:none !important}
+  .cabecera .herramientas,.pestanas,.aviso,.ajustes,.btn,.btn-linea,.quitar,.btn-borrar,footer .no-print{display:none !important}
+  .cabecera{background:#fff;color:#000}
+  .vista{display:block !important}
+  .vista[data-vista="automatico"],.vista[data-vista="ingredientes"],.vista[data-vista="platos"] .lista{display:none !important}
+  .platos{grid-template-columns:1fr}
+  .ficha,.bloque{border:0;padding:0}
+  .gastos input{border:0;padding:0}
+  .barra > div,.b-coste,.b-iva,.b-margen,.b-local,.b-sueldos,.punto,.mini > div{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+
+/* ===== Marca (va al final para mandar sobre lo anterior) ===== */
+/* Letra de la marca, alojada en la propia web (sin servicios externos) */
+@font-face{font-family:"Inter";font-style:normal;font-weight:100 900;font-display:swap;src:url("/fonts/inter-latin-opsz.woff2") format("woff2-variations")}
+@font-face{font-family:"Inter Respaldo";src:local("Arial");size-adjust:107%;ascent-override:90%;descent-override:22%;line-gap-override:0%}
+body{font-optical-sizing:auto;-webkit-font-smoothing:antialiased}
+.titulo,.reparto-frase,.frase,.venta-cab h2,.bloque > h2{letter-spacing:-.03em;font-stretch:100%}
+.titulo{font-weight:800}
+/* Botones como los de la web: naranja con texto oscuro */
+.btn{background:var(--naranja);color:var(--tinta);border-radius:12px;box-shadow:inset 0 -2px 0 rgb(0 0 0 / .12)}
+.btn:hover{background:var(--naranja-claro)}
+.prueba a,.limite a{color:var(--tinta);text-decoration-color:var(--naranja);text-decoration-thickness:2px;text-underline-offset:3px}
+.limite{border-left-color:var(--naranja)}
+.comparar > div + div li::marker{color:var(--naranja-claro)}
+.b-local{background:#E0A100}
+.b-sueldos{background:#2D6FB0}
+
+
+/* ===== Componentes comunes de las plantillas generadas ===== */
+.tabla{width:100%;border-collapse:collapse}
+.tabla th{font-size:.82rem;color:var(--gris);font-weight:560;text-align:left;padding:0 6px 6px;vertical-align:bottom}
+.tabla td{padding:5px 6px;border-top:1px solid var(--linea-suave);vertical-align:middle}
+.tabla .dcha{text-align:right}
+.tabla input.n{width:96px}
+.tabla input.s{width:70px}
+.tabla input.w{width:100%;min-width:140px}
+.tabla tfoot td{border-top:2px solid var(--linea);font-weight:700;padding-top:10px}
+.grid-campos{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px 14px}
+.grid-campos > div{display:flex;flex-direction:column;justify-content:flex-end}
+.grid-campos label{font-size:.84rem;color:var(--gris);margin-bottom:4px}
+.grid-campos input,.grid-campos select{width:100%}
+.dos-col{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:start}
+.sub{font-size:1.05rem;margin:26px 0 10px}
+.sub:first-child{margin-top:0}
+.bloque + .bloque{margin-top:20px}
+.frase{font-size:clamp(1.25rem,2.6vw,1.7rem);font-weight:700;line-height:1.2;margin:0 0 6px;font-stretch:92%;max-width:34ch}
+.frase .ok{color:var(--margen)}
+.frase .mal{color:var(--coste)}
+.frase-sub{color:var(--gris);margin:0 0 18px;max-width:70ch}
+.destacado{border-top:2px solid var(--tinta);padding-top:16px;margin-bottom:22px}
+.barras .fila{display:grid;grid-template-columns:minmax(110px,190px) 1fr 96px;gap:10px;align-items:center;padding:6px 0}
+.barras .nom{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.barras .pista{height:14px;background:var(--loza);border-radius:3px;overflow:hidden}
+.barras .relleno{height:100%;background:var(--coste);border-radius:3px}
+.barras .val{text-align:right;font-weight:650}
+.vacio-msg{color:var(--gris);padding:12px 0}
+.grafico{width:100%;height:auto;display:block}
+.grafico text{font-family:var(--fuente);fill:var(--gris);font-size:12px}
+.rango{display:flex;align-items:center;gap:12px}
+.rango input[type=range]{flex:1;accent-color:var(--accion)}
+.rango output{min-width:70px;text-align:right;font-weight:700}
+.chip{display:inline-block;padding:1px 8px;border-radius:99px;font-size:.84rem;font-weight:600}
+.chip.ok{background:var(--margen-suave);color:#1D6B3A}
+.chip.justo{background:var(--ambar-suave);color:#8A5300}
+.chip.mal{background:var(--coste-suave);color:#8E2219}
+.legal{font-size:.86rem;color:var(--gris);margin:14px 0 0;max-width:80ch}
+@media (max-width:820px){.dos-col{grid-template-columns:1fr}}
+@media (max-width:520px){.barras .fila{grid-template-columns:1fr 80px}.barras .pista{grid-column:1/-1;grid-row:2}}
+
+
+.bloque h2{font-size:1.3rem;margin:0 0 4px}
+.alta .grid-campos{grid-template-columns:repeat(4,minmax(0,1fr))}
+.alta .ancho2{grid-column:span 2}
+.alta-pie{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:flex-end;margin-top:14px}
+.alta-pie p{margin:0;color:var(--gris);font-weight:600}
+.cab-tabla{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;justify-content:space-between;margin-bottom:12px}
+.cab-tabla h2{margin:0}
+.periodo{display:flex;align-items:center;gap:8px;color:var(--gris);font-size:.92rem}
+.tabla .chip{white-space:nowrap}
+.chip.neutro{background:var(--sel);color:var(--gris)}
+.acciones{white-space:nowrap}
+.mini-btn{background:var(--papel);border:1px solid var(--linea);border-radius:8px;padding:5px 9px;font-size:.84rem;font-weight:600;cursor:pointer;margin-right:4px}
+.mini-btn:hover{border-color:var(--tinta)}
+#copiado em{display:block;margin-top:6px;padding:10px 12px;background:var(--sel);border-radius:8px;font-style:normal;color:var(--tinta)}
+@media (max-width:820px){.alta .grid-campos{grid-template-columns:1fr 1fr}}
+
+</style>
+</head>
+<body>
+
+<header class="cabecera">
+  <div class="cabecera-in">
+    <div>
+      <p class="marca"><a href="#" id="enlace-marca">Software a Medida</a> &nbsp;/&nbsp; Plantilla de prueba para construcción y reformas</p>
+      <h1 class="titulo">Cobros pendientes</h1>
+    </div>
+    <div class="herramientas">
+      <button class="btn-claro" id="guardar-copia" type="button">Guardar copia</button>
+      <button class="btn-claro" id="abrir-copia" type="button">Abrir copia</button>
+      <button class="btn-claro" id="exportar" type="button">Descargar para Excel</button>
+      <button class="btn-claro" id="imprimir" type="button">Imprimir</button>
+      <input type="file" id="archivo" accept=".json,application/json" hidden>
+    </div>
+  </div>
+  <nav class="pestanas" role="tablist" aria-label="Secciones">
+    <button class="pestana" role="tab" data-ir="facturas" aria-selected="true">Facturas</button>
+    <button class="pestana" role="tab" data-ir="deudas" aria-selected="false">Quién me debe</button>
+    <button class="pestana venta" role="tab" data-ir="automatico" aria-selected="false">¿Y si esto se hiciera solo?</button>
+  </nav>
+</header>
+<div class="prueba" role="note">
+  <div class="prueba-in">
+    <span><strong>Plantilla de prueba gratuita.</strong> Hace los cálculos básicos a mano y tiene límites a propósito.</span>
+    <span>Tu programa a medida lo hace solo, sin esos límites y con todo lo que quieras añadir. <a href="#" data-ir-link="automatico">Ver qué cambia</a></span>
+  </div>
+</div>
+
+<main>
+  <div class="aviso" id="aviso-ejemplo" hidden>
+    <p>Estás viendo datos de ejemplo para que veas cómo funciona. Cuando quieras, empieza con los tuyos.</p>
+    <button class="btn" id="empezar" type="button">Empezar con mis datos</button>
+  </div>
+
+
+  <section class="vista" data-vista="facturas">
+    <form class="bloque alta" id="f-factura" autocomplete="off">
+      <h2>Apuntar una factura</h2>
+      <p class="intro">Cada factura que emitas y aún no te hayan pagado.</p>
+      <div class="grid-campos">
+        <div class="ancho2"><label for="f-cliente">Cliente</label><input class="campo" id="f-cliente" list="lista-clientes" placeholder="Ej. Comunidad Calle Mayor 5" required></div>
+        <div class="ancho2"><label for="f-concepto">Obra o concepto</label><input class="campo" id="f-concepto" placeholder="Ej. Reforma de portal, 2.ª certificación"></div>
+        <div><label for="f-numero">N.º de factura</label><input class="campo" id="f-numero" placeholder="2026-041"></div>
+        <div><label for="f-fecha">Fecha</label><input class="campo" type="date" id="f-fecha" required></div>
+        <div><label for="f-vence">Vence</label><input class="campo" type="date" id="f-vence" required></div>
+        <div><label for="f-importe">Importe con IVA (€)</label><input class="campo dcha num" id="f-importe" inputmode="decimal" placeholder="0,00" required></div>
+      </div>
+      <datalist id="lista-clientes"></datalist>
+      <div class="alta-pie"><p id="f-msg" aria-live="polite"></p><button class="btn" type="submit">Apuntar factura</button></div>
+    </form>
+    <div class="bloque">
+      <div class="cab-tabla"><h2>Facturas</h2>
+        <label class="periodo"><input type="checkbox" id="ver-cobradas"> Ver también las cobradas</label></div>
+      <div class="scroll"><table class="tabla" style="min-width:960px">
+        <thead><tr><th>Cliente</th><th>Factura</th><th>Vence</th><th class="dcha">Importe</th><th class="dcha">Ya cobrado</th><th class="dcha">Falta</th><th>Estado</th><th></th></tr></thead>
+        <tbody id="cuerpo-fact"></tbody>
+      </table></div>
+      <p class="nota" id="copiado" aria-live="polite"></p>
+    </div>
+  </section>
+
+  <section class="vista" data-vista="deudas" hidden>
+    <div class="bloque">
+      <div class="destacado" id="hero-deudas" aria-live="polite"></div>
+      <div class="dos-col">
+        <div><h3 class="sub">Cuánto tiempo hace que venció</h3><div class="barras" id="por-antiguedad"></div></div>
+        <div><h3 class="sub">Quién te debe más</h3><div class="barras" id="por-cliente"></div></div>
+      </div>
+      <p class="limite"><strong>Límite de la versión de prueba:</strong> tienes que acordarte de entrar, mirar quién no ha pagado y escribirle tú. En tu programa a medida te avisa el día que vence cada factura y te deja el recordatorio preparado para enviarlo en un toque. <a href="#" data-ir-link="automatico">Ver la versión a medida</a></p>
+    </div>
+  </section>
+
+
+  <section class="vista" data-vista="automatico" hidden>
+    <div class="venta-cab">
+      <h2>Esto es solo una prueba. Tu programa a medida persigue los cobros por ti</h2>
+      <p>La plantilla te enseña quién te debe y desde cuándo. Tu programa no espera a que entres a mirar: te avisa el día que vence cada factura y prepara el recordatorio para el cliente.</p>
+    </div>
+    <div class="comparar">
+      <div>
+        <h3>Plantilla de prueba</h3>
+        <ul>
+          <li>Apuntas cada factura a mano, aparte de tu programa de facturación.</li>
+          <li>Tienes que entrar tú a mirar quién no ha pagado.</li>
+          <li>El recordatorio lo copias y lo mandas tú, uno a uno.</li>
+          <li>No ves qué obras y qué clientes pagan peor a lo largo del año.</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Con tu programa de Software a Medida</h3>
+        <ul>
+          <li>Cada factura se apunta una vez y el seguimiento se hace solo.</li>
+          <li>Aviso el día que vence cada factura y cuando pasan 30, 60 o 90 días.</li>
+          <li>Recordatorios preparados por WhatsApp o email, con tu forma de escribir.</li>
+          <li>Previsión de cobros: cuánto dinero va a entrar cada semana.</li>
+          <li><strong>Y lo que tú quieras:</strong> control de certificaciones, retenciones de garantía, previsión de tesorería… Se añade a tu medida cuando lo pidas (las ampliaciones grandes se presupuestan aparte).</li>
+        </ul>
+      </div>
+    </div>
+    <div class="oferta">
+      <div class="precio-of num">100 € + 25 €/mes<small>Puesta en marcha y cuota mensual.</small></div>
+      <p>Con la copia que guardas desde esta plantilla montamos tu programa con tus datos ya cargados. No empiezas de cero.</p>
+      <a class="btn" id="cta" href="#">Quiero mi versión a medida</a>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <p>Plantilla gratuita de Software a Medida. Es una herramienta de cálculo orientativa para ayudarte a decidir: no es contabilidad ni un documento oficial. Tus datos se guardan solo en este navegador; usa “Guardar copia” para tenerlos a salvo o llevarlos a otro equipo.</p>
+</footer>
+
+<script>
+/* ===== Configuración para la web ===== */
+const CONFIG = {
+  urlOferta: "/reformas/#programa",   // Bloque de la versión a medida en la página del sector
+  urlMarca: "/",                            // Portada de Software a Medida
+  clave: "sam-ref-cobros-v1",
+  app: "ref-cobros",
+  archivo: "cobros-pendientes",
+  nombre: "Cobros pendientes"
+};
+
+/* ===== Utilidades comunes ===== */
+const $ = (s, c = document) => c.querySelector(s);
+const $$ = (s, c = document) => [...c.querySelectorAll(s)];
+const uid = () => Math.random().toString(36).slice(2, 9);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function num(v){
+  if (typeof v === "number") return isFinite(v) ? v : 0;
+  let s = String(v ?? "").replace(/[€%\s]/g, "");
+  if (s.includes(",")) s = s.replace(/\./g, "").replace(",", ".");
+  else if (/^-?\d{1,3}(\.\d{3})+$/.test(s)) s = s.replace(/\./g, "");   // 1.200 = mil doscientos
+  const n = parseFloat(s);
+  return isFinite(n) ? n : 0;
+}
+const vacioONum = v => String(v).trim() === "" ? "" : num(v);
+const fEur = (n, dec = 2) => (isFinite(n) ? n : 0).toLocaleString("es-ES", {style:"currency", currency:"EUR", minimumFractionDigits:dec, maximumFractionDigits:dec});
+const fEur0 = n => fEur(n, 0);
+const fPct = n => isFinite(n) ? (n*100).toLocaleString("es-ES", {maximumFractionDigits:1}) + " %" : "—";
+const fNum = (n, d = 1) => (isFinite(n) ? n : 0).toLocaleString("es-ES", {maximumFractionDigits:d});
+const enCampo = n => (n === 0 || n) ? String(n).replace(".", ",") : "";
+const enCampo2 = n => (n === "" || n == null) ? "" : num(n).toFixed(2).replace(".", ",");
+const isoLocal = f => `${f.getFullYear()}-${String(f.getMonth()+1).padStart(2,"0")}-${String(f.getDate()).padStart(2,"0")}`;
+const hoy = () => isoLocal(new Date());
+
+/* ===== Guardado ===== */
+let D, vistaActual = null, tGuardar;
+function cargar(){
+  try {
+    const raw = localStorage.getItem(CONFIG.clave);
+    if (raw) { const d = JSON.parse(raw); if (T.valido(d)) return d; }
+  } catch(e) {}
+  return T.ejemplo();
+}
+function guardar(){
+  clearTimeout(tGuardar);
+  tGuardar = setTimeout(() => { try { localStorage.setItem(CONFIG.clave, JSON.stringify(D)); } catch(e) {} }, 250);
+}
+function descargar(texto, nombre, tipo){
+  const b = new Blob([texto], {type:tipo});
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(b); a.download = nombre;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+/* CSV para Excel en español: separador ; y coma decimal */
+const cN = v => (isFinite(v) ? v : 0).toFixed(2).replace(".", ",");
+function csv(filas, nombre){
+  const q = v => typeof v === "number" ? cN(v) : `"${String(v ?? "").replace(/"/g,'""')}"`;
+  const texto = "﻿" + filas.map(f => f.map(q).join(";")).join("\r\n");
+  descargar(texto, `${nombre}-${hoy()}.csv`, "text/csv;charset=utf-8");
+}
+
+/* ===== Navegación ===== */
+function irA(v){
+  vistaActual = v;
+  $$(".pestana").forEach(b => b.setAttribute("aria-selected", b.dataset.ir === v ? "true" : "false"));
+  $$(".vista").forEach(s => s.hidden = s.dataset.vista !== v);
+  if (T.pintar[v]) T.pintar[v]();
+}
+function repintar(){ if (T.pintar[vistaActual]) T.pintar[vistaActual](); }
+function pintarAviso(){ $("#aviso-ejemplo").hidden = !D.ejemplo; }
+
+document.addEventListener("click", e => {
+  const t = e.target.closest("button, a");
+  if (!t) return;
+  if (t.matches(".pestana")) return irA(t.dataset.ir);
+  if (t.dataset.irLink) { e.preventDefault(); return irA(t.dataset.irLink); }
+  if (t.id === "empezar") {
+    if (!confirm("Se borrarán los datos de ejemplo para que empieces con los tuyos. ¿Seguimos?")) return;
+    D = T.vacio(); guardar(); pintarAviso(); return irA(T.vistas[0]);
+  }
+  if (t.id === "guardar-copia") return descargar(JSON.stringify({app:CONFIG.app, version:1, guardado:new Date().toISOString(), datos:D}, null, 2), `${CONFIG.archivo}-${hoy()}.json`, "application/json");
+  if (t.id === "abrir-copia") return $("#archivo").click();
+  if (t.id === "exportar") return T.exportarCSV();
+  if (t.id === "imprimir") { if (T.vistaImprimir && vistaActual === "automatico") irA(T.vistaImprimir); return setTimeout(() => window.print(), 60); }
+});
+document.addEventListener("change", e => {
+  const el = e.target;
+  if (el.id === "archivo" && el.files[0]) {
+    const fr = new FileReader();
+    fr.onload = () => {
+      try {
+        const o = JSON.parse(fr.result); const d = o.datos || o;
+        if ((o.app && o.app !== CONFIG.app) || !T.valido(d)) throw new Error();
+        if (!confirm("Se sustituirán los datos actuales por los de la copia. ¿Seguimos?")) return;
+        D = d; D.ejemplo = false; guardar(); pintarAviso(); irA(T.vistas[0]);
+      } catch(err) { alert(`Este archivo no es una copia de esta plantilla. Elige el archivo .json que guardaste con “Guardar copia” en ${CONFIG.nombre}.`); }
+    };
+    fr.readAsText(el.files[0]); el.value = "";
+  }
+});
+
+
+const T = {
+  vistas: ["facturas","deudas"],
+  vistaImprimir: "deudas",
+  ejemplo(){
+    const d = n => { const f = new Date(); f.setDate(f.getDate() + n); return isoLocal(f); };
+    const F = (cliente, concepto, numero, fecha, vence, importe, cobrado) => ({id:uid(), cliente, concepto, numero, fecha:d(fecha), vence:d(vence), importe, cobrado});
+    return {ejemplo:true, verCobradas:false, facturas:[
+      F("Comunidad Calle Mayor 5","Reforma de portal, 2.ª certificación","2026-031",-128,-98,6840,2000),
+      F("Panadería Sol","Reforma de local, final de obra","2026-034",-95,-65,9680,0),
+      F("Familia López","Reforma de baño","2026-037",-70,-40,3630,0),
+      F("Sr. Martínez","Cocina, 50 % al empezar","2026-040",-40,-10,8470,8470),
+      F("Inmobiliaria Ebro","Pintura de piso en alquiler","2026-041",-34,-4,1452,0),
+      F("Comunidad Calle Mayor 5","Reforma de portal, 3.ª certificación","2026-043",-20,10,5200,0),
+      F("Ana Ruiz","Pintura de piso de 90 m²","2026-044",-9,21,3872,0),
+      F("Inmobiliaria Ebro","Reparación de humedades","2026-045",-3,27,968,0),
+      F("Clínica dental Sonrisa","Cambio de suelo de consulta","2026-033",-80,-50,2420,2420)
+    ]};
+  },
+  vacio(){ return {ejemplo:false, verCobradas:false, facturas:[]}; },
+  valido: d => d && Array.isArray(d.facturas),
+  pintar: {},
+};
+const falta = f => Math.max(num(f.importe) - num(f.cobrado), 0);
+const diasHasta = iso => Math.round((new Date(iso + "T00:00:00") - new Date(hoy() + "T00:00:00")) / 864e5);
+const fFecha = f => { if (!f) return "—"; const [a,m,d] = f.split("-"); return `${d}/${m}/${a.slice(2)}`; };
+function estado(f){
+  if (falta(f) < 0.005) return {cls:"ok", txt:"Cobrada", orden:3};
+  const n = diasHasta(f.vence);
+  if (n < 0) return {cls:"mal", txt:`Vencida hace ${-n} ${-n === 1 ? "día" : "días"}`, orden:0, dias:-n};
+  if (n === 0) return {cls:"justo", txt:"Vence hoy", orden:1, dias:0};
+  return {cls: n <= 7 ? "justo" : "neutro", txt:`Vence en ${n} ${n === 1 ? "día" : "días"}`, orden:2, dias:-n};
+}
+
+T.pintar.facturas = function(){
+  if (!$("#f-fecha").value) { $("#f-fecha").value = hoy(); ponerVence(); }
+  $("#ver-cobradas").checked = !!D.verCobradas;
+  $("#lista-clientes").innerHTML = [...new Set(D.facturas.map(f => f.cliente))].sort().map(c => `<option value="${esc(c)}">`).join("");
+  const lista = D.facturas.filter(f => D.verCobradas || falta(f) > 0.005)
+    .sort((a,b) => estado(a).orden - estado(b).orden || a.vence.localeCompare(b.vence));
+  $("#cuerpo-fact").innerHTML = lista.map(f => { const e = estado(f); const cobrada = e.txt === "Cobrada"; return `<tr data-fact="${f.id}">
+    <td><strong>${esc(f.cliente)}</strong><small style="display:block;color:var(--gris)">${esc(f.concepto)}</small></td>
+    <td class="num" style="white-space:nowrap">${esc(f.numero) || "—"}<small style="display:block;color:var(--gris)">${fFecha(f.fecha)}</small></td>
+    <td class="num">${fFecha(f.vence)}</td>
+    <td class="dcha num">${fEur(num(f.importe))}</td>
+    <td class="dcha"><input class="campo n dcha num" data-cobrado inputmode="decimal" value="${enCampo(f.cobrado)}" aria-label="Ya cobrado"></td>
+    <td class="dcha num" style="font-weight:650">${fEur(falta(f))}</td>
+    <td><span class="chip ${e.cls}">${e.txt}</span></td>
+    <td class="acciones">${cobrada ? "" : `<button class="mini-btn" type="button" data-cobrar="${f.id}">Cobrada</button><button class="mini-btn" type="button" data-recordar="${f.id}">Recordatorio</button>`}<button class="quitar" type="button" data-quitar-fact="${f.id}" aria-label="Borrar factura">✕</button></td></tr>`; }).join("")
+    || `<tr><td colspan="8" class="vacio-msg">${D.facturas.length ? "No te deben nada. Así da gusto." : "Apunta tus facturas pendientes con el formulario de arriba."}</td></tr>`;
+};
+
+function ponerVence(){
+  const f = $("#f-fecha").value; if (!f) return;
+  const v = new Date(f + "T00:00:00"); v.setDate(v.getDate() + 30); $("#f-vence").value = isoLocal(v);
+}
+
+function barras(cont, pares, color){
+  const max = Math.max(...pares.map(p => p[1]), 0.01);
+  $(cont).innerHTML = pares.some(p => p[1] > 0) ? pares.map(([n,v,c]) => `<div class="fila"><span class="nom">${esc(n)}</span><div class="pista"><div class="relleno" style="width:${v/max*100}%;background:${c || color}"></div></div><span class="val num">${fEur0(v)}</span></div>`).join("")
+    : `<p class="vacio-msg">No te deben nada.</p>`;
+}
+
+T.pintar.deudas = function(){
+  const pend = D.facturas.filter(f => falta(f) > 0.005);
+  const total = pend.reduce((s,f) => s + falta(f), 0);
+  const vencido = pend.filter(f => diasHasta(f.vence) < 0);
+  const tv = vencido.reduce((s,f) => s + falta(f), 0);
+  const mas60 = vencido.filter(f => -diasHasta(f.vence) > 60).reduce((s,f) => s + falta(f), 0);
+  const porCli = new Map(); pend.forEach(f => porCli.set(f.cliente, (porCli.get(f.cliente) || 0) + falta(f)));
+  const cli = [...porCli.entries()].sort((a,b) => b[1]-a[1]);
+  const retraso = vencido.length ? vencido.reduce((s,f) => s - diasHasta(f.vence), 0) / vencido.length : NaN;
+  $("#hero-deudas").innerHTML = total > 0 ? `
+    <p class="frase">Te deben <span class="num">${fEur0(total)}</span>. De eso, <span class="num mal">${fEur0(tv)}</span> ya ha vencido.</p>
+    <p class="frase-sub" style="margin:0">Es dinero tuyo que está financiando a tus clientes.</p>
+    <div class="cifras" style="margin:16px 0 0">
+      <div><span>Facturas sin cobrar</span><strong class="num">${pend.length}</strong></div>
+      <div><span>Vencido hace más de 60 días</span><strong class="num" style="color:${mas60 > 0 ? "var(--coste)" : "inherit"}">${fEur0(mas60)}</strong></div>
+      <div><span>Retraso medio de lo vencido</span><strong class="num">${isFinite(retraso) ? fNum(retraso,0) + " días" : "—"}</strong></div>
+      <div><span>Quien más te debe</span><strong style="font-size:1.1rem">${esc(cli[0][0])}</strong></div>
+    </div>` : `<p class="frase">No te deben nada.</p><p class="frase-sub">Cuando apuntes facturas pendientes, aquí verás quién te debe y desde cuándo.</p>`;
+  const tramos = [["Sin vencer", f => diasHasta(f.vence) >= 0, "#1D6B3A"], ["1 a 30 días", f => { const n = -diasHasta(f.vence); return n >= 1 && n <= 30; }, "#E0A100"],
+    ["31 a 60 días", f => { const n = -diasHasta(f.vence); return n > 30 && n <= 60; }, "#F2540D"], ["61 a 90 días", f => { const n = -diasHasta(f.vence); return n > 60 && n <= 90; }, "#B3261E"],
+    ["Más de 90 días", f => -diasHasta(f.vence) > 90, "#7A1A14"]];
+  barras("#por-antiguedad", tramos.map(([n,fn,c]) => [n, pend.filter(fn).reduce((s,f) => s + falta(f), 0), c]), "");
+  barras("#por-cliente", cli.slice(0, 6).map(([n,v]) => [n, v]), "#2D6FB0");
+};
+
+function recordatorio(f){
+  const n = diasHasta(f.vence);
+  const cuando = n < 0 ? `venció el ${fFecha(f.vence)}` : `vence el ${fFecha(f.vence)}`;
+  return `Hola, ${f.cliente}. Te escribo por la factura ${f.numero || ""}${f.concepto ? ` de ${f.concepto.toLowerCase()}` : ""}, de ${fEur(falta(f))}, que ${cuando}. ¿Me dices cuándo podrás hacer el pago? Muchas gracias. Un saludo.`.replace("  ", " ");
+}
+
+T.init = function(){
+  $("#f-fecha").addEventListener("change", ponerVence);
+  $("#f-factura").addEventListener("submit", e => {
+    e.preventDefault();
+    const f = {id:uid(), cliente:$("#f-cliente").value.trim(), concepto:$("#f-concepto").value.trim(), numero:$("#f-numero").value.trim(),
+      fecha:$("#f-fecha").value || hoy(), vence:$("#f-vence").value || hoy(), importe:num($("#f-importe").value), cobrado:0};
+    if (!f.cliente || !(f.importe > 0)) { $("#f-msg").textContent = "Pon el cliente y el importe."; return; }
+    D.facturas.push(f); guardar();
+    ["#f-cliente","#f-concepto","#f-numero","#f-importe"].forEach(s => $(s).value = "");
+    T.pintar.facturas(); $("#f-msg").textContent = `Apuntada: ${f.cliente}, ${fEur(f.importe)}.`;
+  });
+  document.addEventListener("click", async e => {
+    const t = e.target.closest("button"); if (!t) return;
+    if (t.dataset.cobrar) { const f = D.facturas.find(x => x.id === t.dataset.cobrar); f.cobrado = num(f.importe); guardar(); return T.pintar.facturas(); }
+    if (t.dataset.quitarFact) {
+      const f = D.facturas.find(x => x.id === t.dataset.quitarFact);
+      if (!confirm(`¿Borrar la factura de ${f.cliente}? No se puede deshacer.`)) return;
+      D.facturas = D.facturas.filter(x => x.id !== t.dataset.quitarFact); guardar(); return T.pintar.facturas();
+    }
+    if (t.dataset.recordar) {
+      const txt = recordatorio(D.facturas.find(x => x.id === t.dataset.recordar));
+      let ok = false; try { await navigator.clipboard.writeText(txt); ok = true; } catch(err) {}
+      $("#copiado").innerHTML = ok ? `Copiado. Pégalo en WhatsApp o en un email:<br><em>${esc(txt)}</em>` : `Cópialo y pégalo en WhatsApp o en un email:<br><em>${esc(txt)}</em>`;
+    }
+  });
+  document.addEventListener("input", e => {
+    const el = e.target;
+    if (el.dataset.cobrado !== undefined) { const f = D.facturas.find(x => x.id === el.closest("tr").dataset.fact); f.cobrado = vacioONum(el.value); guardar(); }
+  });
+  document.addEventListener("change", e => {
+    if (e.target.id === "ver-cobradas") { D.verCobradas = e.target.checked; guardar(); return T.pintar.facturas(); }
+    if (e.target.dataset.cobrado !== undefined) T.pintar.facturas();
+  });
+};
+
+T.exportarCSV = function(){
+  const f = [["Cliente","Concepto","N.º factura","Fecha","Vence","Importe con IVA","Cobrado","Falta","Estado"],
+    ...D.facturas.map(x => [x.cliente, x.concepto, x.numero, fFecha(x.fecha), fFecha(x.vence), num(x.importe), num(x.cobrado), falta(x), estado(x).txt])];
+  csv(f, CONFIG.archivo);
+};
+
+/* ===== Arranque ===== */
+D = cargar();
+$("#cta").href = CONFIG.urlOferta;
+$("#enlace-marca").href = CONFIG.urlMarca;
+pintarAviso();
+if (T.init) T.init();
+irA(T.vistas[0]);
+</script>
+</body>
+</html>
