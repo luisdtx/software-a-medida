@@ -49,7 +49,7 @@ Oferta: "Lo que haces a mano en la plantilla, hecho solo y adaptado a tu negocio
 **Lanzamiento escalonado:** un sector nuevo cada 2–3 semanas, en el orden de la tabla.
 - Fase 1: **solo `/restauracion` publicada y completa.**
 - Los demás sectores pueden aparecer en la portada como "Próximamente", o no aparecer, pero sin páginas vacías.
-- Las plantillas (archivos Excel/Google Sheets) las prepara Claude (chat) aparte. Tú deja la estructura de carpetas y los enlaces listos: `/plantillas/<sector>/<nombre-plantilla>.xlsx`.
+- Las plantillas las prepara Claude (chat) aparte. Son **herramientas web interactivas** (un `index.html` autocontenido por plantilla, diseño "Cocina"), no Excel. Van en `public/plantillas/<sector>/<id>/index.html` y su enlace es `/plantillas/<sector>/<id>/`. Su código fuente y el generador están en `plantillas-fuente/` (ver su README). No las edites a mano en `public/`: se regeneran desde ahí.
 
 ## 4. Estructura de la web
 

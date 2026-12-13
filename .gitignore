@@ -6,3 +6,4 @@ vista-previa/
 *.log
 netlify/generado/
 .netlify/
+__pycache__/

@@ -1,0 +1,766 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Horas y materiales por obra · Software a Medida</title>
+<meta name="description" content="Apunta las horas y los materiales de cada obra y ve al momento cuáles se están pasando de lo previsto. Plantilla gratuita de Software a Medida.">
+<meta name="robots" content="noindex">
+<style>
+:root{
+  /* Paleta de la marca Software a Medida (igual que la web) */
+  --loza:#FAF7F2;
+  --papel:#FFFFFF;
+  --tinta:#17140F;
+  --gris:#5F574C;
+  --linea:#E5DDD1;
+  --coste:#B3261E;
+  --coste-suave:#FBEAE8;
+  --iva:#D6CDBF;
+  --margen:#1D6B3A;
+  --margen-suave:#E6F2EA;
+  --ambar:#C98A00;
+  --ambar-suave:#FDF2DC;
+  --naranja:#F2540D;
+  --naranja-claro:#FF6A2B;
+  --accion:#17140F;
+  --accion-hover:#000000;
+  --radio:10px;
+  --fuente:"Inter","Inter Respaldo",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+  --fuente-titulo:var(--fuente);
+  --fuente-num:inherit;
+  --accion-texto:#fff;
+  --campo:#fff;
+  --sel:#F2EDE5;
+  --linea-suave:#EFE9E0;
+  --aviso-borde:#EBD9AE;
+  --cab-fondo:#17140F;
+  --cab-texto:#FAF7F2;
+  --cab-suave:#B8AEA1;
+  --cab-borde:#4A443B;
+  --cab-hover:#2A251E;
+  --cab-venta:#FF6A2B;
+  --oscuro:#17140F;
+  --oscuro-texto:#FAF7F2;
+  --prueba:#F2EDE5;
+  --prueba-texto:#17140F;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--loza);color:var(--tinta);font-family:var(--fuente);font-size:16px;line-height:1.45}
+button,input,select{font:inherit;color:inherit}
+.num{font-variant-numeric:tabular-nums;font-family:var(--fuente-num)}
+:focus-visible{outline:3px solid var(--naranja);outline-offset:2px}
+
+/* Cabecera */
+.cabecera{background:var(--cab-fondo);color:var(--cab-texto);position:relative}
+.cabecera-in{max-width:1120px;margin:0 auto;padding:18px 20px 0;display:flex;flex-wrap:wrap;gap:12px 24px;align-items:flex-end;justify-content:space-between}
+.marca{font-size:.88rem;color:var(--cab-suave);margin:0 0 2px}
+.marca a{color:inherit;text-decoration:none}
+.titulo{font-family:var(--fuente-titulo);font-size:clamp(1.6rem,3.4vw,2.2rem);font-weight:780;letter-spacing:-.01em;margin:0;line-height:1.1;font-stretch:90%}
+.herramientas{display:flex;flex-wrap:wrap;gap:8px;padding-bottom:14px}
+.btn-claro{background:transparent;border:1px solid var(--cab-borde);color:var(--cab-texto);border-radius:var(--radio);padding:7px 12px;font-size:.9rem;cursor:pointer}
+.btn-claro:hover{background:var(--cab-hover)}
+.pestanas{max-width:1120px;margin:0 auto;padding:0 12px;display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
+.pestanas::-webkit-scrollbar{display:none}
+.pestana{background:none;border:0;color:var(--cab-suave);padding:12px 12px 11px;font-weight:560;cursor:pointer;white-space:nowrap;border-bottom:3px solid transparent}
+.pestana:hover{color:var(--cab-texto)}
+.pestana[aria-selected="true"]{color:var(--cab-texto);border-bottom-color:var(--cab-texto)}
+.pestana.venta[aria-selected="false"]{color:var(--cab-venta)}
+
+main{max-width:1120px;margin:0 auto;padding:20px}
+
+/* Aviso de ejemplo */
+.aviso{background:var(--ambar-suave);border:1px solid var(--aviso-borde);border-radius:var(--radio);padding:12px 14px;display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;margin-bottom:18px}
+.aviso p{margin:0}
+.aviso[hidden]{display:none}
+
+/* Ajustes */
+.ajustes{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;margin-bottom:18px;color:var(--gris);font-size:.94rem}
+.ajustes label{display:flex;align-items:center;gap:8px}
+.ajustes input{width:64px}
+
+/* Campos */
+.campo{background:var(--campo);border:1px solid var(--linea);border-radius:var(--radio);padding:7px 9px;min-width:0}
+.campo:hover{border-color:#CFC5B6}
+.campo:focus{border-color:var(--accion)}
+input.dcha{text-align:right}
+select.campo{padding-right:6px}
+
+.btn{background:var(--accion);color:var(--accion-texto);border:0;border-radius:var(--radio);padding:9px 14px;font-weight:600;cursor:pointer}
+.btn:hover{background:var(--accion-hover)}
+.btn-linea{background:transparent;border:1px dashed var(--gris);color:var(--accion);border-radius:var(--radio);padding:9px 14px;font-weight:600;cursor:pointer}
+.btn-linea:hover{border-style:solid}
+.quitar{background:none;border:0;color:#8A8174;cursor:pointer;padding:6px 8px;border-radius:var(--radio);font-size:1.05rem;line-height:1}
+.quitar:hover{color:var(--coste);background:var(--coste-suave)}
+
+/* Vista platos */
+.platos{display:grid;grid-template-columns:260px 1fr;gap:20px;align-items:start}
+.lista{background:var(--papel);border:1px solid var(--linea);border-radius:var(--radio);padding:8px}
+.lista h2{font-size:.95rem;color:var(--gris);font-weight:560;margin:6px 8px 8px}
+.lista ul{list-style:none;margin:0 0 8px;padding:0}
+.item-plato{width:100%;text-align:left;background:none;border:0;border-radius:4px;padding:9px 8px;display:flex;gap:10px;align-items:center;cursor:pointer}
+.item-plato:hover{background:var(--loza)}
+.item-plato[aria-current="true"]{background:var(--sel);font-weight:620}
+.item-plato .nom{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.item-plato .pct{font-size:.86rem;color:var(--gris)}
+.punto{width:10px;height:10px;border-radius:50%;flex:none;background:var(--iva)}
+.punto.ok{background:var(--margen)}
+.punto.justo{background:var(--ambar)}
+.punto.mal{background:var(--coste)}
+.lista .btn-linea{width:100%}
+
+.ficha{background:var(--papel);border:1px solid var(--linea);border-radius:var(--radio);padding:22px}
+.ficha-cab{display:grid;grid-template-columns:1fr 200px;gap:12px 16px;align-items:end;margin-bottom:22px}
+.ficha-cab label{display:block;font-size:.86rem;color:var(--gris);margin-bottom:4px}
+.ficha-cab .nombre{font-size:1.3rem;font-weight:650;width:100%}
+.ficha-cab .precio{font-size:1.3rem;font-weight:650;width:100%}
+
+/* El reparto del euro: el elemento protagonista */
+.reparto{border-top:2px solid var(--tinta);padding-top:16px;margin-bottom:26px}
+.reparto-frase{font-family:var(--fuente-titulo);font-size:clamp(1.25rem,2.6vw,1.7rem);font-weight:700;line-height:1.2;margin:0 0 14px;font-stretch:92%;max-width:30ch}
+.reparto-frase .q{color:var(--margen)}
+.reparto-frase.perdida .q{color:var(--coste)}
+.barra{display:flex;height:46px;border-radius:4px;overflow:hidden;background:var(--loza)}
+.barra > div{min-width:0;transition:flex-basis .35s ease}
+.b-coste{background:var(--coste)}
+.b-iva{background:var(--iva)}
+.b-margen{background:var(--margen)}
+.gastos{border:1px solid var(--linea);border-radius:var(--radio);padding:16px;margin-bottom:24px;background:var(--loza)}
+.gastos h3{margin:0 0 4px;font-size:1.05rem}
+.gastos > p{margin:0 0 14px;color:var(--gris);font-size:.92rem;max-width:72ch}
+.gastos-campos{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
+.gastos-campos > div{display:flex;flex-direction:column;justify-content:flex-end}
+.gastos-campos label{display:block;font-size:.84rem;color:var(--gris);margin-bottom:4px}
+.gastos-campos input{width:100%}
+.leyenda-mini{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:.84rem;color:var(--gris);margin:0 0 10px}
+.leyenda-mini span{display:inline-flex;align-items:center;gap:6px}
+.leyenda-mini i{width:10px;height:10px;border-radius:2px;display:inline-block}
+.real-linea{margin:10px 0 0;font-size:.95rem}
+.real-linea[hidden]{display:none}
+.leyenda{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.leyenda div{border-left:4px solid;padding:2px 0 2px 10px}
+.leyenda .l-coste{border-color:var(--coste)}
+.leyenda .l-iva{border-color:var(--iva)}
+.leyenda .l-margen{border-color:var(--margen)}
+.leyenda span{display:block;font-size:.84rem;color:var(--gris)}
+.leyenda strong{font-size:1.15rem}
+.veredicto{margin-top:16px;padding:12px 14px;border-radius:var(--radio);display:flex;flex-wrap:wrap;gap:6px 18px;align-items:baseline}
+.veredicto.ok{background:var(--margen-suave)}
+.veredicto.justo{background:var(--ambar-suave)}
+.veredicto.mal{background:var(--coste-suave)}
+.veredicto.vacio{background:var(--loza)}
+.veredicto p{margin:0}
+
+.lineas h3{font-size:1rem;margin:0 0 10px}
+.tabla-lineas{width:100%;border-collapse:collapse}
+.tabla-lineas th{font-size:.82rem;color:var(--gris);font-weight:560;text-align:left;padding:0 6px 6px}
+.tabla-lineas th.dcha,.tabla-lineas td.dcha{text-align:right}
+.tabla-lineas td{padding:4px 6px;border-top:1px solid var(--linea-suave);vertical-align:middle}
+.tabla-lineas select{width:100%}
+.tabla-lineas .cant{width:90px}
+.tabla-lineas .ud{color:var(--gris);font-size:.9rem;width:34px}
+.tabla-lineas .coste-linea{width:90px;font-weight:600}
+.tabla-lineas tfoot td{border-top:2px solid var(--linea);font-weight:700;padding-top:10px}
+.lineas .btn-linea{margin-top:10px}
+.nota{font-size:.88rem;color:var(--gris);margin:12px 0 0;max-width:70ch}
+.ficha-pie{margin-top:22px;display:flex;justify-content:flex-end}
+.btn-borrar{background:none;border:0;color:var(--gris);text-decoration:underline;cursor:pointer;padding:4px}
+.btn-borrar:hover{color:var(--coste)}
+
+/* Ingredientes */
+.bloque{background:var(--papel);border:1px solid var(--linea);border-radius:var(--radio);padding:22px}
+.bloque > h2{font-family:var(--fuente-titulo);font-size:1.3rem;margin:0 0 4px}
+.bloque > p.intro{color:var(--gris);margin:0 0 18px;max-width:72ch}
+.scroll{overflow-x:auto}
+.tabla-ing{width:100%;border-collapse:collapse;min-width:760px}
+.tabla-ing th{font-size:.82rem;color:var(--gris);font-weight:560;text-align:left;padding:0 6px 6px;vertical-align:bottom}
+.tabla-ing th.dcha,.tabla-ing td.dcha{text-align:right}
+.tabla-ing td{padding:4px 6px;border-top:1px solid var(--linea-suave)}
+.tabla-ing .w-nom{width:100%}
+.tabla-ing input.n{width:86px}
+.tabla-ing input.m{width:64px}
+.tabla-ing .real{font-weight:650;white-space:nowrap}
+.tabla-ing .usos{color:var(--gris);font-size:.86rem;white-space:nowrap}
+.mensaje{margin-top:12px;padding:10px 12px;border-radius:var(--radio);background:var(--coste-suave)}
+.mensaje[hidden]{display:none}
+
+/* Resumen */
+.cifras{display:grid;grid-template-columns:repeat(4,1fr);gap:0;border-top:2px solid var(--tinta);border-bottom:1px solid var(--linea);margin-bottom:24px}
+.cifras div{padding:14px 14px 14px 0}
+.cifras div + div{padding-left:14px;border-left:1px solid var(--linea)}
+.cifras span{display:block;color:var(--gris);font-size:.88rem}
+.cifras strong{font-size:1.55rem;font-weight:720}
+.tabla-res{width:100%;border-collapse:collapse;min-width:900px}
+.tabla-res th{font-size:.82rem;color:var(--gris);font-weight:560;text-align:left;padding:0 8px 8px}
+.tabla-res th.dcha,.tabla-res td.dcha{text-align:right}
+.tabla-res td{padding:10px 8px;border-top:1px solid var(--linea-suave)}
+.tabla-res tbody tr{cursor:pointer}
+.tabla-res tbody tr:hover{background:var(--loza)}
+.mini{display:flex;height:10px;border-radius:2px;overflow:hidden;width:140px;background:var(--loza)}
+.tabla-res .nomc{display:flex;gap:10px;align-items:center;font-weight:600}
+
+/* Versión automática */
+.venta-cab{max-width:62ch;margin-bottom:22px}
+.venta-cab h2{font-family:var(--fuente-titulo);font-size:clamp(1.5rem,3vw,2rem);margin:0 0 8px;line-height:1.15;font-stretch:92%}
+.venta-cab p{color:var(--gris);margin:0}
+.comparar{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--linea);border-radius:var(--radio);overflow:hidden;margin-bottom:22px}
+.comparar > div{padding:20px}
+.comparar > div + div{background:var(--oscuro);color:var(--oscuro-texto)}
+.comparar h3{margin:0 0 12px;font-size:1.05rem}
+.comparar ul{margin:0;padding-left:20px}
+.comparar li{margin-bottom:8px}
+.comparar > div + div li::marker{color:#A9C77A}
+.oferta{display:flex;flex-wrap:wrap;gap:16px 28px;align-items:center;background:var(--papel);border:1px solid var(--linea);border-radius:var(--radio);padding:20px}
+.oferta .precio-of{font-size:1.5rem;font-weight:740}
+.oferta .precio-of small{display:block;font-size:.9rem;color:var(--gris);font-weight:450}
+.oferta .btn{font-size:1.05rem;padding:12px 18px;text-decoration:none;display:inline-block}
+.oferta p{margin:0;flex:1 1 260px;max-width:46ch;color:var(--gris)}
+
+.prueba{background:var(--prueba);color:var(--prueba-texto)}
+.prueba-in{max-width:1120px;margin:0 auto;padding:9px 20px;display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;font-size:.92rem}
+.prueba strong{font-weight:700}
+.prueba a{color:inherit;font-weight:650}
+.limite{margin:14px 0 0;padding:10px 12px;border-left:3px solid var(--accion);background:var(--papel);font-size:.9rem;color:var(--tinta)}
+.limite a{color:var(--accion);font-weight:650}
+.etiqueta-prueba{display:inline-block;font-size:.78rem;font-weight:650;padding:2px 8px;border-radius:99px;background:var(--prueba);color:var(--prueba-texto);vertical-align:middle;margin-left:6px}
+
+
+footer{max-width:1120px;margin:0 auto;padding:10px 20px 40px;color:var(--gris);font-size:.85rem}
+
+[hidden]{display:none !important}
+
+@media (max-width:820px){
+  .platos{grid-template-columns:1fr}
+  .lista ul{display:flex;flex-wrap:wrap;gap:4px}
+  .lista li{flex:1 1 45%}
+  .cifras{grid-template-columns:1fr 1fr}
+  .gastos-campos{grid-template-columns:1fr 1fr}
+  .cifras div:nth-child(3){padding-left:0;border-left:0}
+  .cifras div:nth-child(n+3){border-top:1px solid var(--linea)}
+  .comparar{grid-template-columns:1fr}
+}
+@media (max-width:520px){
+  main{padding:14px}
+  .ficha,.bloque{padding:16px}
+  .ficha-cab{grid-template-columns:1fr}
+  .leyenda strong{font-size:1rem}
+  .tabla-lineas .cant{width:64px}
+  .tabla-lineas .coste-linea{width:70px}
+  .lista li{flex:1 1 100%}
+  .tabla-lineas thead{display:none}
+  .tabla-lineas tbody tr{display:grid;grid-template-columns:84px 30px 1fr 36px;align-items:center;gap:6px 6px;padding:8px 0;border-top:1px solid var(--linea-suave)}
+  .tabla-lineas tbody td{border:0;padding:0}
+  .tabla-lineas tbody td:first-child{grid-column:1/-1}
+  .tabla-lineas .cant{width:84px}
+  .tabla-lineas .coste-linea{width:auto}
+  .tabla-lineas tfoot tr{display:flex;justify-content:space-between}
+  .tabla-lineas tfoot td:empty{display:none}
+}
+@media (prefers-reduced-motion:reduce){.barra > div{transition:none}}
+@media print{
+  body{background:#fff}
+  .prueba{display:none !important}
+  .cabecera .herramientas,.pestanas,.aviso,.ajustes,.btn,.btn-linea,.quitar,.btn-borrar,footer .no-print{display:none !important}
+  .cabecera{background:#fff;color:#000}
+  .vista{display:block !important}
+  .vista[data-vista="automatico"],.vista[data-vista="ingredientes"],.vista[data-vista="platos"] .lista{display:none !important}
+  .platos{grid-template-columns:1fr}
+  .ficha,.bloque{border:0;padding:0}
+  .gastos input{border:0;padding:0}
+  .barra > div,.b-coste,.b-iva,.b-margen,.b-local,.b-sueldos,.punto,.mini > div{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+
+/* ===== Marca (va al final para mandar sobre lo anterior) ===== */
+/* Letra de la marca, alojada en la propia web (sin servicios externos) */
+@font-face{font-family:"Inter";font-style:normal;font-weight:100 900;font-display:swap;src:url("/fonts/inter-latin-opsz.woff2") format("woff2-variations")}
+@font-face{font-family:"Inter Respaldo";src:local("Arial");size-adjust:107%;ascent-override:90%;descent-override:22%;line-gap-override:0%}
+body{font-optical-sizing:auto;-webkit-font-smoothing:antialiased}
+.titulo,.reparto-frase,.frase,.venta-cab h2,.bloque > h2{letter-spacing:-.03em;font-stretch:100%}
+.titulo{font-weight:800}
+/* Botones como los de la web: naranja con texto oscuro */
+.btn{background:var(--naranja);color:var(--tinta);border-radius:12px;box-shadow:inset 0 -2px 0 rgb(0 0 0 / .12)}
+.btn:hover{background:var(--naranja-claro)}
+.prueba a,.limite a{color:var(--tinta);text-decoration-color:var(--naranja);text-decoration-thickness:2px;text-underline-offset:3px}
+.limite{border-left-color:var(--naranja)}
+.comparar > div + div li::marker{color:var(--naranja-claro)}
+.b-local{background:#E0A100}
+.b-sueldos{background:#2D6FB0}
+
+
+/* ===== Componentes comunes de las plantillas generadas ===== */
+.tabla{width:100%;border-collapse:collapse}
+.tabla th{font-size:.82rem;color:var(--gris);font-weight:560;text-align:left;padding:0 6px 6px;vertical-align:bottom}
+.tabla td{padding:5px 6px;border-top:1px solid var(--linea-suave);vertical-align:middle}
+.tabla .dcha{text-align:right}
+.tabla input.n{width:96px}
+.tabla input.s{width:70px}
+.tabla input.w{width:100%;min-width:140px}
+.tabla tfoot td{border-top:2px solid var(--linea);font-weight:700;padding-top:10px}
+.grid-campos{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px 14px}
+.grid-campos > div{display:flex;flex-direction:column;justify-content:flex-end}
+.grid-campos label{font-size:.84rem;color:var(--gris);margin-bottom:4px}
+.grid-campos input,.grid-campos select{width:100%}
+.dos-col{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:start}
+.sub{font-size:1.05rem;margin:26px 0 10px}
+.sub:first-child{margin-top:0}
+.bloque + .bloque{margin-top:20px}
+.frase{font-size:clamp(1.25rem,2.6vw,1.7rem);font-weight:700;line-height:1.2;margin:0 0 6px;font-stretch:92%;max-width:34ch}
+.frase .ok{color:var(--margen)}
+.frase .mal{color:var(--coste)}
+.frase-sub{color:var(--gris);margin:0 0 18px;max-width:70ch}
+.destacado{border-top:2px solid var(--tinta);padding-top:16px;margin-bottom:22px}
+.barras .fila{display:grid;grid-template-columns:minmax(110px,190px) 1fr 96px;gap:10px;align-items:center;padding:6px 0}
+.barras .nom{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.barras .pista{height:14px;background:var(--loza);border-radius:3px;overflow:hidden}
+.barras .relleno{height:100%;background:var(--coste);border-radius:3px}
+.barras .val{text-align:right;font-weight:650}
+.vacio-msg{color:var(--gris);padding:12px 0}
+.grafico{width:100%;height:auto;display:block}
+.grafico text{font-family:var(--fuente);fill:var(--gris);font-size:12px}
+.rango{display:flex;align-items:center;gap:12px}
+.rango input[type=range]{flex:1;accent-color:var(--accion)}
+.rango output{min-width:70px;text-align:right;font-weight:700}
+.chip{display:inline-block;padding:1px 8px;border-radius:99px;font-size:.84rem;font-weight:600}
+.chip.ok{background:var(--margen-suave);color:#1D6B3A}
+.chip.justo{background:var(--ambar-suave);color:#8A5300}
+.chip.mal{background:var(--coste-suave);color:#8E2219}
+.legal{font-size:.86rem;color:var(--gris);margin:14px 0 0;max-width:80ch}
+@media (max-width:820px){.dos-col{grid-template-columns:1fr}}
+@media (max-width:520px){.barras .fila{grid-template-columns:1fr 80px}.barras .pista{grid-column:1/-1;grid-row:2}}
+
+
+.bloque h2{font-size:1.3rem;margin:0 0 4px}
+.dos-col > .bloque + .bloque{margin-top:0}
+.dos-col + .bloque{margin-top:20px}
+.alta-pie{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:flex-end;margin-top:14px}
+.alta-pie p{margin:0;color:var(--gris);font-weight:600}
+.alta .grid-campos{grid-template-columns:repeat(auto-fit,minmax(140px,1fr))}
+.cab-tabla{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;justify-content:space-between;margin-bottom:12px}
+.cab-tabla h2{margin:0}
+.periodo{display:flex;align-items:center;gap:8px;color:var(--gris);font-size:.92rem}
+.tarjetas{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+.tarjeta{border:1px solid var(--linea);border-radius:var(--radio);padding:16px;background:var(--papel)}
+.tarjeta h3{margin:0 0 12px;font-size:1.05rem}
+.prog{margin-bottom:12px}
+.prog-cab{display:flex;justify-content:space-between;gap:8px;font-size:.92rem;margin-bottom:5px;color:var(--gris)}
+.prog-cab strong{color:var(--tinta)}
+.prog .pista{height:12px;background:var(--loza);border-radius:3px;overflow:hidden;display:flex}
+.prog .relleno{height:100%;background:var(--margen)}
+.prog .relleno.justo{background:var(--ambar)}
+.prog .relleno.mal{background:var(--coste)}
+.prog .exceso{height:100%;background:repeating-linear-gradient(45deg,var(--coste) 0 5px,#E8A39D 5px 10px)}
+.tarjeta-pie{margin:4px 0 0;font-size:.88rem;color:var(--gris)}
+#hero-obras{margin-bottom:18px}
+
+</style>
+</head>
+<body>
+
+<header class="cabecera">
+  <div class="cabecera-in">
+    <div>
+      <p class="marca"><a href="#" id="enlace-marca">Software a Medida</a> &nbsp;/&nbsp; Plantilla de prueba para construcción y reformas</p>
+      <h1 class="titulo">Horas y materiales por obra</h1>
+    </div>
+    <div class="herramientas">
+      <button class="btn-claro" id="guardar-copia" type="button">Guardar copia</button>
+      <button class="btn-claro" id="abrir-copia" type="button">Abrir copia</button>
+      <button class="btn-claro" id="exportar" type="button">Descargar para Excel</button>
+      <button class="btn-claro" id="imprimir" type="button">Imprimir</button>
+      <input type="file" id="archivo" accept=".json,application/json" hidden>
+    </div>
+  </div>
+  <nav class="pestanas" role="tablist" aria-label="Secciones">
+    <button class="pestana" role="tab" data-ir="parte" aria-selected="true">Parte del día</button>
+    <button class="pestana" role="tab" data-ir="obras" aria-selected="false">Cómo va cada obra</button>
+    <button class="pestana" role="tab" data-ir="config" aria-selected="false">Equipo y obras</button>
+    <button class="pestana venta" role="tab" data-ir="automatico" aria-selected="false">¿Y si esto se hiciera solo?</button>
+  </nav>
+</header>
+<div class="prueba" role="note">
+  <div class="prueba-in">
+    <span><strong>Plantilla de prueba gratuita.</strong> Hace los cálculos básicos a mano y tiene límites a propósito.</span>
+    <span>Tu programa a medida lo hace solo, sin esos límites y con todo lo que quieras añadir. <a href="#" data-ir-link="automatico">Ver qué cambia</a></span>
+  </div>
+</div>
+
+<main>
+  <div class="aviso" id="aviso-ejemplo" hidden>
+    <p>Estás viendo datos de ejemplo para que veas cómo funciona. Cuando quieras, empieza con los tuyos.</p>
+    <button class="btn" id="empezar" type="button">Empezar con mis datos</button>
+  </div>
+
+
+  <section class="vista" data-vista="parte">
+    <div class="dos-col">
+      <form class="bloque alta" id="f-horas" autocomplete="off">
+        <h2>Apuntar horas</h2>
+        <p class="intro">Quién ha trabajado, en qué obra y cuántas horas.</p>
+        <div class="grid-campos">
+          <div><label for="h-fecha">Fecha</label><input class="campo" type="date" id="h-fecha" required></div>
+          <div><label for="h-obra">Obra</label><select class="campo" id="h-obra" data-selobras></select></div>
+          <div><label for="h-trab">Quién</label><select class="campo" id="h-trab" data-seltrab></select></div>
+          <div><label for="h-horas">Horas</label><input class="campo dcha num" id="h-horas" inputmode="decimal" placeholder="8" required></div>
+        </div>
+        <div class="alta-pie"><p id="h-msg" aria-live="polite"></p><button class="btn" type="submit">Apuntar horas</button></div>
+      </form>
+      <form class="bloque alta" id="f-mat" autocomplete="off">
+        <h2>Apuntar material o gasto</h2>
+        <p class="intro">Un albarán, una compra en el almacén, un contenedor…</p>
+        <div class="grid-campos">
+          <div><label for="m-fecha">Fecha</label><input class="campo" type="date" id="m-fecha" required></div>
+          <div><label for="m-obra">Obra</label><select class="campo" id="m-obra" data-selobras></select></div>
+          <div><label for="m-concepto">Qué es</label><input class="campo" id="m-concepto" placeholder="Ej. Azulejo 30x60" required></div>
+          <div><label for="m-importe">Importe sin IVA (€)</label><input class="campo dcha num" id="m-importe" inputmode="decimal" placeholder="0,00" required></div>
+        </div>
+        <div class="alta-pie"><p id="m-msg" aria-live="polite"></p><button class="btn" type="submit">Apuntar gasto</button></div>
+      </form>
+    </div>
+    <div class="bloque">
+      <div class="cab-tabla"><h2>Últimos apuntes</h2>
+        <label class="periodo">Obra <select class="campo" id="filtro-obra"></select></label></div>
+      <div class="scroll"><table class="tabla" style="min-width:640px">
+        <thead><tr><th>Fecha</th><th>Obra</th><th>Qué</th><th class="dcha">Cantidad</th><th class="dcha">Coste</th><th></th></tr></thead>
+        <tbody id="cuerpo-partes"></tbody>
+      </table></div>
+      <p class="nota" id="nota-partes"></p>
+    </div>
+  </section>
+
+  <section class="vista" data-vista="obras" hidden>
+    <div class="bloque">
+      <div class="destacado" id="hero-obras" aria-live="polite"></div>
+      <div id="tarjetas-obras" class="tarjetas"></div>
+      <h3 class="sub">Horas de cada persona en los últimos 30 días</h3>
+      <div class="barras" id="por-persona"></div>
+      <p class="limite"><strong>Límite de la versión de prueba:</strong> los partes los pasas tú a mano, normalmente a final de semana y de memoria. En tu programa a medida cada trabajador apunta sus horas y sus fotos desde el móvil en la propia obra, y los albaranes se asignan a su obra al llegar. <a href="#" data-ir-link="automatico">Ver la versión a medida</a></p>
+    </div>
+  </section>
+
+  <section class="vista" data-vista="config" hidden>
+    <div class="dos-col">
+      <div class="bloque">
+        <h2>Tu equipo</h2>
+        <p class="intro">Lo que te cuesta una hora de cada persona: sueldo y Seguridad Social, o lo que te cobra si es autónomo.</p>
+        <table class="tabla"><thead><tr><th>Nombre</th><th class="dcha">Coste por hora (€)</th><th></th></tr></thead><tbody id="cuerpo-trab"></tbody></table>
+        <button class="btn-linea" id="nuevo-trab" type="button" style="margin-top:10px">+ Añadir persona</button>
+      </div>
+      <div class="bloque" style="margin-top:0">
+        <h2>Tus obras</h2>
+        <p class="intro">Las horas y el material que presupuestaste en cada una.</p>
+        <div class="scroll"><table class="tabla" style="min-width:420px"><thead><tr><th>Obra</th><th class="dcha">Horas previstas</th><th class="dcha">Material previsto (€)</th><th>Activa</th><th></th></tr></thead><tbody id="cuerpo-obras"></tbody></table></div>
+        <button class="btn-linea" id="nueva-obra" type="button" style="margin-top:10px">+ Añadir obra</button>
+      </div>
+    </div>
+  </section>
+
+
+  <section class="vista" data-vista="automatico" hidden>
+    <div class="venta-cab">
+      <h2>Esto es solo una prueba. Tu programa a medida recoge los partes solo, desde la obra</h2>
+      <p>La plantilla te dice cómo va cada obra si alguien pasa los partes. Tu programa hace que cada uno apunte lo suyo desde el móvil y te avisa antes de que una obra se coma el margen.</p>
+    </div>
+    <div class="comparar">
+      <div>
+        <h3>Plantilla de prueba</h3>
+        <ul>
+          <li>Los partes los pasa una persona a mano, normalmente tarde y de memoria.</li>
+          <li>Sin fotos, sin firma del cliente y sin ubicación.</li>
+          <li>No avisa: tienes que entrar tú a mirar.</li>
+          <li>Un solo navegador; el equipo no puede apuntar desde su móvil.</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Con tu programa de Software a Medida</h3>
+        <ul>
+          <li>Cada trabajador ficha y apunta sus horas desde el móvil, en la obra.</li>
+          <li>Fotos del avance y albaranes asociados a cada obra.</li>
+          <li>Aviso cuando una obra llega al 85 % de las horas o del material previsto.</li>
+          <li>Conectado con tu presupuesto: ves el margen de cada obra en tiempo real.</li>
+          <li><strong>Y lo que tú quieras:</strong> parte firmado por el cliente, control de herramientas y furgonetas, pedidos a almacén… Se añade a tu medida cuando lo pidas (las ampliaciones grandes se presupuestan aparte).</li>
+        </ul>
+      </div>
+    </div>
+    <div class="oferta">
+      <div class="precio-of num">100 € + 25 €/mes<small>Puesta en marcha y cuota mensual.</small></div>
+      <p>Con la copia que guardas desde esta plantilla montamos tu programa con tus datos ya cargados. No empiezas de cero.</p>
+      <a class="btn" id="cta" href="#">Quiero mi versión a medida</a>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <p>Plantilla gratuita de Software a Medida. Es una herramienta de cálculo orientativa para ayudarte a decidir: no es contabilidad ni un documento oficial. Tus datos se guardan solo en este navegador; usa “Guardar copia” para tenerlos a salvo o llevarlos a otro equipo.</p>
+</footer>
+
+<script>
+/* ===== Configuración para la web ===== */
+const CONFIG = {
+  urlOferta: "/reformas/#programa",   // Bloque de la versión a medida en la página del sector
+  urlMarca: "/",                            // Portada de Software a Medida
+  clave: "sam-ref-horas-v1",
+  app: "ref-horas",
+  archivo: "horas-y-materiales",
+  nombre: "Horas y materiales por obra"
+};
+
+/* ===== Utilidades comunes ===== */
+const $ = (s, c = document) => c.querySelector(s);
+const $$ = (s, c = document) => [...c.querySelectorAll(s)];
+const uid = () => Math.random().toString(36).slice(2, 9);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function num(v){
+  if (typeof v === "number") return isFinite(v) ? v : 0;
+  let s = String(v ?? "").replace(/[€%\s]/g, "");
+  if (s.includes(",")) s = s.replace(/\./g, "").replace(",", ".");
+  else if (/^-?\d{1,3}(\.\d{3})+$/.test(s)) s = s.replace(/\./g, "");   // 1.200 = mil doscientos
+  const n = parseFloat(s);
+  return isFinite(n) ? n : 0;
+}
+const vacioONum = v => String(v).trim() === "" ? "" : num(v);
+const fEur = (n, dec = 2) => (isFinite(n) ? n : 0).toLocaleString("es-ES", {style:"currency", currency:"EUR", minimumFractionDigits:dec, maximumFractionDigits:dec});
+const fEur0 = n => fEur(n, 0);
+const fPct = n => isFinite(n) ? (n*100).toLocaleString("es-ES", {maximumFractionDigits:1}) + " %" : "—";
+const fNum = (n, d = 1) => (isFinite(n) ? n : 0).toLocaleString("es-ES", {maximumFractionDigits:d});
+const enCampo = n => (n === 0 || n) ? String(n).replace(".", ",") : "";
+const enCampo2 = n => (n === "" || n == null) ? "" : num(n).toFixed(2).replace(".", ",");
+const isoLocal = f => `${f.getFullYear()}-${String(f.getMonth()+1).padStart(2,"0")}-${String(f.getDate()).padStart(2,"0")}`;
+const hoy = () => isoLocal(new Date());
+
+/* ===== Guardado ===== */
+let D, vistaActual = null, tGuardar;
+function cargar(){
+  try {
+    const raw = localStorage.getItem(CONFIG.clave);
+    if (raw) { const d = JSON.parse(raw); if (T.valido(d)) return d; }
+  } catch(e) {}
+  return T.ejemplo();
+}
+function guardar(){
+  clearTimeout(tGuardar);
+  tGuardar = setTimeout(() => { try { localStorage.setItem(CONFIG.clave, JSON.stringify(D)); } catch(e) {} }, 250);
+}
+function descargar(texto, nombre, tipo){
+  const b = new Blob([texto], {type:tipo});
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(b); a.download = nombre;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+/* CSV para Excel en español: separador ; y coma decimal */
+const cN = v => (isFinite(v) ? v : 0).toFixed(2).replace(".", ",");
+function csv(filas, nombre){
+  const q = v => typeof v === "number" ? cN(v) : `"${String(v ?? "").replace(/"/g,'""')}"`;
+  const texto = "﻿" + filas.map(f => f.map(q).join(";")).join("\r\n");
+  descargar(texto, `${nombre}-${hoy()}.csv`, "text/csv;charset=utf-8");
+}
+
+/* ===== Navegación ===== */
+function irA(v){
+  vistaActual = v;
+  $$(".pestana").forEach(b => b.setAttribute("aria-selected", b.dataset.ir === v ? "true" : "false"));
+  $$(".vista").forEach(s => s.hidden = s.dataset.vista !== v);
+  if (T.pintar[v]) T.pintar[v]();
+}
+function repintar(){ if (T.pintar[vistaActual]) T.pintar[vistaActual](); }
+function pintarAviso(){ $("#aviso-ejemplo").hidden = !D.ejemplo; }
+
+document.addEventListener("click", e => {
+  const t = e.target.closest("button, a");
+  if (!t) return;
+  if (t.matches(".pestana")) return irA(t.dataset.ir);
+  if (t.dataset.irLink) { e.preventDefault(); return irA(t.dataset.irLink); }
+  if (t.id === "empezar") {
+    if (!confirm("Se borrarán los datos de ejemplo para que empieces con los tuyos. ¿Seguimos?")) return;
+    D = T.vacio(); guardar(); pintarAviso(); return irA(T.vistas[0]);
+  }
+  if (t.id === "guardar-copia") return descargar(JSON.stringify({app:CONFIG.app, version:1, guardado:new Date().toISOString(), datos:D}, null, 2), `${CONFIG.archivo}-${hoy()}.json`, "application/json");
+  if (t.id === "abrir-copia") return $("#archivo").click();
+  if (t.id === "exportar") return T.exportarCSV();
+  if (t.id === "imprimir") { if (T.vistaImprimir && vistaActual === "automatico") irA(T.vistaImprimir); return setTimeout(() => window.print(), 60); }
+});
+document.addEventListener("change", e => {
+  const el = e.target;
+  if (el.id === "archivo" && el.files[0]) {
+    const fr = new FileReader();
+    fr.onload = () => {
+      try {
+        const o = JSON.parse(fr.result); const d = o.datos || o;
+        if ((o.app && o.app !== CONFIG.app) || !T.valido(d)) throw new Error();
+        if (!confirm("Se sustituirán los datos actuales por los de la copia. ¿Seguimos?")) return;
+        D = d; D.ejemplo = false; guardar(); pintarAviso(); irA(T.vistas[0]);
+      } catch(err) { alert(`Este archivo no es una copia de esta plantilla. Elige el archivo .json que guardaste con “Guardar copia” en ${CONFIG.nombre}.`); }
+    };
+    fr.readAsText(el.files[0]); el.value = "";
+  }
+});
+
+
+const T = {
+  vistas: ["parte","obras","config"],
+  vistaImprimir: "obras",
+  ejemplo(){
+    const t = [{id:uid(), nombre:"Javi (oficial)", coste:22}, {id:uid(), nombre:"Rubén (peón)", coste:17}, {id:uid(), nombre:"Marcos (alicatador)", coste:23}];
+    const o = [{id:uid(), nombre:"Cocina, avenida Goya", horas:160, material:5200, activa:true},
+               {id:uid(), nombre:"Baño, calle Delicias", horas:70, material:2100, activa:true},
+               {id:uid(), nombre:"Fachada comunidad Torrero", horas:220, material:3800, activa:true}];
+    const d = n => { const f = new Date(); f.setDate(f.getDate() - n); return isoLocal(f); };
+    const partes = [];
+    const H = (n, obra, trab, horas) => partes.push({id:uid(), fecha:d(n), obra:o[obra].id, tipo:"horas", trab:t[trab].id, horas});
+    const M = (n, obra, concepto, importe) => partes.push({id:uid(), fecha:d(n), obra:o[obra].id, tipo:"material", concepto, importe});
+    // Cocina: va bien (unas 110 h de 160)
+    for (let n = 18; n >= 4; n--) { if (n % 7 === 0 || n % 7 === 6) continue; H(n,0,0,8); if (n % 2) H(n,0,1,6); }
+    M(17,0,"Muebles de cocina (señal)",2100); M(12,0,"Encimera de cuarzo",1180); M(8,0,"Material de fontanería",310); M(5,0,"Azulejo y cola",640);
+    // Baño: se ha pasado de horas y de material
+    for (let n = 16; n >= 3; n--) { if (n % 7 === 0 || n % 7 === 6) continue; H(n,1,2,7); }
+    H(4,1,1,6); H(3,1,1,6);
+    M(15,1,"Plato de ducha y mampara",620); M(13,1,"Azulejo 30x60 y cola",780); M(9,1,"Sanitarios",540); M(6,1,"Segundo pedido de azulejo (roturas)",260);
+    // Fachada: empezando
+    for (let n = 5; n >= 1; n--) { if (n % 7 === 0 || n % 7 === 6) continue; H(n,2,0,8); H(n,2,1,8); }
+    M(5,2,"Alquiler de andamio (mes)",950); M(2,2,"Mortero y pintura de fachada",420);
+    return {ejemplo:true, trabajadores:t, obras:o, partes, filtro:""};
+  },
+  vacio(){ return {ejemplo:false, trabajadores:[{id:uid(), nombre:"", coste:""}], obras:[{id:uid(), nombre:"", horas:"", material:"", activa:true}], partes:[], filtro:""}; },
+  valido: d => d && Array.isArray(d.partes) && Array.isArray(d.obras) && Array.isArray(d.trabajadores),
+  pintar: {},
+};
+const trabPorId = id => D.trabajadores.find(t => t.id === id);
+const obraPorId = id => D.obras.find(o => o.id === id);
+const costeParte = p => p.tipo === "horas" ? num(p.horas) * num(trabPorId(p.trab)?.coste) : num(p.importe);
+const fFecha = f => { const [a,m,d] = f.split("-"); return `${d}/${m}/${a.slice(2)}`; };
+
+function rellenarSelects(){
+  const act = D.obras.filter(o => o.activa !== false);
+  $$("[data-selobras]").forEach(s => { const v = s.value; s.innerHTML = act.map(o => `<option value="${o.id}">${esc(o.nombre) || "Obra sin nombre"}</option>`).join(""); if (act.some(o => o.id === v)) s.value = v; });
+  $$("[data-seltrab]").forEach(s => { const v = s.value; s.innerHTML = D.trabajadores.map(t => `<option value="${t.id}">${esc(t.nombre) || "Sin nombre"}</option>`).join(""); if (D.trabajadores.some(t => t.id === v)) s.value = v; });
+  const f = $("#filtro-obra"); f.innerHTML = `<option value="">Todas</option>` + D.obras.map(o => `<option value="${o.id}">${esc(o.nombre)}</option>`).join(""); f.value = D.filtro || "";
+}
+
+T.pintar.parte = function(){
+  rellenarSelects();
+  ["#h-fecha","#m-fecha"].forEach(s => { if (!$(s).value) $(s).value = hoy(); });
+  const lista = D.partes.filter(p => !D.filtro || p.obra === D.filtro).sort((a,b) => b.fecha.localeCompare(a.fecha));
+  const total = lista.length; lista.splice(15);
+  $("#cuerpo-partes").innerHTML = lista.map(p => `<tr>
+    <td class="num">${fFecha(p.fecha)}</td><td>${esc(obraPorId(p.obra)?.nombre || "—")}</td>
+    <td>${p.tipo === "horas" ? esc(trabPorId(p.trab)?.nombre || "—") : esc(p.concepto)}</td>
+    <td class="dcha num">${p.tipo === "horas" ? fNum(num(p.horas)) + " h" : "Material"}</td>
+    <td class="dcha num" style="font-weight:650">${fEur(costeParte(p))}</td>
+    <td><button class="quitar" type="button" data-quitar-parte="${p.id}" aria-label="Borrar apunte">✕</button></td></tr>`).join("")
+    || `<tr><td colspan="6" class="vacio-msg">Todavía no hay apuntes. Empieza con el parte de hoy.</td></tr>`;
+  $("#nota-partes").textContent = total > 15 ? `Se ven los 15 últimos de ${total}. Todos están en “Descargar para Excel”.` : "";
+};
+
+function calcObraH(o){
+  const ps = D.partes.filter(p => p.obra === o.id);
+  const horas = ps.filter(p => p.tipo === "horas").reduce((s,p) => s + num(p.horas), 0);
+  const mano = ps.filter(p => p.tipo === "horas").reduce((s,p) => s + costeParte(p), 0);
+  const mat = ps.filter(p => p.tipo === "material").reduce((s,p) => s + num(p.importe), 0);
+  const ph = num(o.horas), pm = num(o.material);
+  return {horas, mano, mat, ph, pm, pctH: ph > 0 ? horas/ph : NaN, pctM: pm > 0 ? mat/pm : NaN};
+}
+function progreso(etq, usado, previsto, pct, fmt){
+  const est = !isFinite(pct) ? "" : pct > 1 ? "mal" : pct > 0.85 ? "justo" : "ok";
+  const ancho = isFinite(pct) ? Math.min(pct, 1) * 100 : 0;
+  return `<div class="prog"><div class="prog-cab"><span>${etq}</span><span class="num"><strong>${fmt(usado)}</strong>${previsto > 0 ? ` de ${fmt(previsto)}` : ""}${isFinite(pct) ? ` <span class="chip ${est}">${fPct(pct)}</span>` : ""}</span></div>
+    <div class="pista"><div class="relleno ${est}" style="width:${ancho}%"></div>${pct > 1 ? `<div class="exceso" style="width:${Math.min(pct-1,1)*100}%"></div>` : ""}</div></div>`;
+}
+
+T.pintar.obras = function(){
+  const act = D.obras.filter(o => o.activa !== false);
+  const datos = act.map(o => ({o, c:calcObraH(o)}));
+  const pasadas = datos.filter(({c}) => c.pctH > 1 || c.pctM > 1);
+  const casi = datos.filter(({c}) => !(c.pctH > 1 || c.pctM > 1) && (c.pctH > 0.85 || c.pctM > 0.85));
+  $("#hero-obras").innerHTML = !datos.length ? `<p class="frase">Añade tus obras en “Equipo y obras” para ver cómo va cada una.</p>`
+    : pasadas.length ? `<p class="frase"><span class="mal num">${pasadas.length === 1 ? "1 obra" : pasadas.length + " obras"}</span> ya ${pasadas.length === 1 ? "ha gastado" : "han gastado"} más de lo previsto.</p><p class="frase-sub" style="margin:0">${pasadas.map(({o}) => esc(o.nombre)).join(", ")}. Cada hora o cada euro de más sale de tu margen.</p>`
+    : casi.length ? `<p class="frase">Ninguna obra se ha pasado, pero <span class="num" style="color:var(--ambar)">${casi.length === 1 ? "1 está" : casi.length + " están"}</span> cerca del límite.</p>`
+    : `<p class="frase">Todas las obras van <span class="ok">dentro de lo previsto</span>.</p>`;
+  $("#tarjetas-obras").innerHTML = datos.map(({o,c}) => `<div class="tarjeta">
+    <h3>${esc(o.nombre) || "Obra sin nombre"}</h3>
+    ${progreso("Horas", c.horas, c.ph, c.pctH, v => fNum(v) + " h")}
+    ${progreso("Material", c.mat, c.pm, c.pctM, fEur0)}
+    <p class="tarjeta-pie num">Coste hasta hoy: <strong>${fEur0(c.mano + c.mat)}</strong> (mano de obra ${fEur0(c.mano)}, material ${fEur0(c.mat)})</p></div>`).join("");
+  const desde = (() => { const f = new Date(); f.setDate(f.getDate() - 29); return isoLocal(f); })();
+  const m = new Map();
+  D.partes.filter(p => p.tipo === "horas" && p.fecha >= desde).forEach(p => m.set(p.trab, (m.get(p.trab) || 0) + num(p.horas)));
+  const pares = [...m.entries()].map(([id,h]) => [trabPorId(id)?.nombre || "—", h]).sort((a,b) => b[1]-a[1]);
+  const max = Math.max(...pares.map(p => p[1]), 1);
+  $("#por-persona").innerHTML = pares.length ? pares.map(([n,h]) => `<div class="fila"><span class="nom">${esc(n)}</span><div class="pista"><div class="relleno" style="width:${h/max*100}%;background:#2D6FB0"></div></div><span class="val num">${fNum(h)} h</span></div>`).join("")
+    : `<p class="vacio-msg">Sin horas apuntadas en los últimos 30 días.</p>`;
+};
+
+T.pintar.config = function(){
+  $("#cuerpo-trab").innerHTML = D.trabajadores.map(t => `<tr data-trab="${t.id}">
+    <td><input class="campo w" data-t="nombre" value="${esc(t.nombre)}" placeholder="Nombre" aria-label="Nombre"></td>
+    <td class="dcha"><input class="campo n dcha num" data-t="coste" inputmode="decimal" value="${enCampo(t.coste)}" aria-label="Coste por hora"></td>
+    <td><button class="quitar" type="button" data-quitar-trab="${t.id}" aria-label="Quitar persona">✕</button></td></tr>`).join("");
+  $("#cuerpo-obras").innerHTML = D.obras.map(o => `<tr data-obra="${o.id}">
+    <td><input class="campo w" data-o="nombre" value="${esc(o.nombre)}" placeholder="Nombre de la obra" aria-label="Obra"></td>
+    <td class="dcha"><input class="campo s dcha num" data-o="horas" inputmode="decimal" value="${enCampo(o.horas)}" aria-label="Horas previstas"></td>
+    <td class="dcha"><input class="campo n dcha num" data-o="material" inputmode="decimal" value="${enCampo(o.material)}" aria-label="Material previsto"></td>
+    <td style="text-align:center"><input type="checkbox" data-o="activa" ${o.activa !== false ? "checked" : ""} aria-label="Obra activa"></td>
+    <td><button class="quitar" type="button" data-quitar-obra="${o.id}" aria-label="Quitar obra">✕</button></td></tr>`).join("");
+};
+
+T.init = function(){
+  $("#f-horas").addEventListener("submit", e => {
+    e.preventDefault();
+    const p = {id:uid(), fecha:$("#h-fecha").value || hoy(), obra:$("#h-obra").value, tipo:"horas", trab:$("#h-trab").value, horas:num($("#h-horas").value)};
+    if (!p.obra || !p.trab || !(p.horas > 0)) { $("#h-msg").textContent = "Elige obra, persona y horas."; return; }
+    D.partes.push(p); guardar(); $("#h-horas").value = ""; T.pintar.parte();
+    $("#h-msg").textContent = `Apuntado: ${fNum(p.horas)} h (${fEur(costeParte(p))}).`;
+  });
+  $("#f-mat").addEventListener("submit", e => {
+    e.preventDefault();
+    const p = {id:uid(), fecha:$("#m-fecha").value || hoy(), obra:$("#m-obra").value, tipo:"material", concepto:$("#m-concepto").value.trim(), importe:num($("#m-importe").value)};
+    if (!p.obra || !p.concepto || !(p.importe > 0)) { $("#m-msg").textContent = "Elige obra, concepto e importe."; return; }
+    D.partes.push(p); guardar(); $("#m-concepto").value = ""; $("#m-importe").value = ""; T.pintar.parte();
+    $("#m-msg").textContent = `Apuntado: ${fEur(p.importe)}.`;
+  });
+  document.addEventListener("click", e => {
+    const t = e.target.closest("button"); if (!t) return;
+    if (t.dataset.quitarParte) { D.partes = D.partes.filter(p => p.id !== t.dataset.quitarParte); guardar(); return T.pintar.parte(); }
+    if (t.id === "nuevo-trab") { D.trabajadores.push({id:uid(), nombre:"", coste:""}); guardar(); T.pintar.config(); $$("#cuerpo-trab input[data-t=nombre]").pop()?.focus(); }
+    if (t.id === "nueva-obra") { D.obras.push({id:uid(), nombre:"", horas:"", material:"", activa:true}); guardar(); T.pintar.config(); $$("#cuerpo-obras input[data-o=nombre]").pop()?.focus(); }
+    if (t.dataset.quitarTrab) {
+      if (D.partes.some(p => p.trab === t.dataset.quitarTrab)) { alert("Esta persona tiene horas apuntadas. Borra antes esos apuntes."); return; }
+      D.trabajadores = D.trabajadores.filter(x => x.id !== t.dataset.quitarTrab); guardar(); T.pintar.config();
+    }
+    if (t.dataset.quitarObra) {
+      if (D.partes.some(p => p.obra === t.dataset.quitarObra)) { alert("Esta obra tiene apuntes. Si ya ha terminado, desmarca “Activa” en lugar de borrarla."); return; }
+      D.obras = D.obras.filter(x => x.id !== t.dataset.quitarObra); guardar(); T.pintar.config();
+    }
+  });
+  document.addEventListener("input", e => {
+    const el = e.target;
+    const tt = el.closest("tr[data-trab]");
+    if (tt && el.dataset.t) { const t = trabPorId(tt.dataset.trab); t[el.dataset.t] = el.dataset.t === "nombre" ? el.value : vacioONum(el.value); guardar(); return; }
+    const to = el.closest("tr[data-obra]");
+    if (to && el.dataset.o && el.type !== "checkbox") { const o = obraPorId(to.dataset.obra); o[el.dataset.o] = el.dataset.o === "nombre" ? el.value : vacioONum(el.value); guardar(); }
+  });
+  document.addEventListener("change", e => {
+    const el = e.target;
+    if (el.id === "filtro-obra") { D.filtro = el.value; guardar(); return T.pintar.parte(); }
+    if (el.dataset.o === "activa") { obraPorId(el.closest("tr[data-obra]").dataset.obra).activa = el.checked; guardar(); }
+  });
+};
+
+T.exportarCSV = function(){
+  const f = [["Fecha","Obra","Tipo","Persona o concepto","Horas","Coste"],
+    ...[...D.partes].sort((a,b) => a.fecha.localeCompare(b.fecha)).map(p => [fFecha(p.fecha), obraPorId(p.obra)?.nombre || "", p.tipo === "horas" ? "Horas" : "Material", p.tipo === "horas" ? (trabPorId(p.trab)?.nombre || "") : p.concepto, p.tipo === "horas" ? num(p.horas) : "", costeParte(p)]),
+    [], ["Obra","Horas previstas","Horas apuntadas","Material previsto","Material gastado","Coste mano de obra"],
+    ...D.obras.map(o => { const c = calcObraH(o); return [o.nombre, c.ph, c.horas, c.pm, c.mat, c.mano]; })];
+  csv(f, CONFIG.archivo);
+};
+
+/* ===== Arranque ===== */
+D = cargar();
+$("#cta").href = CONFIG.urlOferta;
+$("#enlace-marca").href = CONFIG.urlMarca;
+pintarAviso();
+if (T.init) T.init();
+irA(T.vistas[0]);
+</script>
+</body>
+</html>

@@ -1,12 +1,75 @@
-# SECTOR: Construcción y reformas · Próximamente. Cuando esté listo, Claude completa este
-# archivo (textos, plantillas, preguntas) y cambia el estado a "publicado".
+# =====================================================================
+#  SECTOR: CONSTRUCCIÓN Y REFORMAS  ·  página /reformas
+#  Textos y plantillas listos. Sigue en "proximamente" hasta que Luis
+#  decida lanzarlo (el plan es un sector nuevo cada 2-3 semanas).
+#  Para publicarlo: cambia estado a "publicado", rellena el vídeo y la
+#  prueba, ejecuta `node scripts/generar-og.cjs` y prepara emails/reformas.md.
+#  · La palabra entre corchetes de los titulares sale en naranja.
+#  · {puesta}, {cuota} y {dias} se cambian solos por los datos de sitio.yaml.
+# =====================================================================
 orden: 2
 estado: "proximamente"
 nombre: "Construcción y reformas"
 para_quien: "Empresas de reformas, construcción y oficios"
 icono: "hard-hat"
+
+seo:
+  titulo: "Plantillas gratis para empresas de reformas: presupuestos, obras y cobros"
+  descripcion: "Compara presupuesto y coste real de cada obra, controla horas y materiales, persigue tus cobros y calcula presupuestos por m². 4 plantillas interactivas gratis."
+
+titular: "¿Sabes cuánto ganas de verdad en cada [obra]?"
+entradilla: "Cuatro plantillas gratis para que tu empresa de reformas deje de enterarse al final: qué obras se comen el margen, cómo van las horas y el material, quién te debe dinero y a cuánto tienes que cobrar el metro."
+
 plantillas:
-  - nombre: "Presupuesto frente a coste real por obra"
-  - nombre: "Horas y materiales por obra"
-  - nombre: "Cobros pendientes"
-  - nombre: "Calculadora de presupuestos por m²"
+  - id: "presupuesto-vs-real"
+    nombre: "Presupuesto frente a coste real por obra"
+    resumen: "Lo que ibas a ganar en cada obra frente a lo que has ganado."
+    para_que: "Sabrás qué partidas se te desvían y cuánto margen te comen."
+    icono: "scale"
+    enlace: "/plantillas/reformas/presupuesto-vs-real/"
+  - id: "horas-y-materiales"
+    nombre: "Horas y materiales por obra"
+    resumen: "El parte del día y cómo va cada obra frente a lo previsto."
+    para_que: "Sabrás qué obra se está pasando de horas o de material antes de terminarla."
+    icono: "clock"
+    enlace: "/plantillas/reformas/horas-y-materiales/"
+  - id: "cobros-pendientes"
+    nombre: "Cobros pendientes"
+    resumen: "Quién te debe, cuánto y desde cuándo."
+    para_que: "Sabrás cuánto dinero tienes en la calle y a quién reclamar primero."
+    icono: "hand-coins"
+    enlace: "/plantillas/reformas/cobros-pendientes/"
+  - id: "calculadora-m2"
+    nombre: "Calculadora de presupuestos por m²"
+    resumen: "El precio de tu presupuesto con tus costes, gastos y beneficio."
+    para_que: "Sabrás cuánto cobrar el metro sin olvidarte de los gastos generales."
+    icono: "calculator"
+    enlace: "/plantillas/reformas/calculadora-m2/"
+
+# Bloque "Versión automática": tu programa a medida para este sector
+automatica:
+  titular: "Lo que haces a mano en la plantilla, [hecho solo]."
+  entradilla: "Tu programa hace lo mismo que las plantillas, pero con los partes y las facturas entrando solos en cada obra, y adaptado a tu forma de presupuestar."
+  puntos:
+    - "Cada factura y cada parte de horas va a su obra en el momento."
+    - "Te avisa cuando una obra pasa de lo presupuestado, no cuando ya ha terminado."
+    - "Tu equipo apunta horas, material y fotos desde el móvil en la obra."
+    - "Te avisa del vencimiento de cada factura y te prepara el recordatorio."
+    - "Presupuestos con tu banco de precios y lo que te costaron obras parecidas."
+    - "Y todos los módulos que quieras añadir: certificaciones, subcontratas, herramientas…"
+  # Enlace de YouTube del vídeo de demostración
+  video: "[VÍDEO DEMO REFORMAS]"
+  # Enlace a la prueba gratis del programa de este sector
+  prueba: "[ENLACE PRUEBA REFORMAS]"
+
+faq:
+  - pregunta: "¿Las plantillas son gratis de verdad?"
+    respuesta: "Sí. Solo te pedimos un email para enviártelas. No te pediremos tarjeta ni te cobraremos nada."
+  - pregunta: "¿Tengo que instalar algo?"
+    respuesta: "No. Las plantillas y el programa se abren desde el navegador, en el ordenador, en la tablet o en el móvil, también en la obra."
+  - pregunta: "¿Sustituye a mi programa de facturación o a mi gestoría?"
+    respuesta: "No. No emite facturas oficiales, no presenta impuestos y no hace trámites. Es una herramienta interna para saber cuánto ganas en cada obra y decidir mejor."
+  - pregunta: "Ya uso las plantillas. ¿Puedo pasar al programa sin empezar de cero?"
+    respuesta: "Sí. Nos mandas la copia que guardas desde cada plantilla y cargamos tus obras, tu equipo y tus facturas en tu programa: en pocos días lo tienes funcionando con tus datos."
+  - pregunta: "¿Qué pasa cuando acaban los {dias} días de prueba?"
+    respuesta: "Nada que no quieras: no se cobra ni se renueva solo. Si te ha convencido, te hacemos tu programa a medida por {puesta} de puesta en marcha y {cuota} al mes, sin permanencia."
