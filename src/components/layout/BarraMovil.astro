@@ -1,0 +1,22 @@
+---
+// Barra fija abajo en móvil y tableta: "Cuéntame tu idea" + WhatsApp siempre a mano
+import Icono from '../ui/Icono.astro';
+import { enlaceWhatsApp } from '../../config';
+interface Props { ocultarIdea?: boolean }
+const { ocultarIdea = false } = Astro.props;
+---
+<div class="fixed inset-x-0 bottom-0 z-40 border-t border-linea bg-crema/95 backdrop-blur-md lg:hidden"
+  style="padding-bottom: env(safe-area-inset-bottom)">
+  <div class="contenedor flex gap-2 py-2.5">
+    {!ocultarIdea && (
+      <a href="/contacto/" class="inline-flex min-h-12 flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl bg-naranja px-3 font-semibold text-tinta shadow-[inset_0_-2px_0_rgb(0_0_0/0.12)]">
+        Cuéntame tu idea <Icono nombre="arrow-right" class="size-[1.1em] max-[360px]:hidden" />
+      </a>
+    )}
+    <a href={enlaceWhatsApp()} target="_blank" rel="noopener"
+      class:list={['inline-flex min-h-12 items-center justify-center gap-2 whitespace-nowrap rounded-xl border-2 border-tinta px-3.5 font-semibold', ocultarIdea && 'flex-1']}
+      aria-label="Escribir por WhatsApp">
+      <Icono nombre="whatsapp" class="size-5" /><span class:list={[!ocultarIdea && 'max-[380px]:sr-only']}>WhatsApp</span>
+    </a>
+  </div>
+</div>

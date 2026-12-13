@@ -1,0 +1,60 @@
+---
+// Las dos tarjetas de precio (empresas y trabajadores). Todo sale de sitio.yaml
+import Boton from '../ui/Boton.astro';
+import Icono from '../ui/Icono.astro';
+import { precios, sitio, etiquetaIva } from '../../config';
+interface Props { detalle?: boolean }
+const { detalle = false } = Astro.props;
+const planes = [
+  {
+    id: 'empresas', nombre: 'Para empresas', para: 'Negocios de cualquier sector y tamaño', p: precios.empresas, oscura: false,
+    cta: '/contacto/?tipo=empresa',
+  },
+  {
+    id: 'trabajadores', nombre: 'Para trabajadores', para: 'Trabajadores por cuenta ajena', p: precios.trabajadores, oscura: true,
+    cta: '/contacto/?tipo=trabajador',
+  },
+];
+const incluye = [
+  'Tu programa completo, tal y como lo quieres',
+  ...(sitio.condiciones.boceto_gratis ? ['Boceto gratis antes de pagar nada'] : []),
+  ...sitio.precios.cuota_incluye.slice(0, detalle ? undefined : 3),
+  ...(!sitio.condiciones.permanencia ? ['Sin permanencia: te das de baja cuando quieras'] : []),
+];
+---
+<div class="grid gap-5 lg:grid-cols-2">
+  {planes.map((pl) => (
+    <article class:list={['flex flex-col rounded-tarjeta p-7 sm:p-9', pl.oscura ? 'bg-tinta text-crema' : 'border border-linea bg-white']} aria-labelledby={`precio-${pl.id}`}>
+      <h3 id={`precio-${pl.id}`} class="text-2xl tracking-tight">{pl.nombre}</h3>
+      <p class:list={['mt-1', pl.oscura ? 'text-[#c9c0b3]' : 'text-gris']}>{pl.para}</p>
+      <div class:list={['mt-7 grid grid-cols-2 gap-4 border-y py-6', pl.oscura ? 'border-white/15' : 'border-linea']}>
+        <div>
+          <p class:list={['text-sm', pl.oscura ? 'text-[#c9c0b3]' : 'text-gris']}>Puesta en marcha</p>
+          <p class="mt-1 text-[2.4rem] font-extrabold leading-none tracking-tighter">{pl.p.puesta.principal}</p>
+          <p class:list={['mt-2 text-sm', pl.oscura ? 'text-[#c9c0b3]' : 'text-gris']}>{etiquetaIva(pl.p.puesta)} · pago único<br />({pl.p.puesta.detalle})</p>
+        </div>
+        <div>
+          <p class:list={['text-sm', pl.oscura ? 'text-[#c9c0b3]' : 'text-gris']}>Cuota</p>
+          <p class="mt-1 text-[2.4rem] font-extrabold leading-none tracking-tighter">{pl.p.cuota.principal}<span class="text-lg font-bold tracking-tight">/mes</span></p>
+          <p class:list={['mt-2 text-sm', pl.oscura ? 'text-[#c9c0b3]' : 'text-gris']}>{etiquetaIva(pl.p.cuota)}<br />({pl.p.cuota.detalle})</p>
+        </div>
+      </div>
+      <ul class="mt-6 flex-1 space-y-3 text-[0.98rem]">
+        {incluye.map((i) => (
+          <li class="flex gap-3"><Icono nombre="check" class="mt-1 size-4 shrink-0 text-naranja" />{i}</li>
+        ))}
+      </ul>
+      {pl.id === 'trabajadores' && (
+        <p class="mt-6 rounded-xl bg-white/8 p-4 text-sm text-[#e7e0d5]">
+          Si tu programa usa datos de tu empresa, necesitas contar con su permiso.
+        </p>
+      )}
+      <div class="mt-7">
+        <Boton href={pl.cta} variante={pl.oscura ? 'primario' : 'primario'} icono="arrow-right" class="w-full sm:w-auto">Cuéntame tu idea</Boton>
+      </div>
+    </article>
+  ))}
+</div>
+<p class="mt-6 max-w-3xl text-gris">
+  <b class="text-tinta">¿Y si mañana necesitas más?</b> Tu programa crece cuando tú quieras. {sitio.precios.ampliaciones}
+</p>

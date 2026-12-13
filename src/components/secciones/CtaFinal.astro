@@ -1,0 +1,23 @@
+---
+// Llamada final a la acción (banda oscura)
+import Boton from '../ui/Boton.astro';
+import Br from '../ui/Br.astro';
+import { sitio, enlaceWhatsApp } from '../../config';
+interface Props { titulo?: string; palabra?: string }
+const { titulo = '¿Qué te gustaría', palabra = 'saber' } = Astro.props;
+const plazo = sitio.contacto.plazo_respuesta;
+---
+<section class="bg-tinta text-crema" aria-labelledby="cta-final">
+  <div class="contenedor py-20 lg:py-28">
+    <div class="max-w-4xl">
+      <h2 id="cta-final" class="titular-l">{titulo} <Br>{palabra}</Br> de tu negocio?</h2>
+      <p class="mt-6 max-w-2xl text-lg text-[#d9d1c5]">
+        Cuéntamelo con tus palabras, como se lo contarías a un amigo. Te respondo {plazo} con una primera idea de cómo sería tu programa. Sin compromiso.
+      </p>
+      <div class="mt-9 flex flex-wrap gap-3">
+        <Boton href="/contacto/" tam="grande" icono="arrow-right">Cuéntame tu idea</Boton>
+        <Boton href={enlaceWhatsApp()} variante="claro" tam="grande" icono="whatsapp">Escríbeme por WhatsApp</Boton>
+      </div>
+    </div>
+  </div>
+</section>

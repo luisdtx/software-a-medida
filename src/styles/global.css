@@ -1,0 +1,100 @@
+@import "tailwindcss";
+
+/* Fuente: Inter variable con tamaño óptico (los titulares grandes usan
+   automáticamente el dibujo "Display", más apretado). Alojada en la propia web. */
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("/fonts/inter-latin-opsz.woff2") format("woff2-variations");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308,
+    U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+/* Respaldo con medidas parecidas a Inter para que el texto no "salte" al cargar */
+@font-face {
+  font-family: "Inter Respaldo";
+  src: local("Arial");
+  size-adjust: 107%;
+  ascent-override: 90%;
+  descent-override: 22%;
+  line-gap-override: 0%;
+}
+
+@theme {
+  /* Paleta de marca */
+  --color-crema: #faf7f2;
+  --color-arena: #f2ede5;
+  --color-linea: #e5ddd1;
+  --color-tinta: #17140f;
+  --color-gris: #5f574c;
+  --color-gris-suave: #8a8174;
+  --color-naranja: #f2540d;
+  --color-naranja-claro: #ff6a2b;
+  --color-naranja-tinta: #b93a06;
+  /* Colores de datos (solo en las pantallas de ejemplo) */
+  --color-dato-2: #2d6fb0;
+  --color-dato-apagado: #d6cdbf;
+  --color-rejilla: #ede7dd;
+  --color-sube: #1d6b3a;
+  --color-baja: #b3261e;
+
+  --font-sans: "Inter", "Inter Respaldo", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  --radius-tarjeta: 1.25rem;
+  --shadow-ventana: 0 1px 0 rgb(23 20 15 / 0.04), 0 12px 40px -12px rgb(23 20 15 / 0.18);
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    scroll-behavior: smooth;
+    scroll-padding-top: 5.5rem;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+  }
+  body {
+    @apply bg-crema text-tinta font-sans antialiased;
+    font-size: 1.0625rem;
+    line-height: 1.6;
+    font-optical-sizing: auto;
+    text-rendering: optimizeLegibility;
+  }
+  h1, h2, h3, h4 {
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 1.04;
+    text-wrap: balance;
+  }
+  p { text-wrap: pretty; }
+  ::selection { background: var(--color-naranja); color: var(--color-tinta); }
+  :focus-visible {
+    outline: 3px solid var(--color-naranja-tinta);
+    outline-offset: 3px;
+    border-radius: 6px;
+  }
+  a { text-underline-offset: 0.18em; }
+}
+
+@layer components {
+  /* Ancho máximo del contenido */
+  .contenedor { @apply mx-auto w-full max-w-[76rem] px-5 sm:px-8; }
+
+  /* Titulares */
+  .titular-xl, .titular-l, .titular-m { font-weight: 800; text-wrap: balance; }
+  .titular-xl { font-size: clamp(2.6rem, 5.2vw + 1rem, 5.6rem); letter-spacing: -0.045em; line-height: 0.98; }
+  .titular-l  { font-size: clamp(2.1rem, 3vw + 1rem, 3.6rem); letter-spacing: -0.04em; line-height: 1.02; }
+  .titular-m  { font-size: clamp(1.5rem, 1.2vw + 1rem, 2rem); letter-spacing: -0.03em; line-height: 1.1; }
+  .entradilla { @apply text-gris; font-size: clamp(1.1rem, 0.4vw + 1rem, 1.3rem); line-height: 1.55; }
+
+  /* Corchetes de marca alrededor de una palabra */
+  .corchete { color: var(--color-naranja); font-weight: 800; }
+
+  /* Números alineados en tablas y ejes */
+  .cifras { font-variant-numeric: tabular-nums; }
+
+  /* Enlaces dentro de textos */
+  .enlace { @apply font-semibold text-naranja-tinta underline decoration-2 decoration-naranja/40 hover:decoration-naranja; }
+}

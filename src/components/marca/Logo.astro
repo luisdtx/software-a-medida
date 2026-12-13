@@ -1,0 +1,11 @@
+---
+// Logo en línea (sin petición extra). variante: "completo" | "corto"; tono: "claro" | "oscuro"
+import datos from './logo-datos.json';
+interface Props { variante?: 'completo' | 'corto'; tono?: 'claro' | 'oscuro'; class?: string; decorativo?: boolean }
+const { variante = 'completo', tono = 'claro', class: clase = '', decorativo = false } = Astro.props;
+const clave = `${variante === 'corto' ? 'logo-corto' : 'logo'}${tono === 'oscuro' ? '-oscuro' : ''}` as keyof typeof datos;
+const { viewBox, cuerpo } = datos[clave];
+---
+<svg xmlns="http://www.w3.org/2000/svg" viewBox={viewBox} class={clase}
+  role={decorativo ? undefined : 'img'} aria-hidden={decorativo ? 'true' : undefined}
+  aria-label={decorativo ? undefined : 'Software a Medida'} set:html={cuerpo} />

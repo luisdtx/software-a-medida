@@ -1,0 +1,76 @@
+---
+// Demo interactiva: el visitante elige un sector y ve "su" programa con datos ficticios.
+import VentanaApp from './VentanaApp.astro';
+import Kpi from './Kpi.astro';
+import Barras from './Barras.astro';
+import Linea from './Linea.astro';
+import Tabla from './Tabla.astro';
+import { sectoresDemo, MESES } from '../../data/demo';
+interface Props { completo?: boolean; inicial?: string; id?: string }
+const { completo = true, inicial = 'transporte', id = 'demo' } = Astro.props;
+const iIni = Math.max(0, sectoresDemo.findIndex((s) => s.id === inicial));
+---
+<div data-demo id={id}>
+  <div class="mb-4 flex items-center gap-3 overflow-x-auto pb-1 [scrollbar-width:none]">
+    <span class="shrink-0 text-sm font-semibold text-gris">Elige un sector:</span>
+    <div role="tablist" aria-label="Sector del ejemplo" class="flex shrink-0 gap-1.5">
+      {sectoresDemo.map((s, i) => (
+        <button type="button" role="tab" id={`${id}-tab-${s.id}`} aria-controls={`${id}-panel-${s.id}`}
+          aria-selected={i === iIni ? 'true' : 'false'} tabindex={i === iIni ? 0 : -1}
+          class="min-h-11 rounded-full border-2 border-tinta/15 px-4 text-[0.95rem] font-semibold text-gris transition-colors hover:border-tinta/40 hover:text-tinta aria-selected:border-tinta aria-selected:bg-tinta aria-selected:text-crema">
+          {s.nombre}
+        </button>
+      ))}
+    </div>
+  </div>
+
+  {sectoresDemo.map((s, i) => (
+    <div role="tabpanel" id={`${id}-panel-${s.id}`} aria-labelledby={`${id}-tab-${s.id}`} hidden={i !== iIni}>
+      <VentanaApp seccion={s.seccion} menu={completo ? s.menu : []} menuActivo={s.menuActivo}>
+        <p class="text-[0.8rem] font-semibold text-gris">Tu pregunta</p>
+        <p class="mt-1 text-xl font-extrabold leading-tight tracking-tight sm:text-2xl">{s.pregunta}</p>
+        <div class="mt-5 grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-3">
+          {s.kpis.map((k, j) => <div class:list={[j === 2 && 'max-sm:hidden']}><Kpi {...k} /></div>)}
+        </div>
+        <div class:list={['mt-6 grid gap-8', completo && 'lg:grid-cols-2']}>
+          <Barras titulo={s.barras.titulo} datos={s.barras.datos} formato={s.barras.formato} nota={s.barras.nota} />
+          {completo && (
+            <div class="max-sm:hidden">
+              <Linea titulo={s.linea.titulo} etiquetas={MESES} valores={s.linea.valores} formato={s.linea.formato} referencia={s.linea.referencia} />
+            </div>
+          )}
+        </div>
+        {completo && (
+          <div class="mt-8 max-md:hidden">
+            <Tabla titulo={s.tabla.titulo} columnas={s.tabla.columnas} filas={s.tabla.filas} destacar={0} />
+          </div>
+        )}
+      </VentanaApp>
+    </div>
+  ))}
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-demo]').forEach((demo) => {
+    const tabs = [...demo.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
+    const activar = (t: HTMLButtonElement, foco = false) => {
+      tabs.forEach((x) => {
+        const si = x === t;
+        x.setAttribute('aria-selected', String(si));
+        x.tabIndex = si ? 0 : -1;
+        const panel = document.getElementById(x.getAttribute('aria-controls')!);
+        if (panel) panel.hidden = !si;
+      });
+      if (foco) t.focus();
+    };
+    tabs.forEach((t, i) => {
+      t.addEventListener('click', () => activar(t));
+      t.addEventListener('keydown', (e) => {
+        const mover = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
+        if (mover) { e.preventDefault(); activar(tabs[(i + mover + tabs.length) % tabs.length], true); }
+        if (e.key === 'Home') { e.preventDefault(); activar(tabs[0], true); }
+        if (e.key === 'End') { e.preventDefault(); activar(tabs[tabs.length - 1], true); }
+      });
+    });
+  });
+</script>

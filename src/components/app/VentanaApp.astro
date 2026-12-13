@@ -1,0 +1,29 @@
+---
+// Marco que imita una aplicación real (pantallas de ejemplo con datos ficticios)
+interface Props { seccion?: string; menu?: string[]; menuActivo?: number; class?: string; compacta?: boolean }
+const { seccion = 'Panel', menu = [], menuActivo = 0, class: clase = '', compacta = false } = Astro.props;
+---
+<figure class:list={['overflow-hidden rounded-[1.25rem] border border-linea bg-white shadow-ventana', clase]}>
+  <div class="flex items-center justify-between gap-3 border-b border-linea bg-[#fcfaf7] px-4 py-2.5">
+    <div class="flex min-w-0 items-center gap-2.5 text-sm">
+      <img src="/marca/icono.svg" alt="" width="22" height="22" class="size-[22px] shrink-0 rounded-[5px]" />
+      <span class="truncate font-semibold">Tu programa</span>
+      <span class="hidden text-gris-suave sm:inline" aria-hidden="true">/</span>
+      <span class="hidden truncate text-gris sm:inline">{seccion}</span>
+    </div>
+    <span class="shrink-0 rounded-full border border-linea bg-crema px-2.5 py-1 text-[0.75rem] font-semibold text-gris">Ejemplo · datos ficticios</span>
+  </div>
+  <div class:list={['flex', compacta ? '' : 'min-h-0']}>
+    {menu.length > 0 && (
+      <nav aria-hidden="true" class="hidden w-44 shrink-0 border-r border-linea bg-[#fcfaf7] p-3 xl:block">
+        <ul class="space-y-0.5 text-sm">
+          {menu.map((m, i) => (
+            <li class:list={['rounded-lg px-3 py-2', i === menuActivo ? 'bg-arena font-semibold text-tinta' : 'text-gris']}>{m}</li>
+          ))}
+        </ul>
+      </nav>
+    )}
+    <div class="min-w-0 flex-1 p-4 sm:p-6"><slot /></div>
+  </div>
+  <figcaption class="sr-only">Pantalla de ejemplo con datos ficticios</figcaption>
+</figure>

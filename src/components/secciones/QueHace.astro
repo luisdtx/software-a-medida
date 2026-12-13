@@ -1,0 +1,41 @@
+---
+// Qué hace y qué no hace el programa (en positivo y sin asustar)
+import Encabezado from '../ui/Encabezado.astro';
+import Br from '../ui/Br.astro';
+import Icono from '../ui/Icono.astro';
+const hace = [
+  'Reúne en un solo sitio la información de tu día a día, que hoy está en papeles, Excel y en tu cabeza.',
+  'Responde a tus preguntas con cifras claras y al día: qué deja margen, qué cuesta, qué falla.',
+  'Te ayuda a decidir: qué subir, qué recortar, dónde mirar primero.',
+  'Se adapta a cómo trabajas tú, no al revés.',
+];
+const noHace = [
+  'No presenta impuestos ni hace trámites con Hacienda, la Seguridad Social u otros organismos.',
+  'No sustituye a tu gestoría ni a tu programa de facturación: convive con ellos.',
+  'No es un programa oficial: es tu herramienta interna de gestión y análisis.',
+];
+---
+<div>
+  <Encabezado etiqueta="Qué es (y qué no es)">
+    Tu herramienta para entender tu negocio. <Br>Sin papeleos</Br>.
+  </Encabezado>
+  <div class="mt-12 grid gap-5 lg:grid-cols-[1.25fr_1fr]">
+    <div class="rounded-tarjeta border border-linea bg-white p-7 sm:p-9">
+      <h3 class="text-xl tracking-tight">Lo que hace tu programa</h3>
+      <ul class="mt-6 space-y-4">
+        {hace.map((h) => (
+          <li class="flex gap-3"><span class="mt-0.5 grid size-6 shrink-0 place-items-center rounded-full bg-naranja text-tinta"><Icono nombre="check" class="size-3.5" /></span><span>{h}</span></li>
+        ))}
+      </ul>
+    </div>
+    <div class="rounded-tarjeta border border-linea bg-arena p-7 sm:p-9">
+      <h3 class="text-xl tracking-tight">Lo que deja a otros (y está bien así)</h3>
+      <ul class="mt-6 space-y-4">
+        {noHace.map((h) => (
+          <li class="flex gap-3"><span class="mt-0.5 grid size-6 shrink-0 place-items-center rounded-full border-2 border-gris-suave text-gris"><Icono nombre="minus" class="size-3.5" /></span><span class="text-gris">{h}</span></li>
+        ))}
+      </ul>
+      <p class="mt-7 border-t border-linea pt-5 font-semibold">Tu gestoría sigue con lo suyo. Tú, por fin, con tus números claros.</p>
+    </div>
+  </div>
+</div>

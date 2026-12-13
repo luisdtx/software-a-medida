@@ -1,0 +1,70 @@
+---
+// Línea de evolución (una serie) con relleno suave, punto final y línea de objetivo opcional.
+// Al pasar el ratón por cada mes se ve su valor.
+import { formatear, num, type Formato } from '../../lib/formato';
+interface Props {
+  titulo: string; etiquetas: string[]; valores: number[]; formato?: Formato;
+  referencia?: { valor: number; nombre: string }; alto?: number;
+}
+const { titulo, etiquetas, valores, formato = 'num', referencia, alto = 170 } = Astro.props;
+const n = valores.length;
+const maxDato = Math.max(...valores, referencia?.valor ?? 0);
+// Escala "redonda": 4 tramos
+const paso0 = maxDato / 4, mag = 10 ** Math.floor(Math.log10(paso0));
+const paso = [1, 2, 2.5, 5, 10].map((m) => m * mag).find((p) => p >= paso0)!;
+const techo = paso * 4;
+const marcas = [0, 1, 2, 3, 4].map((k) => k * paso);
+const W = 1000, H = 300;
+const px = (i: number) => (i / (n - 1)) * W;
+const py = (v: number) => H - (v / techo) * H;
+const linea = valores.map((v, i) => `${i ? 'L' : 'M'}${px(i).toFixed(1)} ${py(v).toFixed(1)}`).join(' ');
+const area = `${linea} L${W} ${H} L0 ${H} Z`;
+const pct = (v: number) => (1 - v / techo) * 100;
+const ultimo = valores[n - 1];
+// Eje con un solo estilo: si llega a 10.000 €, todo en "mil €"
+const corto = (v: number) => (formato.startsWith('eur') && techo >= 10000 ? (v === 0 ? '0 €' : `${num(v / 1000, v % 1000 ? 1 : 0)} mil €`) : formatear(v, formato));
+---
+<div>
+  <p class="text-sm font-semibold">{titulo}</p>
+  <div class="mt-4 grid grid-cols-[auto_1fr] gap-x-3">
+    <div class="relative w-12 text-right text-[0.72rem] text-gris cifras" style={`height:${alto}px`} aria-hidden="true">
+      {marcas.map((m) => <span class="absolute right-0 -translate-y-1/2 whitespace-nowrap" style={`top:${pct(m)}%`}>{corto(m)}</span>)}
+    </div>
+    <div class="relative mr-3" style={`height:${alto}px`}>
+      <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" class="absolute inset-0 size-full overflow-visible" aria-hidden="true">
+        {marcas.map((m) => <line x1="0" x2={W} y1={py(m)} y2={py(m)} stroke="var(--color-rejilla)" stroke-width="1" vector-effect="non-scaling-stroke" />)}
+        <path d={area} fill="var(--color-naranja)" fill-opacity="0.1" />
+        {referencia && <line x1="0" x2={W} y1={py(referencia.valor)} y2={py(referencia.valor)} stroke="var(--color-gris)" stroke-width="1.5" stroke-dasharray="6 4" vector-effect="non-scaling-stroke" />}
+        <path d={linea} fill="none" stroke="var(--color-naranja)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke" />
+      </svg>
+      {referencia && (
+        <span class="absolute left-1 -translate-y-full pb-0.5 text-[0.72rem] font-semibold text-gris" style={`top:${pct(referencia.valor)}%`} aria-hidden="true">
+          {referencia.nombre}: {formatear(referencia.valor, formato)}
+        </span>
+      )}
+      <span class="absolute size-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-naranja ring-2 ring-white" style={`left:100%;top:${pct(ultimo)}%`} aria-hidden="true" />
+      <span class="cifras absolute -translate-x-full -translate-y-[130%] whitespace-nowrap rounded bg-white/90 px-1 text-[0.8rem] font-semibold" style={`left:100%;top:${pct(ultimo)}%`} aria-hidden="true">
+        {formatear(ultimo, formato)}
+      </span>
+      <!-- Capa para pasar el ratón: una columna por mes -->
+      <div class="absolute inset-0" aria-hidden="true">
+        {valores.map((v, i) => (
+          <div class="group/p absolute inset-y-0" style={`left:${(i / (n - 1)) * 100 - 50 / (n - 1)}%;width:${100 / (n - 1)}%`}>
+            <span class="pointer-events-none absolute inset-y-0 left-1/2 hidden w-px bg-gris-suave/60 group-hover/p:block" />
+            <span class="pointer-events-none absolute left-1/2 z-10 hidden -translate-x-1/2 -translate-y-[140%] whitespace-nowrap rounded-lg bg-tinta px-2.5 py-1.5 text-[0.78rem] text-crema shadow-lg group-hover/p:block" style={`top:${pct(v)}%`}>
+              <b class="cifras font-semibold">{formatear(v, formato)}</b> <span class="text-[#c9c0b3]">{etiquetas[i]}</span>
+            </span>
+          </div>
+        ))}
+      </div>
+    </div>
+    <div />
+    <div class="mr-3 mt-2 flex justify-between text-[0.72rem] text-gris" aria-hidden="true">
+      {etiquetas.map((e, i) => <span class:list={['w-0 flex justify-center', i % 2 === 1 && 'max-sm:invisible']}><span>{e}</span></span>)}
+    </div>
+  </div>
+  <table class="sr-only">
+    <caption>{titulo}</caption>
+    <tbody>{etiquetas.map((e, i) => <tr><th scope="row">{e}</th><td>{formatear(valores[i], formato)}</td></tr>)}</tbody>
+  </table>
+</div>

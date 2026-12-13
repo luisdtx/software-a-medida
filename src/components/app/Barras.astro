@@ -1,0 +1,39 @@
+---
+// Barras horizontales ordenadas. Una sola serie: la barra destacada en naranja,
+// el resto en gris; las pérdidas (valores negativos) en rojo y con su signo.
+import { formatear, type Formato } from '../../lib/formato';
+interface Dato { etiqueta: string; valor: number }
+interface Props { titulo: string; datos: Dato[]; formato?: Formato; destacar?: 'max' | 'ninguno' | number; nota?: string }
+const { titulo, datos, formato = 'num', destacar = 'max', nota } = Astro.props;
+const valores = datos.map((d) => d.valor);
+const min = Math.min(0, ...valores), max = Math.max(0, ...valores);
+const izq = min < 0 ? 20 : 0, der = 24;
+const x = (v: number) => izq + ((v - min) / (max - min || 1)) * (100 - izq - der);
+const cero = x(0);
+const iDest = destacar === 'max' ? valores.indexOf(Math.max(...valores)) : destacar === 'ninguno' ? -1 : destacar;
+---
+<div>
+  <p class="text-sm font-semibold">{titulo}</p>
+  <ol class="relative mt-3 space-y-3 sm:space-y-2.5" aria-label={titulo}>
+    {datos.map((d, i) => {
+      const neg = d.valor < 0;
+      const ini = neg ? x(d.valor) : cero, ancho = Math.abs(x(d.valor) - cero);
+      const color = neg ? 'bg-baja' : i === iDest ? 'bg-naranja' : 'bg-dato-apagado';
+      return (
+        <li class="grid items-center gap-1 text-[0.82rem] sm:grid-cols-[10rem_1fr] sm:gap-0 sm:text-sm">
+          <span class="truncate pr-3 text-tinta">{d.etiqueta}</span>
+          <span class="relative block h-4 sm:h-5">
+            {min < 0 && <span class="absolute -inset-y-1.5 w-px bg-gris-suave/50" style={`left:${cero}%`} aria-hidden="true" />}
+            <span class:list={['absolute inset-y-0', color, neg ? 'rounded-l-[4px]' : 'rounded-r-[4px]']}
+              style={`left:${ini}%;width:max(${ancho}%,2px)`} />
+            <span class="cifras absolute top-1/2 -translate-y-1/2 whitespace-nowrap font-semibold"
+              style={neg ? `right:calc(${100 - x(d.valor)}% + 6px)` : `left:calc(${x(d.valor)}% + 6px)`}>
+              {formatear(d.valor, formato)}
+            </span>
+          </span>
+        </li>
+      );
+    })}
+  </ol>
+  {nota && <p class="mt-3 text-[0.8rem] text-gris">{nota}</p>}
+</div>

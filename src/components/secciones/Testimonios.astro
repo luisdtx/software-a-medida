@@ -1,0 +1,21 @@
+---
+// Opiniones de clientes. Solo se muestran si en sitio.yaml pone "mostrar: true".
+// NUNCA inventes opiniones.
+import Encabezado from '../ui/Encabezado.astro';
+import { sitio } from '../../config';
+const { mostrar, lista } = sitio.testimonios;
+---
+{mostrar && (
+  <section class="contenedor py-20 lg:py-28" aria-labelledby="testimonios">
+    <Encabezado etiqueta="Lo que dicen" id="testimonios">Quien ya tiene su programa</Encabezado>
+    <ul class="mt-12 grid gap-5 lg:grid-cols-3">
+      {lista.map((t) => (
+        <li class="rounded-tarjeta border border-linea bg-white p-7">
+          <blockquote class="text-lg">“{t.texto}”</blockquote>
+          <p class="mt-5 font-semibold">{t.nombre}</p>
+          <p class="text-sm text-gris">{t.cargo}</p>
+        </li>
+      ))}
+    </ul>
+  </section>
+)}

@@ -1,0 +1,71 @@
+---
+import Logo from '../marca/Logo.astro';
+import Boton from '../ui/Boton.astro';
+import Icono from '../ui/Icono.astro';
+import { menuPrincipal, menuSecundario } from '../../data/navegacion';
+const ruta = Astro.url.pathname;
+const activo = (href: string) => ruta === href || (href !== '/' && ruta.startsWith(href));
+---
+<header class="sticky top-0 z-40 bg-crema/95 backdrop-blur-md border-b border-transparent transition-colors data-[sombra]:border-linea" data-cabecera>
+  <div class="contenedor flex h-16 items-center justify-between gap-4 lg:h-[4.5rem]">
+    <a href="/" class="shrink-0 rounded-md" aria-label="Software a Medida: ir al inicio">
+      <Logo class="h-[21px] w-auto sm:h-6 lg:h-[26px]" decorativo />
+    </a>
+    <nav aria-label="Principal" class="hidden lg:block">
+      <ul class="flex items-center gap-1 text-[0.98rem] font-semibold">
+        {menuPrincipal.map((e) => (
+          <li>
+            <a href={e.href} aria-current={activo(e.href) ? 'page' : undefined}
+              class="group/nav flex items-center rounded-lg px-2 py-2 hover:text-tinta">
+              <span class="corchete opacity-0 transition-opacity group-hover/nav:opacity-60 group-aria-[current=page]/nav:opacity-100" aria-hidden="true">[</span>
+              <span class="px-0.5">{e.texto}</span>
+              <span class="corchete opacity-0 transition-opacity group-hover/nav:opacity-60 group-aria-[current=page]/nav:opacity-100" aria-hidden="true">]</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+    <div class="flex items-center gap-2">
+      <div class="hidden sm:block"><Boton href="/contacto/" tam="peque">Cuéntame tu idea</Boton></div>
+      <button type="button" class="inline-flex size-11 items-center justify-center rounded-xl border-2 border-tinta lg:hidden"
+        aria-expanded="false" aria-controls="menu-movil" data-menu-boton>
+        <Icono nombre="menu" class="size-5" />
+        <span class="sr-only" data-menu-texto>Abrir menú</span>
+      </button>
+    </div>
+  </div>
+  <div id="menu-movil" class="border-t border-linea bg-crema lg:hidden" hidden data-menu>
+    <nav aria-label="Menú del móvil" class="contenedor max-h-[calc(100dvh-4rem)] overflow-y-auto py-6">
+      <ul class="space-y-1">
+        {menuPrincipal.map((e) => (
+          <li><a href={e.href} aria-current={activo(e.href) ? 'page' : undefined}
+            class="flex items-center justify-between rounded-xl px-1 py-3 text-2xl font-extrabold tracking-tight aria-[current=page]:text-naranja-tinta">
+            {e.texto}<Icono nombre="arrow-right" class="size-5 text-gris-suave" /></a></li>
+        ))}
+      </ul>
+      <ul class="mt-5 grid grid-cols-2 gap-x-4 gap-y-1 border-t border-linea pt-5 text-[0.98rem] font-semibold text-gris">
+        {menuSecundario.map((e) => <li><a href={e.href} class="block py-2 hover:text-tinta">{e.texto}</a></li>)}
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<script>
+  const cab = document.querySelector<HTMLElement>('[data-cabecera]');
+  const boton = document.querySelector<HTMLButtonElement>('[data-menu-boton]');
+  const menu = document.querySelector<HTMLElement>('[data-menu]');
+  const texto = document.querySelector<HTMLElement>('[data-menu-texto]');
+  const abrir = (si: boolean) => {
+    if (!boton || !menu) return;
+    boton.setAttribute('aria-expanded', String(si));
+    menu.hidden = !si;
+    if (texto) texto.textContent = si ? 'Cerrar menú' : 'Abrir menú';
+    document.documentElement.classList.toggle('overflow-hidden', si);
+  };
+  boton?.addEventListener('click', () => abrir(boton.getAttribute('aria-expanded') !== 'true'));
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') abrir(false); });
+  menu?.addEventListener('click', (e) => { if ((e.target as HTMLElement).closest('a')) abrir(false); });
+  const sombra = () => cab?.toggleAttribute('data-sombra', window.scrollY > 8);
+  sombra();
+  window.addEventListener('scroll', sombra, { passive: true });
+</script>

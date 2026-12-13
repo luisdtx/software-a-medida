@@ -1,0 +1,19 @@
+---
+// Tarjeta de indicador: etiqueta, cifra y variación frente a un periodo
+import Icono from '../ui/Icono.astro';
+interface Props { etiqueta: string; valor: string; delta?: string; direccion?: 'sube' | 'baja'; bueno?: boolean; periodo?: string }
+const { etiqueta, valor, delta, direccion = 'sube', bueno = true, periodo = 'vs. mes anterior' } = Astro.props;
+const color = bueno ? 'text-sube' : 'text-baja';
+---
+<div class="min-w-0 rounded-xl border border-linea p-3 sm:p-4">
+  <p class="truncate text-[0.8rem] text-gris sm:text-sm">{etiqueta}</p>
+  <p class="mt-1 text-[1.35rem] font-semibold leading-tight tracking-tight sm:text-[1.7rem]">{valor}</p>
+  {delta && (
+    <p class="mt-1.5 flex flex-wrap items-center gap-x-1.5 text-[0.75rem] sm:text-[0.8rem]">
+      <span class:list={['inline-flex items-center gap-0.5 font-semibold', color]}>
+        <Icono nombre={direccion === 'sube' ? 'trending-up' : 'trending-down'} class="size-3.5" />{delta}
+      </span>
+      <span class="text-gris max-sm:hidden">{periodo}</span>
+    </p>
+  )}
+</div>

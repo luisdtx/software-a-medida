@@ -1,0 +1,29 @@
+---
+import Icono from './Icono.astro';
+interface Props {
+  href: string;
+  variante?: 'primario' | 'secundario' | 'whatsapp' | 'claro' | 'texto';
+  tam?: 'normal' | 'grande' | 'peque';
+  icono?: 'arrow-right' | 'whatsapp' | 'play' | 'mail' | 'arrow-up-right' | 'instagram' | 'lock';
+  externo?: boolean;
+  class?: string;
+  [k: string]: any;
+}
+const { href, variante = 'primario', tam = 'normal', icono, externo = false, class: clase = '', ...resto } = Astro.props;
+const base = 'group inline-flex items-center justify-center gap-2 font-semibold rounded-xl transition-[background-color,color,box-shadow,transform] duration-150 active:translate-y-px select-none';
+const tamanos = { peque: 'text-[0.95rem] px-4 min-h-11', normal: 'text-base px-5 min-h-12', grande: 'text-[1.075rem] px-6 min-h-14' };
+const variantes = {
+  primario: 'bg-naranja text-tinta hover:bg-naranja-claro shadow-[inset_0_-2px_0_rgb(0_0_0/0.12)]',
+  secundario: 'border-2 border-tinta text-tinta hover:bg-tinta hover:text-crema',
+  whatsapp: 'border-2 border-tinta text-tinta hover:bg-tinta hover:text-crema',
+  claro: 'bg-crema text-tinta hover:bg-white',
+  texto: 'text-tinta underline decoration-2 decoration-naranja underline-offset-4 hover:decoration-tinta !px-0 min-h-11',
+};
+const iconoFinal = icono ?? (variante === 'whatsapp' ? 'whatsapp' : undefined);
+const ext = externo || /^https?:/.test(href) ? { target: '_blank', rel: 'noopener' } : {};
+---
+<a href={href} class:list={[base, tamanos[tam], variantes[variante], clase]} {...ext} {...resto}>
+  {iconoFinal === 'whatsapp' && <Icono nombre="whatsapp" class="size-5" />}
+  <slot />
+  {iconoFinal && iconoFinal !== 'whatsapp' && <Icono nombre={iconoFinal} class="size-[1.15em] transition-transform group-hover:translate-x-0.5" />}
+</a>

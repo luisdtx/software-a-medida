@@ -1,0 +1,17 @@
+---
+// Encabezado de sección: etiqueta pequeña entre corchetes + titular + entradilla
+interface Props { etiqueta?: string; nivel?: 'h1' | 'h2'; centrado?: boolean; class?: string; tamano?: 'l' | 'xl' | 'm'; oscuro?: boolean; id?: string }
+const { etiqueta, nivel = 'h2', centrado = false, class: clase = '', tamano = 'l', oscuro = false, id } = Astro.props;
+const H = nivel;
+---
+<div class:list={['max-w-3xl', centrado && 'mx-auto text-center', clase]}>
+  {etiqueta && (
+    <p class:list={['mb-4 text-[0.95rem] font-semibold', oscuro ? 'text-[#c9c0b3]' : 'text-gris']}>
+      <span class="corchete" aria-hidden="true">[</span> {etiqueta} <span class="corchete" aria-hidden="true">]</span>
+    </p>
+  )}
+  <H id={id} class:list={[`titular-${tamano}`]}><slot /></H>
+  {Astro.slots.has('entradilla') && (
+    <p class:list={['entradilla mt-5', oscuro && '!text-[#c9c0b3]']}><slot name="entradilla" /></p>
+  )}
+</div>

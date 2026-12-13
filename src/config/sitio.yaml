@@ -1,0 +1,123 @@
+# =====================================================================
+#  CONFIGURACIÓN DE LA WEB · Software a Medida
+# ---------------------------------------------------------------------
+#  Aquí están TODOS tus datos: marca, contacto, precios y datos legales.
+#  Cambia lo que va entre comillas y guarda el archivo: la web entera
+#  se actualiza sola (precios, botones, textos legales, buscadores...).
+#
+#  · Los textos entre corchetes y en MAYÚSCULAS, como "[EMAIL]", son
+#    datos pendientes. Sustitúyelos cuando los tengas.
+#  · Las líneas que empiezan por # son explicaciones: no hacen nada.
+#  · Respeta los espacios del principio de cada línea.
+# =====================================================================
+
+marca:
+  nombre: "Software a Medida"
+  nombre_corto: "a medida"
+  # Titular grande de la portada
+  titular: "Si lo tienes en la cabeza, lo convertimos en tu programa."
+  # Lema corto: debajo del logo, en Instagram y al compartir enlaces
+  lema: "Tu negocio pregunta. Tu programa responde."
+  # De dónde somos (argumento de cercanía, nunca un límite)
+  origen: "Aragón"
+  ciudad: "Zaragoza"
+
+web:
+  # Tu dominio con https:// y sin barra final. Ej.: "https://www.tudominio.es"
+  dominio: "[DOMINIO]"
+
+contacto:
+  email: "[EMAIL]"
+  # Solo números, con el prefijo de España delante. Ej.: "34600123456"
+  whatsapp: "[WHATSAPP]"
+  # Mensaje que aparece ya escrito cuando alguien pulsa el botón de WhatsApp
+  whatsapp_mensaje: "Hola, tengo una idea para un programa y me gustaría contártela."
+  # Enlace completo a tu perfil. Ej.: "https://www.instagram.com/tuusuario"
+  instagram: "[INSTAGRAM]"
+  instagram_usuario: "[@USUARIO_INSTAGRAM]"
+  # Cuánto tardas en contestar. Ej.: "en menos de 24 horas laborables"
+  plazo_respuesta: "[PLAZO DE RESPUESTA]"
+
+precios:
+  # Los importes se escriben SIN IVA. La web calcula y muestra el IVA sola.
+  iva: 21
+  empresas:
+    puesta_en_marcha: 100
+    cuota_mensual: 25
+    # Entre empresas lo normal es mostrar "100 € + IVA".
+    mostrar_con_iva_como_principal: false
+  trabajadores:
+    puesta_en_marcha: 50
+    cuota_mensual: 15
+    # A particulares la ley obliga a mostrar el precio final con IVA incluido.
+    # Por eso aquí el precio grande es el que lleva IVA. No lo cambies sin
+    # consultarlo con tu gestoría.
+    mostrar_con_iva_como_principal: true
+  # Qué incluye la cuota mensual (aparece en precios, condiciones y preguntas)
+  cuota_incluye:
+    - "Acceso a tu programa desde el navegador y el móvil, sin instalar nada"
+    - "Tus datos guardados en la nube, en servidores de la Unión Europea"
+    - "Copias de seguridad automáticas"
+    - "Mejoras y ajustes del día a día: un dato nuevo, otro informe, cambiar una pantalla"
+    - "Ayuda por email y WhatsApp"
+  # Qué se presupuesta aparte, siempre antes de hacerlo
+  ampliaciones: "Si un día necesitas algo grande, como un módulo o un programa nuevo, te lo presupuestamos antes. Tú decides si lo hacemos. Sin sorpresas."
+
+condiciones:
+  permanencia: false     # false = sin permanencia
+  # Cómo se da de baja el cliente
+  baja: "Te das de baja cuando quieras con un mensaje, antes de la siguiente cuota. No hay penalizaciones."
+  # Cuántos días se conservan los datos tras la baja antes de borrarlos
+  dias_borrado_tras_baja: "[30]"
+  # Boceto gratuito antes de pagar
+  boceto_gratis: true
+
+# ---------------------------------------------------------------------
+#  DATOS LEGALES (aviso legal, privacidad, condiciones de contratación)
+#  Los revisará tu gestoría. Si eres autónomo, pon tu nombre y NIF;
+#  si es una sociedad, la razón social, el CIF y el registro mercantil.
+# ---------------------------------------------------------------------
+titular:
+  nombre: "[NOMBRE Y APELLIDOS O RAZÓN SOCIAL]"
+  nif: "[NIF O CIF]"
+  domicilio: "[DOMICILIO FISCAL COMPLETO]"
+  # Solo si es una sociedad. Si eres autónomo, déjalo en blanco: ""
+  registro_mercantil: "[DATOS DEL REGISTRO MERCANTIL O DEJAR EN BLANCO]"
+  email_legal: "[EMAIL]"
+  # Fecha de la última revisión de los textos legales
+  fecha_textos_legales: "[FECHA DE REVISIÓN]"
+
+# ---------------------------------------------------------------------
+#  FORMULARIOS
+#  proveedor: "netlify" si publicas en Netlify (recomendado).
+#             "formspree" si publicas en otro sitio; entonces rellena el id.
+# ---------------------------------------------------------------------
+formulario:
+  proveedor: "netlify"
+  formspree_id: ""
+
+# ---------------------------------------------------------------------
+#  ANALÍTICA DE VISITAS (sin cookies)
+#  proveedor: "ninguna", "umami" o "cloudflare". id: el código que te dan.
+# ---------------------------------------------------------------------
+analitica:
+  proveedor: "ninguna"
+  id: ""
+
+# ---------------------------------------------------------------------
+#  OPINIONES DE CLIENTES
+#  Pon "mostrar: true" solo cuando tengas opiniones reales y su permiso.
+#  Nunca inventes opiniones: está prohibido y es engañoso.
+# ---------------------------------------------------------------------
+testimonios:
+  mostrar: false
+  lista:
+    - texto: "[TESTIMONIO CLIENTE 1]"
+      nombre: "[NOMBRE CLIENTE 1]"
+      cargo: "[CARGO Y TIPO DE NEGOCIO 1]"
+    - texto: "[TESTIMONIO CLIENTE 2]"
+      nombre: "[NOMBRE CLIENTE 2]"
+      cargo: "[CARGO Y TIPO DE NEGOCIO 2]"
+    - texto: "[TESTIMONIO CLIENTE 3]"
+      nombre: "[NOMBRE CLIENTE 3]"
+      cargo: "[CARGO Y TIPO DE NEGOCIO 3]"

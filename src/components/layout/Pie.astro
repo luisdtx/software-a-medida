@@ -1,0 +1,47 @@
+---
+import Logo from '../marca/Logo.astro';
+import Icono from '../ui/Icono.astro';
+import { pie } from '../../data/navegacion';
+import { sitio, enlaceWhatsApp, enlaceInstagram } from '../../config';
+const anio = new Date().getFullYear();
+---
+<footer class="bg-tinta text-crema">
+  <div class="contenedor pt-16 pb-10 lg:pt-20">
+    <div class="grid gap-12 lg:grid-cols-[1.2fr_2fr]">
+      <div>
+        <a href="/" aria-label="Software a Medida: ir al inicio" class="inline-block rounded-md">
+          <Logo tono="oscuro" class="h-7 w-auto" decorativo />
+        </a>
+        <p class="mt-5 max-w-xs text-xl font-bold tracking-tight">{sitio.marca.lema}</p>
+        <ul class="mt-8 space-y-3 text-[0.98rem]">
+          <li><a class="inline-flex items-center gap-3 hover:text-white" href={`mailto:${sitio.contacto.email}`}><Icono nombre="mail" class="size-5 text-naranja" />{sitio.contacto.email}</a></li>
+          <li><a class="inline-flex items-center gap-3 hover:text-white" href={enlaceWhatsApp()} target="_blank" rel="noopener"><Icono nombre="whatsapp" class="size-5 text-naranja" />WhatsApp</a></li>
+          <li><a class="inline-flex items-center gap-3 hover:text-white" href={enlaceInstagram} target="_blank" rel="noopener"><Icono nombre="instagram" class="size-5 text-naranja" />Instagram {sitio.contacto.instagram_usuario}</a></li>
+        </ul>
+      </div>
+      <nav aria-label="Pie de página" class="grid grid-cols-2 gap-x-6 gap-y-10 sm:grid-cols-3">
+        {pie.map((col) => (
+          <div>
+            <p class="text-sm font-semibold text-[#c9c0b3]">{col.titulo}</p>
+            <ul class="mt-4 space-y-2.5 text-[0.98rem]">
+              {col.enlaces.map((e) => <li><a href={e.href} class="hover:text-white hover:underline decoration-naranja decoration-2">{e.texto}</a></li>)}
+              {col.titulo === 'Legal' && (
+                <li><button type="button" data-abrir-cookies class="text-left hover:text-white hover:underline decoration-naranja decoration-2">Configurar cookies</button></li>
+              )}
+            </ul>
+          </div>
+        ))}
+      </nav>
+    </div>
+    <div class="mt-14 border-t border-white/15 pt-8 text-sm text-[#c9c0b3]">
+      <p class="max-w-3xl">
+        Creamos herramientas internas de gestión y análisis. No presentan impuestos ni hacen trámites con
+        Hacienda, la Seguridad Social u otros organismos, y no sustituyen a tu gestoría ni a tu programa de facturación.
+      </p>
+      <p class="mt-4 flex flex-wrap gap-x-4 gap-y-1">
+        <span>© {anio} {sitio.marca.nombre}</span>
+        <span>Hecho en {sitio.marca.origen}, 100 % online para toda España</span>
+      </p>
+    </div>
+  </div>
+</footer>

@@ -1,0 +1,70 @@
+---
+// Plantilla común de todas las páginas: cabecera, pie, barra del móvil,
+// y todo lo que leen Google, WhatsApp e Instagram (título, descripción, imagen).
+import '../styles/global.css';
+import Cabecera from '../components/layout/Cabecera.astro';
+import Pie from '../components/layout/Pie.astro';
+import BarraMovil from '../components/layout/BarraMovil.astro';
+import { sitio } from '../config';
+
+interface Props {
+  titulo: string;            // Título de la pestaña y de Google
+  descripcion: string;       // Descripción para Google y al compartir
+  imagen?: string;           // Imagen al compartir (ruta desde /public)
+  noindex?: boolean;         // true = que Google no la muestre
+  datosEstructurados?: object[];
+  tituloCompleto?: boolean;  // true = no añadir " | Software a Medida"
+  ocultarIdea?: boolean;     // oculta el botón "Cuéntame tu idea" de la barra móvil
+  tipo?: 'website' | 'article';
+}
+const {
+  titulo, descripcion, imagen = '/og/predeterminada.png', noindex = false,
+  datosEstructurados = [], tituloCompleto = false, ocultarIdea = false, tipo = 'website',
+} = Astro.props;
+const tituloFinal = tituloCompleto ? titulo : `${titulo} | ${sitio.marca.nombre}`;
+const canonica = new URL(Astro.url.pathname, Astro.site).href;
+const imagenAbs = new URL(imagen, Astro.site).href;
+---
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>{tituloFinal}</title>
+  <meta name="description" content={descripcion} />
+  <link rel="canonical" href={canonica} />
+  {noindex && <meta name="robots" content="noindex, nofollow" />}
+
+  <link rel="preload" href="/fonts/inter-latin-opsz.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="icon" href="/favicon.ico" sizes="48x48" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  <link rel="manifest" href="/site.webmanifest" />
+  <meta name="theme-color" content="#FAF7F2" />
+
+  <!-- Al compartir por WhatsApp, Instagram, LinkedIn... -->
+  <meta property="og:type" content={tipo} />
+  <meta property="og:site_name" content={sitio.marca.nombre} />
+  <meta property="og:locale" content="es_ES" />
+  <meta property="og:title" content={tituloFinal} />
+  <meta property="og:description" content={descripcion} />
+  <meta property="og:url" content={canonica} />
+  <meta property="og:image" content={imagenAbs} />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content={`${sitio.marca.nombre}: ${sitio.marca.lema}`} />
+  <meta name="twitter:card" content="summary_large_image" />
+
+  {datosEstructurados.map((d) => <script type="application/ld+json" set:html={JSON.stringify(d)} />)}
+  <slot name="head" />
+</head>
+<body class="pb-[calc(4.6rem+env(safe-area-inset-bottom))] lg:pb-0">
+  <a href="#contenido" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-tinta focus:px-4 focus:py-3 focus:text-crema">Saltar al contenido</a>
+  <Cabecera />
+  <main id="contenido">
+    <slot />
+  </main>
+  <Pie />
+  <BarraMovil ocultarIdea={ocultarIdea} />
+</body>
+</html>

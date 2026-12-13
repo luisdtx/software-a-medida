@@ -1,0 +1,33 @@
+---
+// "Cómo funciona" en 4 pasos
+import Encabezado from '../ui/Encabezado.astro';
+import Br from '../ui/Br.astro';
+import { sitio } from '../../config';
+interface Props { titulo?: boolean; class?: string }
+const { titulo = true, class: clase = '' } = Astro.props;
+const pasos = [
+  { t: 'Me cuentas tu idea', d: 'Con el formulario o por WhatsApp, con tus palabras y sin tecnicismos: qué quieres saber o controlar. Te lleva cinco minutos.' },
+  { t: 'Lo diseño a tu medida', d: sitio.condiciones.boceto_gratis
+      ? 'Te enseño un boceto de tu programa antes de que pagues nada. Lo ajustamos hasta que sea justo lo que tenías en la cabeza.'
+      : 'Diseño tu programa a partir de tus preguntas y lo ajustamos hasta que sea justo lo que tenías en la cabeza.' },
+  { t: 'Puesta en marcha', d: 'Tu programa queda completo, tal y como lo quieres, con tus datos cargados. Entras desde el navegador o el móvil, sin instalar nada.' },
+  { t: 'Crece contigo', d: 'Los ajustes y mejoras del día a día van incluidos en la cuota. Si un día necesitas algo grande, te lo presupuesto antes.' },
+];
+---
+<div class={clase}>
+  {titulo && (
+    <Encabezado etiqueta="Cómo funciona">
+      De tu idea a tu programa, en <Br>4 pasos</Br>
+      <Fragment slot="entradilla">Sin reuniones eternas ni palabras raras. Tú pones el conocimiento de tu negocio; yo, el programa.</Fragment>
+    </Encabezado>
+  )}
+  <ol class="mt-12 grid gap-px overflow-hidden rounded-tarjeta border border-linea bg-linea sm:grid-cols-2 lg:grid-cols-4">
+    {pasos.map((p, i) => (
+      <li class="flex flex-col bg-white p-6 sm:p-7">
+        <span class="text-[2.6rem] font-extrabold leading-none tracking-tighter" aria-hidden="true"><span class="corchete">[</span>{i + 1}<span class="corchete">]</span></span>
+        <h3 class="mt-6 text-xl tracking-tight"><span class="sr-only">Paso {i + 1}: </span>{p.t}</h3>
+        <p class="mt-2.5 text-[0.98rem] text-gris">{p.d}</p>
+      </li>
+    ))}
+  </ol>
+</div>

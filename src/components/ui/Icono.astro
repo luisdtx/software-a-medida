@@ -1,0 +1,12 @@
+---
+import iconos from './iconos.json';
+interface Props { nombre: keyof typeof iconos; class?: string; titulo?: string }
+const { nombre, class: clase = 'size-5', titulo } = Astro.props;
+const i = iconos[nombre];
+const atributos = i.tipo === 'trazo'
+  ? { fill: 'none', stroke: 'currentColor', 'stroke-width': 2, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }
+  : { fill: 'currentColor' };
+---
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" class={clase} {...atributos}
+  aria-hidden={titulo ? undefined : 'true'} role={titulo ? 'img' : undefined} aria-label={titulo}
+  set:html={i.svg} />

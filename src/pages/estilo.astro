@@ -1,0 +1,96 @@
+---
+// Guía de estilo interna (no aparece en Google). Sirve para ver de un vistazo
+// los colores, letras, botones y piezas con los que está hecha la web.
+import Base from '../layouts/Base.astro';
+import Logo from '../components/marca/Logo.astro';
+import Boton from '../components/ui/Boton.astro';
+import Br from '../components/ui/Br.astro';
+import Encabezado from '../components/ui/Encabezado.astro';
+import Kpi from '../components/app/Kpi.astro';
+import Barras from '../components/app/Barras.astro';
+import Linea from '../components/app/Linea.astro';
+import VentanaApp from '../components/app/VentanaApp.astro';
+import { sectoresDemo, MESES } from '../data/demo';
+import { enlaceWhatsApp, precios, sitio } from '../config';
+
+const colores = [
+  ['Crema', '#FAF7F2', 'Fondo general', 'bg-crema border border-linea'],
+  ['Arena', '#F2EDE5', 'Secciones alternas', 'bg-arena'],
+  ['Línea', '#E5DDD1', 'Bordes', 'bg-linea'],
+  ['Tinta', '#17140F', 'Texto, secciones oscuras', 'bg-tinta'],
+  ['Gris cálido', '#5F574C', 'Texto secundario', 'bg-gris'],
+  ['Naranja corchete', '#F2540D', 'Corchetes y botones', 'bg-naranja'],
+  ['Naranja tinta', '#B93A06', 'Enlaces', 'bg-naranja-tinta'],
+  ['Azul de datos', '#2D6FB0', 'Segunda serie en gráficas', 'bg-dato-2'],
+];
+const t = sectoresDemo[2];
+---
+<Base titulo="Guía de estilo" descripcion="Guía de estilo interna de Software a Medida." noindex>
+  <section class="contenedor py-16 lg:py-24">
+    <Encabezado etiqueta="Guía de estilo interna" nivel="h1" tamano="xl">
+      Cómo se ve <Br>a medida</Br>
+      <Fragment slot="entradilla">Colores, letras, botones y piezas con los que está construida la web. Esta página no aparece en Google.</Fragment>
+    </Encabezado>
+
+    <h2 class="titular-m mt-20">Logo</h2>
+    <div class="mt-6 grid gap-4 md:grid-cols-2">
+      <div class="grid place-items-center rounded-tarjeta border border-linea bg-crema p-10"><Logo class="h-10 w-auto max-w-full" /></div>
+      <div class="grid place-items-center rounded-tarjeta bg-tinta p-10"><Logo tono="oscuro" class="h-10 w-auto max-w-full" /></div>
+      <div class="grid place-items-center rounded-tarjeta border border-linea bg-white p-10"><Logo variante="corto" class="h-10 w-auto max-w-full" /></div>
+      <div class="flex items-center justify-center gap-6 rounded-tarjeta border border-linea bg-white p-10">
+        <img src="/marca/icono.svg" alt="Icono [a]" width="96" height="96" />
+        <img src="/marca/icono.svg" alt="" width="32" height="32" />
+        <img src="/favicon.ico" alt="" width="16" height="16" />
+      </div>
+    </div>
+    <p class="mt-3 text-sm text-gris">Archivos en <code>public/marca/</code>. Foto de perfil para Instagram: <code>marca/instagram-perfil-1080.png</code>.</p>
+
+    <h2 class="titular-m mt-20">Colores</h2>
+    <ul class="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
+      {colores.map(([n, hex, uso, clase]) => (
+        <li class="overflow-hidden rounded-xl border border-linea bg-white">
+          <div class:list={['h-20', clase]} />
+          <div class="p-3 text-sm"><b class="block">{n}</b><code class="text-gris">{hex}</code><span class="block text-gris">{uso}</span></div>
+        </li>
+      ))}
+    </ul>
+
+    <h2 class="titular-m mt-20">Letras</h2>
+    <div class="mt-6 space-y-6 rounded-tarjeta border border-linea bg-white p-6 sm:p-10">
+      <p class="titular-xl">Si lo tienes en la cabeza, lo convertimos en tu <Br>programa</Br>.</p>
+      <p class="titular-l">Tu negocio pregunta. Tu programa <Br>responde</Br>.</p>
+      <p class="titular-m">Titular de tarjeta o apartado</p>
+      <p class="entradilla max-w-2xl">Entradilla: el texto que acompaña a un titular. Explica la idea en una o dos frases, sin tecnicismos.</p>
+      <p class="max-w-2xl">Texto normal. Cómodo de leer en el móvil, con un <a href="#" class="enlace">enlace de ejemplo</a> dentro del texto. Los corchetes naranjas resaltan una sola palabra por titular.</p>
+    </div>
+
+    <h2 class="titular-m mt-20">Botones</h2>
+    <div class="mt-6 flex flex-wrap items-center gap-3 rounded-tarjeta border border-linea bg-white p-6 sm:p-10">
+      <Boton href="/contacto/" icono="arrow-right">Cuéntame tu idea</Boton>
+      <Boton href="/demo/" variante="secundario">Ver un ejemplo</Boton>
+      <Boton href={enlaceWhatsApp()} variante="whatsapp">Escríbeme por WhatsApp</Boton>
+      <Boton href="/precios/" variante="texto">Ver precios</Boton>
+    </div>
+    <div class="mt-3 flex flex-wrap items-center gap-3 rounded-tarjeta bg-tinta p-6 sm:p-10">
+      <Boton href="/contacto/" icono="arrow-right">Cuéntame tu idea</Boton>
+      <Boton href="/demo/" variante="claro">Ver un ejemplo</Boton>
+    </div>
+
+    <h2 class="titular-m mt-20">Pantallas de ejemplo</h2>
+    <p class="mt-2 text-gris">Siempre marcadas como «Ejemplo · datos ficticios».</p>
+    <div class="mt-6 grid gap-3 sm:grid-cols-3">
+      {t.kpis.map((k) => <Kpi {...k} />)}
+    </div>
+    <div class="mt-6 grid gap-6 lg:grid-cols-2">
+      <VentanaApp seccion="Flota"><Barras titulo={t.barras.titulo} datos={t.barras.datos} formato="eur" nota={t.barras.nota} /></VentanaApp>
+      <VentanaApp seccion="Flota"><Linea titulo={t.linea.titulo} etiquetas={MESES} valores={t.linea.valores} formato="eur" referencia={t.linea.referencia} /></VentanaApp>
+    </div>
+
+    <h2 class="titular-m mt-20">Precios (desde el archivo de configuración)</h2>
+    <ul class="mt-6 space-y-1 text-gris">
+      <li>Empresas: {precios.empresas.puesta.principal} ({precios.empresas.puesta.detalle}) + {precios.empresas.cuota.principal}/mes ({precios.empresas.cuota.detalle})</li>
+      <li>Trabajadores: {precios.trabajadores.puesta.principal} ({precios.trabajadores.puesta.detalle}) + {precios.trabajadores.cuota.principal}/mes ({precios.trabajadores.cuota.detalle})</li>
+      <li>Email: {sitio.contacto.email} · WhatsApp: {sitio.contacto.whatsapp}</li>
+    </ul>
+  </section>
+</Base>
