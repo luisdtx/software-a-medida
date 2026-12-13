@@ -17,6 +17,7 @@ const planes = [
 ];
 const incluye = [
   'Tu programa completo, tal y como lo quieres',
+  ...(sitio.prueba.activa ? [`Prueba gratis ${sitio.prueba.dias} días del programa de tu sector`] : []),
   ...(sitio.condiciones.boceto_gratis ? ['Boceto gratis antes de pagar nada'] : []),
   ...sitio.precios.cuota_incluye.slice(0, detalle ? undefined : 3),
   ...(!sitio.condiciones.permanencia ? ['Sin permanencia: te das de baja cuando quieras'] : []),

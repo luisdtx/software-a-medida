@@ -1,0 +1,51 @@
+---
+// Rejilla de sectores con plantillas gratis. Los publicados enlazan a su página;
+// los demás salen como "Próximamente" (sin página vacía).
+import { getCollection } from 'astro:content';
+import Icono from '../ui/Icono.astro';
+const sectores = (await getCollection('sectores')).sort((a, b) => a.data.orden - b.data.orden);
+---
+<ul class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+  {sectores.map((s) => s.data.estado === 'publicado' ? (
+    <li>
+      <a href={`/${s.id}/`} class="group flex h-full flex-col rounded-tarjeta border-2 border-tinta bg-white p-6 transition-shadow hover:shadow-ventana">
+        <div class="flex items-center justify-between gap-3">
+          <span class="grid size-11 place-items-center rounded-xl bg-naranja text-tinta"><Icono nombre={s.data.icono} class="size-5" /></span>
+          <span class="rounded-full bg-ok-fondo px-2.5 py-1 text-[0.75rem] font-semibold text-sube">Disponible</span>
+        </div>
+        <h3 class="mt-5 text-xl font-extrabold tracking-tight">{s.data.nombre}</h3>
+        <p class="mt-1 text-[0.92rem] text-gris">{s.data.para_quien}</p>
+        <ul class="mt-4 space-y-1.5 text-[0.92rem]">
+          {s.data.plantillas.map((p) => <li class="flex gap-2"><Icono nombre="check" class="mt-0.5 size-4 shrink-0 text-naranja-tinta" />{p.nombre}</li>)}
+        </ul>
+        <span class="mt-auto inline-flex items-center gap-1.5 pt-6 font-semibold underline decoration-naranja decoration-2 underline-offset-4">
+          Ver plantillas gratis <Icono nombre="arrow-right" class="size-4 transition-transform group-hover:translate-x-0.5" />
+        </span>
+      </a>
+    </li>
+  ) : (
+    <li class="flex flex-col rounded-tarjeta border border-dashed border-gris-suave/60 p-6">
+      <div class="flex items-center justify-between gap-3">
+        <span class="grid size-11 place-items-center rounded-xl bg-arena text-gris"><Icono nombre={s.data.icono} class="size-5" /></span>
+        <span class="rounded-full bg-arena px-2.5 py-1 text-[0.75rem] font-semibold text-gris">Próximamente</span>
+      </div>
+      <h3 class="mt-5 text-xl font-extrabold tracking-tight">{s.data.nombre}</h3>
+      <p class="mt-1 text-[0.92rem] text-gris">{s.data.para_quien}</p>
+      <ul class="mt-4 space-y-1.5 text-[0.92rem] text-gris">
+        {s.data.plantillas.map((p) => <li class="flex gap-2"><span class="mt-2 size-1.5 shrink-0 rounded-full bg-gris-suave" aria-hidden="true" />{p.nombre}</li>)}
+      </ul>
+    </li>
+  ))}
+  <li>
+    <a href="/contacto/" class="group flex h-full flex-col justify-between rounded-tarjeta bg-tinta p-6 text-crema">
+      <span>
+        <span class="grid size-11 place-items-center rounded-xl bg-white/10"><Icono nombre="sparkles" class="size-5" /></span>
+        <span class="mt-5 block text-xl font-extrabold tracking-tight">¿Tu sector no está?</span>
+        <span class="mt-2 block text-[0.95rem] text-[#d9d1c5]">No hace falta esperar: tu programa a medida se puede hacer para cualquier negocio.</span>
+      </span>
+      <span class="mt-6 inline-flex items-center gap-1.5 font-semibold underline decoration-naranja decoration-2 underline-offset-4">
+        Cuéntame tu idea <Icono nombre="arrow-right" class="size-4 transition-transform group-hover:translate-x-0.5" />
+      </span>
+    </a>
+  </li>
+</ul>

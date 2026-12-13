@@ -1,9 +1,19 @@
 ---
 import Logo from '../marca/Logo.astro';
 import Icono from '../ui/Icono.astro';
+import { getCollection } from 'astro:content';
 import { pie } from '../../data/navegacion';
 import { sitio, enlaceWhatsApp, enlaceInstagram } from '../../config';
 const anio = new Date().getFullYear();
+// Primera columna: plantillas gratis de los sectores ya publicados
+const publicados = (await getCollection('sectores', (s) => s.data.estado === 'publicado')).sort((a, b) => a.data.orden - b.data.orden);
+const columnas = [
+  {
+    titulo: 'Plantillas gratis',
+    enlaces: [...publicados.map((s) => ({ texto: s.data.nombre, href: `/${s.id}/` })), { texto: 'Todos los sectores', href: '/#sectores' }],
+  },
+  ...pie,
+];
 ---
 <footer class="bg-tinta text-crema">
   <div class="contenedor pt-16 pb-10 lg:pt-20">
@@ -20,14 +30,11 @@ const anio = new Date().getFullYear();
         </ul>
       </div>
       <nav aria-label="Pie de página" class="grid grid-cols-2 gap-x-6 gap-y-10 sm:grid-cols-3">
-        {pie.map((col) => (
+        {columnas.map((col) => (
           <div>
             <p class="text-sm font-semibold text-[#c9c0b3]">{col.titulo}</p>
             <ul class="mt-4 space-y-2.5 text-[0.98rem]">
               {col.enlaces.map((e) => <li><a href={e.href} class="hover:text-white hover:underline decoration-naranja decoration-2">{e.texto}</a></li>)}
-              {col.titulo === 'Legal' && (
-                <li><button type="button" data-abrir-cookies class="text-left hover:text-white hover:underline decoration-naranja decoration-2">Configurar cookies</button></li>
-              )}
             </ul>
           </div>
         ))}

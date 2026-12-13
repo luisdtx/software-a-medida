@@ -1,0 +1,63 @@
+---
+// Imagen de la portada: un programa de verdad, con la pregunta del dueño y un aviso.
+// Datos ficticios, los mismos que la demo de restauración.
+import Icono from '../ui/Icono.astro';
+import { PERIODO } from '../../data/demo';
+import { eur } from '../../lib/formato';
+const platos = [
+  { n: 'Arroz negro', v: 2306 }, { n: 'Entrecot a la brasa', v: 1732 },
+  { n: 'Hamburguesa de la casa', v: 1436 }, { n: 'Tarta de queso', v: 995 },
+];
+const max = platos[0].v;
+---
+<div class="relative mx-auto w-full max-w-[34rem] pb-16 pt-14" role="img"
+  aria-label="Ejemplo de programa para un restaurante: margen de cada plato y un aviso de que las croquetas no llegan al margen objetivo. Datos ficticios.">
+  <div class="overflow-hidden rounded-[1.25rem] border border-linea bg-white shadow-ventana" aria-hidden="true">
+    <div class="flex items-center justify-between gap-3 border-b border-linea px-4 py-3">
+      <span class="flex min-w-0 items-center gap-2 text-sm font-semibold">
+        <img src="/marca/icono.svg" alt="" width="22" height="22" class="size-[22px] rounded-[5px]" />Tu restaurante
+      </span>
+      <span class="shrink-0 rounded-full border border-linea bg-crema px-2.5 py-1 text-[0.72rem] font-semibold text-gris">Ejemplo · datos ficticios</span>
+    </div>
+    <div class="bg-[#fdfcfa] p-4 sm:p-5">
+      <p class="text-[0.78rem] text-gris">Escandallo · {PERIODO}</p>
+      <p class="mt-0.5 text-lg font-bold tracking-tight">Margen del mes por plato</p>
+      <div class="mt-4 grid grid-cols-2 gap-2.5">
+        <div class="rounded-xl border border-linea bg-white p-3">
+          <p class="text-[0.75rem] text-gris">Margen de cocina</p>
+          <p class="cifras mt-0.5 text-xl font-semibold tracking-tight">27.280 €</p>
+          <p class="mt-1 inline-flex items-center gap-0.5 text-[0.75rem] font-semibold text-sube"><Icono nombre="trending-up" class="size-3.5" />+8,2 %</p>
+        </div>
+        <div class="rounded-xl border border-linea bg-white p-3">
+          <p class="text-[0.75rem] text-gris">Coste de materia prima</p>
+          <p class="cifras mt-0.5 text-xl font-semibold tracking-tight">29 %</p>
+          <p class="mt-1 inline-flex items-center gap-0.5 text-[0.75rem] font-semibold text-sube"><Icono nombre="trending-down" class="size-3.5" />−1,4 pts</p>
+        </div>
+      </div>
+      <ul class="mt-4 space-y-2.5 rounded-xl border border-linea bg-white p-3.5">
+        {platos.map((p, i) => (
+          <li class="grid grid-cols-[7.25rem_1fr] items-center text-[0.8rem] sm:grid-cols-[10rem_1fr]">
+            <span class="truncate pr-2">{p.n}</span>
+            <span class="relative h-3.5">
+              <span class:list={['absolute inset-y-0 left-0 rounded-r-[3px]', i === 0 ? 'bg-naranja' : 'bg-dato-apagado']} style={`width:${(p.v / max) * 62}%`} />
+              <span class="cifras absolute top-1/2 -translate-y-1/2 whitespace-nowrap pl-1.5 font-semibold" style={`left:${(p.v / max) * 62}%`}>{eur(p.v)}</span>
+            </span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </div>
+
+  <div class="absolute left-0 top-0 max-w-[15.5rem] rotate-[-1.5deg] rounded-2xl bg-tinta px-4 py-3 text-crema shadow-lg sm:-left-6 lg:-left-10" aria-hidden="true">
+    <p class="text-[0.72rem] font-semibold text-[#c9c0b3]">Tu pregunta</p>
+    <p class="mt-0.5 font-bold leading-snug">¿Qué plato me deja más dinero?</p>
+  </div>
+
+  <div class="absolute bottom-0 right-0 flex max-w-[17rem] gap-3 rounded-2xl border border-linea bg-white px-4 py-3 shadow-lg sm:-right-4 lg:-right-8" aria-hidden="true">
+    <span class="mt-0.5 grid size-7 shrink-0 place-items-center rounded-lg bg-alto-fondo text-baja"><Icono nombre="triangle-alert" class="size-4" /></span>
+    <span>
+      <span class="block text-[0.86rem] font-semibold leading-snug">Las croquetas no llegan a tu margen objetivo</span>
+      <span class="block text-[0.78rem] text-gris">44 % frente al 55 % · subir 1,45 €</span>
+    </span>
+  </div>
+</div>

@@ -1,4 +1,4 @@
-// Preguntas frecuentes. Se usan en la portada (algunas) y en /preguntas-frecuentes (todas).
+// Preguntas frecuentes. Las marcadas con portada: true salen en la portada.
 // Los precios y plazos salen del archivo de configuración.
 import { sitio, precios } from '../config';
 
@@ -15,7 +15,7 @@ export const preguntas: Pregunta[] = [
       'Para empresas y negocios de cualquier sector y tamaño que quieren controlar o entender mejor su trabajo: costes, ventas, stock, personal, flota, producción… Y también para trabajadores por cuenta ajena que saben que irían mejor con su propio programa: jefes de almacén, encargados, comerciales, administrativos, jefes de taller.',
   },
   {
-    id: 'informatica', grupo: 'El servicio', portada: true,
+    id: 'informatica', grupo: 'El servicio',
     pregunta: '¿Necesito saber informática?',
     respuesta:
       'No. Tú nos cuentas con tus palabras qué quieres saber o controlar, y nosotros nos encargamos de todo lo demás. Si sabes usar WhatsApp, sabes usar tu programa.',
@@ -27,10 +27,18 @@ export const preguntas: Pregunta[] = [
       'No hay que instalar nada. Tu programa es una aplicación web: entras desde el navegador del ordenador o desde el móvil, con tu usuario y contraseña, estés donde estés.',
   },
   {
-    id: 'boceto', grupo: 'El servicio',
-    pregunta: '¿Puedo ver algo antes de pagar?',
+    id: 'plantillas', grupo: 'El servicio', portada: true,
+    pregunta: '¿Qué son las plantillas gratis?',
     respuesta:
-      'Sí. Antes de que pagues nada te enseñamos un boceto de cómo será tu programa. Si te convence, seguimos; si no, no pasa nada.',
+      'Herramientas interactivas para tu sector (por ejemplo, el escandallo de platos o el control de mermas de un restaurante) que se abren en el navegador. Son la versión manual de lo que hace el programa: las usas gratis y, si un día quieres que se haga solo, nos mandas tu plantilla y cargamos tus datos en tu programa.',
+  },
+  {
+    id: 'boceto', grupo: 'El servicio', portada: true,
+    pregunta: '¿Puedo ver algo antes de pagar?',
+    respuesta: [
+      sitio.prueba.activa ? `Sí. Puedes probar gratis durante ${sitio.prueba.dias} días una versión básica del programa de tu sector, sin tarjeta y sin compromiso.` : 'Sí.',
+      sitio.condiciones.boceto_gratis ? 'Y antes de que pagues nada por el tuyo, te enseñamos un boceto de cómo será. Si te convence, seguimos; si no, no pasa nada.' : '',
+    ].join(' ').trim(),
   },
   {
     id: 'plazo', grupo: 'El servicio',
