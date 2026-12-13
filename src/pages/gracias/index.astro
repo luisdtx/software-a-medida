@@ -1,0 +1,23 @@
+---
+// Página tras enviar el formulario de contacto.
+import Base from '../../layouts/Base.astro';
+import Boton from '../../components/ui/Boton.astro';
+import Marcado from '../../components/ui/Marcado.astro';
+import { sitio, enlaceWhatsApp } from '../../config';
+---
+<Base titulo="Gracias, ya tengo tu idea" descripcion="Gracias por contarnos tu idea." noindex>
+  <section class="contenedor max-w-3xl py-16 sm:py-24">
+    <p class="mb-5 text-[0.95rem] font-semibold text-gris"><span class="corchete">[</span> Recibido <span class="corchete">]</span></p>
+    <h1 class="titular-xl"><Marcado texto="Gracias. Ya tengo tu [idea]." /></h1>
+    <p class="entradilla mt-6">Te respondo {sitio.contacto.plazo_respuesta}, por escrito, con una primera idea de cómo sería tu programa. Si se te ocurre algo más, mándamelo por WhatsApp.</p>
+    <div class="mt-9 flex flex-wrap gap-3">
+      <Boton href="/#demo" variante="secundario" icono="arrow-right">Mientras tanto, mira la demo</Boton>
+      <Boton href={enlaceWhatsApp('Hola, os acabo de mandar mi idea por la web y quería añadir algo.')} variante="whatsapp">WhatsApp</Boton>
+    </div>
+  </section>
+</Base>
+
+<script>
+  import { medir } from '../../scripts/medir';
+  if (document.referrer.includes('/contacto')) medir('Contacto');
+</script>

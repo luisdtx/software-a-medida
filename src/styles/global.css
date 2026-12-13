@@ -106,3 +106,26 @@
   /* Enlaces dentro de textos */
   .enlace { @apply font-semibold text-naranja-tinta underline decoration-2 decoration-naranja/40 hover:decoration-naranja; }
 }
+
+/* Textos largos (páginas legales) */
+@layer components {
+  .texto-legal { @apply max-w-3xl text-[1.02rem] leading-relaxed; }
+  .texto-legal h2 { @apply mt-12 text-2xl tracking-tight; }
+  .texto-legal h3 { @apply mt-8 text-lg tracking-tight; }
+  .texto-legal p, .texto-legal ul, .texto-legal ol, .texto-legal table { @apply mt-4; }
+  .texto-legal ul { @apply list-disc space-y-1.5 pl-6; }
+  .texto-legal ol { @apply list-decimal space-y-1.5 pl-6; }
+  .texto-legal a { @apply font-medium text-naranja-tinta underline decoration-naranja/60 underline-offset-2 hover:decoration-naranja-tinta; }
+  .texto-legal table { @apply w-full border-collapse text-[0.95rem]; }
+  .texto-legal th, .texto-legal td { @apply border border-linea px-3 py-2 text-left align-top; }
+  .texto-legal th { @apply bg-arena font-semibold; }
+  /* En el móvil, las tablas de 4 columnas se apilan: cada fila es una ficha con sus etiquetas. */
+  @media (max-width: 39.99rem) {
+    .texto-legal .tabla-apilada thead { @apply sr-only; }
+    .texto-legal .tabla-apilada, .texto-legal .tabla-apilada tbody, .texto-legal .tabla-apilada tr, .texto-legal .tabla-apilada td { @apply block; }
+    .texto-legal .tabla-apilada tr { @apply mb-3 border border-linea; }
+    .texto-legal .tabla-apilada td { @apply border-0 border-b border-linea; }
+    .texto-legal .tabla-apilada td:last-child { @apply border-b-0; }
+    .texto-legal .tabla-apilada td::before { content: attr(data-label); @apply mb-0.5 block text-xs font-semibold uppercase tracking-wide text-gris; }
+  }
+}

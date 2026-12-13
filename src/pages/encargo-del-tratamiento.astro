@@ -1,0 +1,42 @@
+---
+import Legal from '../layouts/Legal.astro';
+import { sitio } from '../config';
+import { titular as T } from '../lib/legal';
+---
+<Legal titulo="Contrato de encargo del tratamiento" descripcion={`Cómo trata ${sitio.marca.nombre} los datos que guardas en tu programa (art. 28 RGPD).`} ruta="/encargo-del-tratamiento/">
+  <p>Este contrato forma parte de las <a href="/condiciones-de-contratacion/">condiciones de contratación</a> y se acepta al contratar un programa. Regula cómo tratamos los datos personales que tú (o tu equipo) introducís en vuestro programa, según el artículo 28 del Reglamento General de Protección de Datos.</p>
+
+  <h2>1. Partes</h2>
+  <ul>
+    <li><strong>Responsable del tratamiento:</strong> el cliente que contrata el programa.</li>
+    <li><strong>Encargado del tratamiento:</strong> {T.nombre} ({sitio.marca.nombre}), NIF/CIF {T.nif}, {T.domicilio}.</li>
+  </ul>
+
+  <h2>2. Objeto y duración</h2>
+  <p>El encargado aloja, mantiene, hace copias de seguridad y, cuando el cliente lo pide, mejora el programa. Para ello puede necesitar acceder a los datos que contiene. El encargo dura lo mismo que el contrato del servicio.</p>
+
+  <h2>3. Datos e interesados</h2>
+  <p>Los que el cliente decida introducir en su programa. Por ejemplo: datos de contacto de clientes y proveedores, datos de trabajadores (nombre, turnos, horas, costes), datos de vehículos o de pedidos. El programa no está pensado para datos especialmente protegidos (salud, ideología, etc.); el cliente se compromete a no introducirlos sin acordarlo antes.</p>
+
+  <h2>4. Obligaciones del encargado</h2>
+  <ul>
+    <li>Tratar los datos solo para prestar el servicio y siguiendo las instrucciones documentadas del cliente.</li>
+    <li>Mantener la confidencialidad y exigirla a cualquier persona autorizada a acceder a los datos.</li>
+    <li>Aplicar medidas de seguridad adecuadas: conexión cifrada, control de accesos con contraseña, copias de seguridad automáticas y servidores en la Unión Europea.</li>
+    <li>Usar como subencargado a {sitio.condiciones.proveedor_nube} para el alojamiento, con servidores en la Unión Europea. El cliente autoriza esta subcontratación. Si cambiamos de proveedor, avisaremos con antelación para que el cliente pueda oponerse.</li>
+    <li>Ayudar al cliente a atender las peticiones de las personas que ejerzan sus derechos de protección de datos.</li>
+    <li>Avisar al cliente sin dilación indebida, y como máximo en [48] horas, si se produce una brecha de seguridad que afecte a sus datos.</li>
+    <li>Al terminar el servicio, permitir al cliente descargar sus datos y borrarlos {sitio.condiciones.dias_borrado_tras_baja} días después, salvo que una ley obligue a conservarlos.</li>
+    <li>Poner a disposición del cliente la información necesaria para demostrar que cumple estas obligaciones.</li>
+  </ul>
+
+  <h2>5. Obligaciones del cliente</h2>
+  <ul>
+    <li>Tener una base legal para tratar los datos que introduce en el programa e informar a las personas afectadas.</li>
+    <li>Dar instrucciones claras sobre el tratamiento.</li>
+    <li>Custodiar sus contraseñas y las de las personas a las que dé acceso.</li>
+  </ul>
+
+  <h2>6. Contacto</h2>
+  <p>Para cualquier cuestión sobre este encargo: {T.email_legal}.</p>
+</Legal>

@@ -1,0 +1,39 @@
+---
+import Legal from '../layouts/Legal.astro';
+import { sitio } from '../config';
+import { titular as T, registro, dominio } from '../lib/legal';
+---
+<Legal titulo="Aviso legal" descripcion={`Aviso legal de ${sitio.marca.nombre}: datos del titular y condiciones de uso de la web.`} ruta="/aviso-legal/">
+  <h2>1. Datos del titular</h2>
+  <p>En cumplimiento del artículo 10 de la Ley 34/2002, de servicios de la sociedad de la información y de comercio electrónico (LSSI), te informamos de que esta web ({dominio}) pertenece a:</p>
+  <ul>
+    <li><strong>Titular:</strong> {T.nombre}</li>
+    <li><strong>NIF/CIF:</strong> {T.nif}</li>
+    <li><strong>Domicilio:</strong> {T.domicilio}</li>
+    <li><strong>Email:</strong> {T.email_legal}</li>
+    {registro && <li><strong>Datos registrales:</strong> {registro}</li>}
+  </ul>
+  <p>{sitio.marca.nombre} es el nombre comercial con el que el titular ofrece sus servicios.</p>
+
+  <h2>2. Objeto</h2>
+  <p>Esta web informa sobre el diseño de programas de gestión y análisis a medida para empresas y trabajadores, ofrece plantillas y una prueba gratuita, y permite contactar con nosotros. Los programas son herramientas internas de gestión: no presentan impuestos ni hacen trámites con ningún organismo, y no sustituyen a una gestoría ni a un programa de contabilidad o facturación.</p>
+
+  <h2>3. Condiciones de uso</h2>
+  <p>Al navegar por esta web aceptas usarla de buena fe, sin dañarla ni impedir que otras personas la usen, y sin introducir información falsa en los formularios. La contratación de servicios se rige además por las <a href="/condiciones-de-contratacion/">condiciones de contratación</a>.</p>
+
+  <h2>4. Propiedad intelectual</h2>
+  <p>Los textos, el diseño, el logotipo, las pantallas de ejemplo y el código de esta web pertenecen al titular o se usan con permiso. No se pueden copiar, distribuir ni modificar sin autorización por escrito. Las plantillas gratuitas se ofrecen para uso propio en tu negocio; no se pueden revender ni distribuir como propias.</p>
+  <p>Los datos que aparecen en las pantallas de ejemplo son ficticios.</p>
+
+  <h2>5. Responsabilidad</h2>
+  <p>Ponemos todo el cuidado en que la información de la web sea correcta y esté al día, pero no podemos garantizar que no haya errores. Las plantillas, la demo y la prueba gratuita son herramientas de ayuda: las decisiones que tomes con ellas son tuyas. No respondemos de los daños que pueda causar un mal uso de la web ni de interrupciones técnicas ajenas a nosotros.</p>
+
+  <h2>6. Enlaces</h2>
+  <p>Si la web enlaza a páginas de terceros (por ejemplo, WhatsApp, Instagram o YouTube), no somos responsables de su contenido ni de sus condiciones.</p>
+
+  <h2>7. Protección de datos y cookies</h2>
+  <p>Cómo tratamos tus datos se explica en la <a href="/privacidad/">política de privacidad</a>, y el uso de cookies, en la <a href="/cookies/">política de cookies</a>.</p>
+
+  <h2>8. Ley aplicable</h2>
+  <p>Este aviso se rige por la ley española. Si eres consumidor, podrás acudir a los tribunales de tu domicilio. En los demás casos, las partes se someten a los juzgados y tribunales de [CIUDAD DE LOS TRIBUNALES].</p>
+</Legal>

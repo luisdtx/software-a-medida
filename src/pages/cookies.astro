@@ -1,0 +1,42 @@
+---
+import Legal from '../layouts/Legal.astro';
+import { sitio } from '../config';
+import { proveedorAnalitica } from '../lib/legal';
+---
+<Legal titulo="Política de cookies" descripcion={`Qué cookies usa la web de ${sitio.marca.nombre} (resumen: ninguna que necesite tu permiso).`} ruta="/cookies/">
+  <h2>Resumen</h2>
+  <p><strong>Esta web no usa cookies de publicidad ni de seguimiento</strong>, ni propias ni de terceros. Por eso no te mostramos un aviso de cookies al entrar.</p>
+
+  <h2>Qué usamos y por qué</h2>
+  <table class="tabla-apilada">
+    <thead><tr><th>Qué</th><th>Para qué</th><th>Cuánto dura</th><th>¿Necesita tu permiso?</th></tr></thead>
+    <tbody>
+      <tr>
+        <td data-label="Qué">Almacenamiento de sesión del navegador (<em>sessionStorage</em>)</td>
+        <td data-label="Para qué">Recordar qué plantilla pediste para enseñártela en la página de gracias</td>
+        <td data-label="Cuánto dura">Se borra al cerrar la pestaña</td>
+        <td data-label="¿Necesita tu permiso?">No: es técnico y lo usas para algo que tú has pedido</td>
+      </tr>
+      {proveedorAnalitica ? (
+        <tr>
+          <td data-label="Qué">Estadísticas de visitas</td>
+          <td data-label="Para qué">{proveedorAnalitica}. Solo cuenta visitas de forma agregada y anónima</td>
+          <td data-label="Cuánto dura">No guarda nada en tu dispositivo</td>
+          <td data-label="¿Necesita tu permiso?">No</td>
+        </tr>
+      ) : null}
+      <tr>
+        <td data-label="Qué">Vídeos de YouTube</td>
+        <td data-label="Para qué">Los vídeos no se cargan hasta que pulsas «reproducir». Entonces se cargan desde YouTube en su modo de privacidad mejorada, y YouTube (Google) puede guardar cookies o datos en tu navegador según su propia política</td>
+        <td data-label="Cuánto dura">Lo decide YouTube</td>
+        <td data-label="¿Necesita tu permiso?">Lo das al pulsar «reproducir»; si no pulsas, no se carga nada de YouTube</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2>Cómo borrar o bloquear cookies</h2>
+  <p>Puedes borrar o bloquear las cookies y los datos guardados desde la configuración de tu navegador: en Chrome, Firefox, Safari o Edge, busca «Privacidad» o «Cookies y datos de sitios».</p>
+
+  <h2>Cambios</h2>
+  <p>Si algún día añadimos cookies que necesiten tu permiso, te lo pediremos antes de instalarlas con un aviso en la web, y actualizaremos esta página.</p>
+</Legal>

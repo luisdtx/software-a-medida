@@ -1,0 +1,117 @@
+---
+// Página para trabajadores por cuenta ajena: sencilla, con su precio y la nota del permiso.
+import Base from '../layouts/Base.astro';
+import Encabezado from '../components/ui/Encabezado.astro';
+import Marcado from '../components/ui/Marcado.astro';
+import Boton from '../components/ui/Boton.astro';
+import Icono from '../components/ui/Icono.astro';
+import Faq from '../components/secciones/Faq.astro';
+import CtaFinal from '../components/secciones/CtaFinal.astro';
+import { sitio, precios, etiquetaIva, enlaceWhatsApp } from '../config';
+import { preguntas } from '../data/faq';
+import { faqPage, migas } from '../lib/schema';
+
+const t = precios.trabajadores;
+const puestos = [
+  { p: 'Jefe de almacén', i: 'package', q: ['¿Qué referencias se me quedan sin stock antes?', '¿Cuánto tardamos en preparar cada pedido?'] },
+  { p: 'Encargado de producción', i: 'gauge', q: ['¿Dónde se paran las máquinas y cuánto?', '¿Qué turno rinde más y por qué?'] },
+  { p: 'Comercial', i: 'briefcase-business', q: ['¿A qué clientes llevo tiempo sin visitar?', '¿Cuánto me falta para el objetivo del mes?'] },
+  { p: 'Administrativo', i: 'file-text', q: ['¿Qué cobros están pendientes y desde cuándo?', '¿Qué tareas repito cada semana a mano?'] },
+  { p: 'Jefe de taller', i: 'wrench', q: ['¿Qué coche lleva más días esperando?', '¿Cuántas horas hace cada mecánico?'] },
+  { p: 'Jefe de tráfico', i: 'truck', q: ['¿Qué chófer tiene más horas esta semana?', '¿Qué rutas se retrasan más?'] },
+];
+const faq = [
+  preguntas.find((p) => p.id === 'trabajador')!,
+  { id: 'cambio-empresa', grupo: 'Para trabajadores', pregunta: '¿Y si cambio de trabajo?', respuesta: 'El programa es tuyo y puedes seguir usándolo o adaptarlo a tu nuevo puesto. Eso sí, los datos de tu antigua empresa no son tuyos: no te los puedes llevar.' },
+  { id: 'informatica-t', grupo: 'Para trabajadores', pregunta: '¿Necesito saber informática?', respuesta: 'No. Nos cuentas con tus palabras qué quieres organizar o saber, y nosotros hacemos el resto. Se usa desde el navegador o el móvil, sin instalar nada.' },
+  preguntas.find((p) => p.id === 'impuestos')!,
+];
+const incluye = [
+  'Tu programa completo, hecho para tu puesto y tu forma de trabajar',
+  ...(sitio.condiciones.boceto_gratis ? ['Boceto gratis antes de pagar nada'] : []),
+  ...sitio.precios.cuota_incluye.slice(0, 3),
+  ...(!sitio.condiciones.permanencia ? ['Sin permanencia'] : []),
+];
+---
+<Base titulo="Programa a medida para trabajadores: organiza tu trabajo a tu manera"
+  descripcion={`Tu propio programa para trabajar mejor: seguimiento, indicadores y menos tareas repetitivas. Para jefes de almacén, encargados, comerciales y administrativos. ${t.puesta.principal} + ${t.cuota.principal}/mes.`}
+  datosEstructurados={[migas([{ nombre: 'Para trabajadores', ruta: '/trabajadores/' }]), faqPage(faq)]}
+  ctaMovil={{ texto: 'Cuéntame tu idea', href: '/contacto/?tipo=trabajador' }}>
+
+  <section aria-labelledby="titular">
+    <div class="contenedor pb-16 pt-10 sm:pt-14 lg:pb-24 lg:pt-20">
+      <p class="mb-5 text-[0.95rem] font-semibold text-gris"><span class="corchete" aria-hidden="true">[</span> Para trabajadores por cuenta ajena <span class="corchete" aria-hidden="true">]</span></p>
+      <h1 id="titular" class="titular-xl max-w-4xl"><Marcado texto="Tu propio programa para trabajar [mejor]." /></h1>
+      <p class="entradilla mt-6 max-w-2xl">
+        ¿Sabes que irías mejor con tu propio programa? Organiza tu trabajo, haz seguimiento, saca tus propios indicadores y
+        olvídate de las tareas repetitivas y de los Excel caóticos. Lo contratas tú, a tu medida.
+      </p>
+      <div class="mt-8 grid gap-3 sm:flex sm:flex-wrap">
+        <Boton href="/contacto/?tipo=trabajador" tam="grande" icono="arrow-right">Cuéntame tu idea</Boton>
+        <Boton href={enlaceWhatsApp('Hola, trabajo por cuenta ajena y me gustaría tener mi propio programa.')} variante="whatsapp" tam="grande">Escríbeme por WhatsApp</Boton>
+      </div>
+    </div>
+  </section>
+
+  <section class="bg-white" aria-labelledby="puestos">
+    <div class="contenedor py-20 lg:py-28">
+      <Encabezado etiqueta="Ejemplos por puesto" id="puestos">
+        Lo que tu programa te <Marcado texto="[responde]" />.
+        <Fragment slot="entradilla">Algunos ejemplos. El tuyo empezará por tus preguntas.</Fragment>
+      </Encabezado>
+      <ul class="mt-12 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        {puestos.map((x) => (
+          <li class="rounded-tarjeta border border-linea bg-crema p-6">
+            <span class="grid size-11 place-items-center rounded-xl bg-white"><Icono nombre={x.i} class="size-5" /></span>
+            <h3 class="mt-5 text-xl font-extrabold tracking-tight">{x.p}</h3>
+            <ul class="mt-3 space-y-2 text-gris">
+              {x.q.map((q) => <li class="flex gap-2"><Icono nombre="message-square-text" class="mt-1 size-4 shrink-0 text-naranja-tinta" />{q}</li>)}
+            </ul>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="bg-arena" aria-labelledby="precio">
+    <div class="contenedor grid gap-10 py-20 lg:grid-cols-2 lg:items-center lg:py-28">
+      <div>
+        <Encabezado etiqueta="Precio" id="precio">
+          Un precio pensado para <Marcado texto="[ti]" />, no para una empresa.
+          <Fragment slot="entradilla">Un pago para ponerlo en marcha y una cuota pequeña para usarlo y seguir mejorándolo.</Fragment>
+        </Encabezado>
+        <p class="mt-8 flex gap-3 rounded-2xl border border-linea bg-white p-5">
+          <Icono nombre="info" class="mt-0.5 size-5 shrink-0 text-naranja-tinta" />
+          <span><strong class="font-semibold">Importante:</strong> si tu programa va a usar datos de la empresa en la que trabajas (clientes, ventas, precios, personal…), necesitas contar con el permiso de tu empresa.</span>
+        </p>
+      </div>
+      <article class="rounded-tarjeta bg-tinta p-7 text-crema sm:p-10" aria-label="Precio para trabajadores">
+        <div class="grid grid-cols-2 gap-4 border-b border-white/15 pb-6">
+          <div>
+            <p class="text-sm text-[#c9c0b3]">Puesta en marcha</p>
+            <p class="cifras mt-1 text-4xl font-extrabold tracking-tight">{t.puesta.principal}</p>
+            <p class="mt-1 text-sm text-[#c9c0b3]">{etiquetaIva(t.puesta)} · pago único<br />({t.puesta.detalle})</p>
+          </div>
+          <div>
+            <p class="text-sm text-[#c9c0b3]">Cuota</p>
+            <p class="cifras mt-1 text-4xl font-extrabold tracking-tight">{t.cuota.principal}<span class="text-xl">/mes</span></p>
+            <p class="mt-1 text-sm text-[#c9c0b3]">{etiquetaIva(t.cuota)}<br />({t.cuota.detalle})</p>
+          </div>
+        </div>
+        <ul class="mt-6 space-y-2.5">
+          {incluye.map((x) => <li class="flex gap-3"><Icono nombre="check" class="mt-1 size-4 shrink-0 text-naranja" />{x}</li>)}
+        </ul>
+        <div class="mt-8"><Boton href="/contacto/?tipo=trabajador" icono="arrow-right">Cuéntame tu idea</Boton></div>
+      </article>
+    </div>
+  </section>
+
+  <section aria-labelledby="faq">
+    <div class="contenedor grid gap-10 py-20 lg:grid-cols-[0.8fr_1.2fr] lg:gap-16 lg:py-28">
+      <Encabezado etiqueta="Dudas" id="faq">Preguntas <Marcado texto="[frecuentes]" /></Encabezado>
+      <Faq lista={faq} />
+    </div>
+  </section>
+
+  <CtaFinal frase="¿Qué te gustaría [saber] de tu trabajo?" texto={`Cuéntamelo con tus palabras. Te respondo ${sitio.contacto.plazo_respuesta} con una primera idea de cómo sería tu programa. Sin compromiso.`} />
+</Base>

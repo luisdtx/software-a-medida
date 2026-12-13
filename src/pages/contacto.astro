@@ -1,0 +1,209 @@
+---
+// "Cuéntame tu idea": formulario guiado en 4 pasos (sin teléfono: todo por escrito).
+// Sin JavaScript se ve entero, en una sola página. Lo recoge Netlify Forms y te avisa por email.
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import Marcado from '../components/ui/Marcado.astro';
+import Boton from '../components/ui/Boton.astro';
+import Icono from '../components/ui/Icono.astro';
+import { sitio, enlaceWhatsApp } from '../config';
+import { migas } from '../lib/schema';
+
+const sectores = (await getCollection('sectores')).sort((a, b) => a.data.orden - b.data.orden);
+const ejemplos = [
+  'Quiero saber qué producto o servicio me deja más margen.',
+  'Quiero controlar los gastos de cada mes y ver si voy ganando.',
+  'Quiero dejar de usar varios Excel que no se hablan entre ellos.',
+  'Quiero saber cuánto me cuesta cada trabajador o cada turno.',
+];
+const campo = 'block min-h-12 w-full rounded-xl border-2 border-linea bg-white px-4 text-base text-tinta transition-colors placeholder:text-gris-suave hover:border-tinta/30 focus:border-tinta focus:outline-none';
+const etiqueta = 'mb-1.5 block text-sm font-semibold';
+---
+<Base titulo="Cuéntame tu idea" descripcion="Cuéntanos qué te gustaría controlar o saber de tu negocio o de tu trabajo. Te respondemos por escrito con una primera idea de tu programa, sin compromiso."
+  datosEstructurados={[migas([{ nombre: 'Contacto', ruta: '/contacto/' }])]} ocultarIdea>
+  <section class="contenedor grid gap-12 pb-20 pt-10 sm:pt-14 lg:grid-cols-[1.25fr_0.75fr] lg:gap-16 lg:pb-28 lg:pt-20" aria-labelledby="titular">
+    <div>
+      <p class="mb-5 text-[0.95rem] font-semibold text-gris"><span class="corchete" aria-hidden="true">[</span> Contacto <span class="corchete" aria-hidden="true">]</span></p>
+      <h1 id="titular" class="titular-xl"><Marcado texto="Cuéntame tu [idea]." /></h1>
+      <p class="entradilla mt-6 max-w-2xl">Cuatro preguntas rápidas y sin tecnicismos. Te respondo {sitio.contacto.plazo_respuesta}, por escrito, con una primera idea de cómo sería tu programa.</p>
+
+      <form name="contacto" method="POST" action="/gracias/" data-netlify="true" netlify-honeypot="bot-field" data-form-contacto
+        class="mt-10 rounded-tarjeta border border-linea bg-white p-6 sm:p-9">
+        <input type="hidden" name="form-name" value="contacto" />
+        <p class="hidden"><label>No rellenes este campo: <input name="bot-field" tabindex="-1" autocomplete="off" /></label></p>
+        {['pagina', 'utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term'].map((n) => <input type="hidden" name={n} value="" />)}
+
+        <div class="mb-8 hidden" data-progreso>
+          <div class="flex items-center justify-between text-sm font-semibold"><span data-progreso-texto>Paso 1 de 4</span><span class="text-gris" data-progreso-titulo></span></div>
+          <div class="mt-2 h-1.5 overflow-hidden rounded-full bg-arena"><div class="h-full w-1/4 rounded-full bg-naranja transition-[width] duration-300" data-progreso-barra></div></div>
+        </div>
+
+        <fieldset data-paso="1" data-titulo="Quién eres" class="space-y-3">
+          <legend class="text-xl font-extrabold tracking-tight">¿Eres empresa o trabajador?</legend>
+          <div class="grid gap-3 pt-2 sm:grid-cols-2">
+            {[
+              { v: 'empresa', t: 'Empresa o negocio', d: 'Autónomo, pyme o empresa de cualquier tamaño', i: 'building-2' },
+              { v: 'trabajador', t: 'Trabajador', d: 'Trabajo por cuenta ajena y quiero mi propio programa', i: 'user-round' },
+            ].map((o) => (
+              <label class="flex cursor-pointer gap-3 rounded-2xl border-2 border-linea p-4 transition-colors hover:border-tinta/40 has-[:checked]:border-tinta has-[:checked]:bg-crema">
+                <input type="radio" name="tipo" value={o.v} required class="mt-1 size-4 shrink-0 accent-tinta" />
+                <span><span class="flex items-center gap-2 font-semibold"><Icono nombre={o.i} class="size-4" />{o.t}</span><span class="mt-0.5 block text-[0.92rem] text-gris">{o.d}</span></span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
+
+        <fieldset data-paso="2" data-titulo="Tu sector" class="mt-10 space-y-5">
+          <legend class="text-xl font-extrabold tracking-tight">¿A qué te dedicas?</legend>
+          <div data-si-tipo="empresa">
+            <label for="sector" class={etiqueta}>Sector de tu negocio</label>
+            <div class="relative">
+              <select id="sector" name="sector" class:list={[campo, 'appearance-none pr-11']}>
+                <option value="">Elige uno</option>
+                {sectores.map((s) => <option value={s.id}>{s.data.nombre}</option>)}
+                <option value="otro">Otro</option>
+              </select>
+              <Icono nombre="chevron-down" class="pointer-events-none absolute right-4 top-1/2 size-5 -translate-y-1/2 text-gris" />
+            </div>
+          </div>
+          <div data-si-tipo="empresa">
+            <label for="negocio-detalle" class={etiqueta}>Cuéntame un poco más <span class="font-normal text-gris">(opcional)</span></label>
+            <input id="negocio-detalle" name="negocio_detalle" type="text" placeholder="Ej.: restaurante con 12 empleados" class={campo} />
+          </div>
+          <div data-si-tipo="trabajador">
+            <label for="puesto" class={etiqueta}>Tu puesto de trabajo</label>
+            <input id="puesto" name="puesto" type="text" placeholder="Ej.: jefe de almacén, comercial, administrativa…" class={campo} />
+          </div>
+        </fieldset>
+
+        <fieldset data-paso="3" data-titulo="Tu idea" class="mt-10">
+          <legend class="text-xl font-extrabold tracking-tight">¿Qué te gustaría controlar o saber?</legend>
+          <p class="mt-2 text-[0.95rem] text-gris">Con tus palabras, como se lo contarías a un amigo. Si no sabes por dónde empezar, toca un ejemplo:</p>
+          <div class="mt-4 flex flex-wrap gap-2" data-ejemplos>
+            {ejemplos.map((e) => <button type="button" data-ejemplo={e} class="min-h-10 rounded-full border border-linea bg-crema px-3.5 text-left text-[0.88rem] hover:border-tinta/40">{e}</button>)}
+          </div>
+          <label for="idea" class="sr-only">Tu idea</label>
+          <textarea id="idea" name="idea" required rows="6" placeholder="Ej.: tengo una panadería con dos tiendas y quiero saber qué productos me dejan más dinero y cuánto se tira cada día."
+            class:list={[campo, 'mt-4 py-3 leading-relaxed']}></textarea>
+          <p class="mt-2 text-[0.88rem] text-gris">¿Usas ya una de nuestras plantillas? Dilo aquí: es el mejor punto de partida.</p>
+        </fieldset>
+
+        <fieldset data-paso="4" data-titulo="Tus datos" class="mt-10 space-y-5">
+          <legend class="text-xl font-extrabold tracking-tight">¿Dónde te respondo?</legend>
+          <div class="grid gap-5 sm:grid-cols-2">
+            <div>
+              <label for="nombre" class={etiqueta}>Tu nombre <span class="font-normal text-gris">(opcional)</span></label>
+              <input id="nombre" name="nombre" type="text" autocomplete="given-name" class={campo} />
+            </div>
+            <div>
+              <label for="email" class={etiqueta}>Tu email</label>
+              <input id="email" name="email" type="email" required autocomplete="email" inputmode="email" placeholder="nombre@tunegocio.es" class={campo} />
+            </div>
+          </div>
+          <p class="flex items-center gap-2 text-[0.9rem] text-gris"><Icono nombre="info" class="size-4 shrink-0" />No te pedimos teléfono: todo por escrito y a tu ritmo.</p>
+          <div class="space-y-3 text-[0.92rem] leading-snug">
+            <label class="flex cursor-pointer gap-3">
+              <input type="checkbox" name="acepto_privacidad" value="sí" required class="mt-0.5 size-5 shrink-0 accent-tinta" />
+              <span>He leído y acepto la <a href="/privacidad/" class="enlace" target="_blank">política de privacidad</a>. <span class="text-gris">(Obligatorio)</span></span>
+            </label>
+            <label class="flex cursor-pointer gap-3">
+              <input type="checkbox" name="acepto_comunicaciones" value="sí" class="mt-0.5 size-5 shrink-0 accent-tinta" />
+              <span>Quiero recibir por email consejos y novedades de {sitio.marca.nombre}. Puedo darme de baja cuando quiera. <span class="text-gris">(Opcional)</span></span>
+            </label>
+          </div>
+          <p class="text-[0.78rem] leading-relaxed text-gris">
+            <strong class="font-semibold text-tinta">Protección de datos.</strong> Responsable: {sitio.titular.nombre}. Finalidad: responder a tu consulta
+            y, solo si marcas la segunda casilla, enviarte nuestras novedades. No cedemos tus datos a nadie. Puedes acceder a ellos, corregirlos o
+            borrarlos escribiendo a {sitio.titular.email_legal}. Más información en la <a href="/privacidad/" class="enlace" target="_blank">política de privacidad</a>.
+          </p>
+        </fieldset>
+
+        <div class="mt-10 flex flex-wrap items-center justify-between gap-3">
+          <button type="button" data-atras hidden class="inline-flex min-h-12 items-center gap-2 rounded-xl px-2 font-semibold text-gris hover:text-tinta">← Atrás</button>
+          <button type="button" data-siguiente hidden class="ml-auto inline-flex min-h-12 items-center gap-2 rounded-xl bg-tinta px-6 font-semibold text-crema hover:bg-black">Siguiente <Icono nombre="arrow-right" class="size-4" /></button>
+          <button type="submit" data-enviar class="ml-auto inline-flex min-h-14 items-center gap-2 rounded-xl bg-naranja px-6 text-[1.075rem] font-semibold text-tinta shadow-[inset_0_-2px_0_rgb(0_0_0/0.12)] hover:bg-naranja-claro">Enviar mi idea <Icono nombre="arrow-right" class="size-[1.15em]" /></button>
+        </div>
+      </form>
+    </div>
+
+    <aside class="space-y-4 lg:pt-44">
+      <div class="rounded-tarjeta bg-tinta p-7 text-crema">
+        <p class="text-lg font-bold tracking-tight">¿Prefieres escribir directamente?</p>
+        <p class="mt-2 text-[0.95rem] text-[#d9d1c5]">Mándanos un mensaje con tu idea. Contestamos siempre por escrito.</p>
+        <div class="mt-6 grid gap-3">
+          <Boton href={enlaceWhatsApp()} variante="claro" icono="whatsapp">Escribir por WhatsApp</Boton>
+          <a href={`mailto:${sitio.contacto.email}`} class="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border-2 border-white/25 px-5 font-semibold hover:border-white/60"><Icono nombre="mail" class="size-5" />{sitio.contacto.email}</a>
+        </div>
+      </div>
+      <div class="rounded-tarjeta border border-linea bg-white p-7">
+        <p class="text-lg font-bold tracking-tight">Qué pasa después</p>
+        <ol class="mt-4 space-y-4">
+          {[
+            'Leo tu idea con calma.',
+            `Te respondo ${sitio.contacto.plazo_respuesta} con una primera propuesta, por escrito.`,
+            sitio.condiciones.boceto_gratis ? 'Si te convence, te preparo un boceto gratis antes de que pagues nada.' : 'Si te convence, empezamos.',
+          ].map((t, i) => (
+            <li class="flex gap-3"><span class="cifras font-extrabold"><span class="corchete">[</span>{i + 1}<span class="corchete">]</span></span><span class="text-[0.95rem]">{t}</span></li>
+          ))}
+        </ol>
+      </div>
+    </aside>
+  </section>
+</Base>
+
+<script>
+  const form = document.querySelector<HTMLFormElement>('[data-form-contacto]');
+  if (form) {
+    const q = new URLSearchParams(location.search);
+    const campo = (n: string) => form.elements.namedItem(n) as HTMLInputElement | HTMLSelectElement | RadioNodeList | null;
+    ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term'].forEach((n) => { const c = campo(n) as HTMLInputElement; if (c) c.value = q.get(n) ?? ''; });
+    (campo('pagina') as HTMLInputElement).value = location.pathname + location.search;
+
+    const pasos = [...form.querySelectorAll<HTMLFieldSetElement>('[data-paso]')];
+    const atras = form.querySelector<HTMLButtonElement>('[data-atras]')!;
+    const siguiente = form.querySelector<HTMLButtonElement>('[data-siguiente]')!;
+    const enviar = form.querySelector<HTMLButtonElement>('[data-enviar]')!;
+    const progreso = form.querySelector<HTMLElement>('[data-progreso]')!;
+    let actual = 0;
+
+    const tipo = () => (form.querySelector<HTMLInputElement>('input[name="tipo"]:checked')?.value ?? '');
+    const ajustarTipo = () => {
+      form.querySelectorAll<HTMLElement>('[data-si-tipo]').forEach((el) => {
+        el.hidden = el.dataset.siTipo !== tipo();
+      });
+      const sector = campo('sector') as HTMLSelectElement, puesto = campo('puesto') as HTMLInputElement;
+      sector.required = tipo() === 'empresa';
+      puesto.required = tipo() === 'trabajador';
+    };
+    const mostrar = (i: number, foco = true) => {
+      actual = i;
+      pasos.forEach((p, j) => { p.hidden = j !== i; p.classList.toggle('mt-10', false); });
+      atras.hidden = i === 0;
+      siguiente.hidden = i === pasos.length - 1;
+      enviar.hidden = i !== pasos.length - 1;
+      progreso.querySelector('[data-progreso-texto]')!.textContent = `Paso ${i + 1} de ${pasos.length}`;
+      progreso.querySelector('[data-progreso-titulo]')!.textContent = pasos[i].dataset.titulo ?? '';
+      (progreso.querySelector('[data-progreso-barra]') as HTMLElement).style.width = `${((i + 1) / pasos.length) * 100}%`;
+      if (foco) pasos[i].querySelector<HTMLElement>('input:not([type=hidden]), select, textarea')?.focus({ preventScroll: true });
+    };
+    const valido = () => [...pasos[actual].querySelectorAll<HTMLInputElement>('input, select, textarea')]
+      .filter((c) => !c.closest('[hidden]')).every((c) => c.reportValidity());
+
+    progreso.classList.remove('hidden');
+    form.addEventListener('change', (e) => { if ((e.target as HTMLInputElement).name === 'tipo') { ajustarTipo(); if (actual === 0) mostrar(1); } });
+    siguiente.addEventListener('click', () => { if (valido()) mostrar(actual + 1); });
+    atras.addEventListener('click', () => mostrar(actual - 1));
+    form.querySelectorAll<HTMLButtonElement>('[data-ejemplo]').forEach((b) => b.addEventListener('click', () => {
+      const t = form.querySelector<HTMLTextAreaElement>('#idea')!;
+      t.value = (t.value.trim() ? t.value.trim() + ' ' : '') + b.dataset.ejemplo;
+      t.focus();
+    }));
+
+    // Si viene de una página de sector (?tipo=empresa&sector=restauracion), lo dejamos rellenado
+    const tipoQ = q.get('tipo'), sectorQ = q.get('sector');
+    if (tipoQ) { const r = form.querySelector<HTMLInputElement>(`input[name="tipo"][value="${tipoQ}"]`); if (r) r.checked = true; }
+    if (sectorQ) { const s = campo('sector') as HTMLSelectElement; if ([...s.options].some((o) => o.value === sectorQ)) s.value = sectorQ; }
+    ajustarTipo();
+    mostrar(tipoQ === 'trabajador' || (tipoQ && sectorQ) ? (tipoQ === 'trabajador' ? 1 : 2) : 0, false);
+  }
+</script>

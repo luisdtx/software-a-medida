@@ -16,7 +16,10 @@ export const sitio = datos as {
     instagram: string; instagram_usuario: string; plazo_respuesta: string;
   };
   precios: { iva: number; empresas: Plan; trabajadores: Plan; cuota_incluye: string[]; ampliaciones: string };
-  condiciones: { permanencia: boolean; baja: string; dias_borrado_tras_baja: string; boceto_gratis: boolean };
+  condiciones: {
+    permanencia: boolean; baja: string; dias_borrado_tras_baja: string; boceto_gratis: boolean;
+    forma_de_pago: string; proveedor_nube: string;
+  };
   titular: {
     nombre: string; nif: string; domicilio: string; registro_mercantil: string;
     email_legal: string; fecha_textos_legales: string;

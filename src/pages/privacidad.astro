@@ -1,0 +1,81 @@
+---
+import Legal from '../layouts/Legal.astro';
+import { sitio } from '../config';
+import { titular as T, proveedorEmail, proveedorAnalitica } from '../lib/legal';
+const conEmail = sitio.email_marketing.proveedor !== 'ninguno';
+---
+<Legal titulo="Política de privacidad" descripcion={`Cómo trata ${sitio.marca.nombre} tus datos personales y cómo ejercer tus derechos.`} ruta="/privacidad/">
+  <p>Aquí te explicamos, con palabras claras, qué datos tuyos recogemos, para qué y qué derechos tienes, según el Reglamento General de Protección de Datos (RGPD) y la Ley Orgánica 3/2018 (LOPDGDD).</p>
+
+  <h2>1. Quién es el responsable</h2>
+  <ul>
+    <li><strong>Responsable:</strong> {T.nombre} ({sitio.marca.nombre})</li>
+    <li><strong>NIF/CIF:</strong> {T.nif}</li>
+    <li><strong>Domicilio:</strong> {T.domicilio}</li>
+    <li><strong>Email de contacto para privacidad:</strong> {T.email_legal}</li>
+  </ul>
+
+  <h2>2. Qué datos tratamos, para qué y con qué base legal</h2>
+  <table class="tabla-apilada">
+    <thead><tr><th>Cuándo</th><th>Qué datos</th><th>Para qué</th><th>Base legal</th></tr></thead>
+    <tbody>
+      <tr>
+        <td data-label="Cuándo">Pides plantillas gratis o la prueba del programa</td>
+        <td data-label="Qué datos">Email, nombre del negocio (opcional), sector, lo que pides, fecha, si aceptas comunicaciones y de qué vídeo o red social vienes (parámetros UTM)</td>
+        <td data-label="Para qué">Enviarte lo que pides{conEmail ? ', confirmar tu email' : ''} y saber qué contenidos funcionan mejor</td>
+        <td data-label="Base legal">Tu consentimiento al enviar el formulario (art. 6.1.a RGPD)</td>
+      </tr>
+      <tr>
+        <td data-label="Cuándo">Marcas la casilla de comunicaciones</td>
+        <td data-label="Qué datos">Email y, si lo diste, nombre del negocio y sector</td>
+        <td data-label="Para qué">Enviarte consejos, novedades y ofertas de nuestros programas</td>
+        <td data-label="Base legal">Tu consentimiento expreso (art. 6.1.a RGPD y art. 21 LSSI). Puedes retirarlo cuando quieras</td>
+      </tr>
+      <tr>
+        <td data-label="Cuándo">Nos escribes (formulario, email o WhatsApp)</td>
+        <td data-label="Qué datos">Email, nombre (opcional), si eres empresa o trabajador, sector o puesto y lo que nos cuentas</td>
+        <td data-label="Para qué">Responderte y preparar una propuesta si la pides</td>
+        <td data-label="Base legal">Tu consentimiento y la aplicación de medidas precontractuales a tu petición (art. 6.1.a y 6.1.b RGPD)</td>
+      </tr>
+      <tr>
+        <td data-label="Cuándo">Contratas un programa</td>
+        <td data-label="Qué datos">Datos de contacto y de facturación</td>
+        <td data-label="Para qué">Prestarte el servicio, facturar y atender tus peticiones</td>
+        <td data-label="Base legal">Ejecución del contrato (art. 6.1.b) y obligaciones legales fiscales (art. 6.1.c)</td>
+      </tr>
+    </tbody>
+  </table>
+  <p>Los datos que tú o tu equipo introducís en vuestro programa son vuestros. Sobre ellos actuamos como <strong>encargado del tratamiento</strong>, solo para alojar y mantener el programa, según el <a href="/encargo-del-tratamiento/">contrato de encargo del tratamiento</a>.</p>
+  <p>No tomamos decisiones automatizadas ni elaboramos perfiles con tus datos. No los vendemos ni los cedemos a nadie.</p>
+
+  <h2>3. Cuánto tiempo los guardamos</h2>
+  <ul>
+    <li>Peticiones de plantillas y prueba: hasta que nos pidas borrarlos o, como máximo, [PLAZO, P. EJ. 2 AÑOS] desde tu última interacción.</li>
+    <li>Comunicaciones: hasta que te des de baja (cada email incluye un enlace para hacerlo).</li>
+    <li>Consultas: el tiempo necesario para responderte y, si no contratas, como máximo [PLAZO, P. EJ. 1 AÑO].</li>
+    <li>Clientes: mientras dure el contrato y, después, los plazos que exige la ley (por ejemplo, 6 años para la documentación contable y fiscal).</li>
+  </ul>
+
+  <h2>4. Quién más ve tus datos</h2>
+  <p>Solo los proveedores que necesitamos para que la web y el servicio funcionen, con un contrato que les obliga a proteger tus datos:</p>
+  <ul>
+    <li><strong>Alojamiento de la web y formularios:</strong> Netlify, Inc. (Estados Unidos). La transferencia está amparada por [MARCO DE PRIVACIDAD DE DATOS UE-EE. UU. O CLÁUSULAS CONTRACTUALES TIPO: COMPROBAR].</li>
+    <li><strong>Envío de emails:</strong> {proveedorEmail}.</li>
+    {proveedorAnalitica && <li><strong>Estadísticas de visitas:</strong> {proveedorAnalitica}.</li>}
+    <li><strong>Programas de nuestros clientes:</strong> {sitio.condiciones.proveedor_nube}, con servidores en la Unión Europea.</li>
+    <li><strong>WhatsApp</strong> (Meta Platforms Ireland Ltd.), solo si decides escribirnos por ahí.</li>
+  </ul>
+
+  <h2>5. Tus derechos</h2>
+  <p>Puedes pedirnos en cualquier momento acceder a tus datos, corregirlos, borrarlos, limitar su uso, oponerte a que los tratemos, llevártelos a otro sitio (portabilidad) y retirar tu consentimiento, sin que eso afecte a lo hecho antes. Escríbenos a <strong>{T.email_legal}</strong> indicando qué derecho quieres ejercer. Te responderemos en el plazo máximo de un mes.</p>
+  <p>Si crees que no hemos tratado bien tus datos, puedes reclamar ante la Agencia Española de Protección de Datos (<a href="https://www.aepd.es" target="_blank" rel="noopener">www.aepd.es</a>).</p>
+
+  <h2>6. Seguridad</h2>
+  <p>Aplicamos medidas técnicas y organizativas para proteger tus datos: conexión cifrada (HTTPS), acceso limitado, contraseñas robustas y copias de seguridad.</p>
+
+  <h2>7. Menores</h2>
+  <p>Nuestros servicios se dirigen a profesionales. No recogemos a sabiendas datos de menores de 14 años.</p>
+
+  <h2>8. Cambios</h2>
+  <p>Si cambiamos esta política, publicaremos aquí la nueva versión con su fecha.</p>
+</Legal>
