@@ -48,13 +48,13 @@ precios:
     cuota_mensual: 25
     # Entre empresas lo normal es mostrar "100 € + IVA".
     mostrar_con_iva_como_principal: false
+  # El programa de un trabajador (un puesto: jefe de obra, comercial…).
+  # Lo contrata su empresa, o el propio trabajador si es autónomo.
+  # Solo contratamos con empresas y autónomos, así que también va "+ IVA".
   trabajadores:
     puesta_en_marcha: 50
     cuota_mensual: 15
-    # A particulares la ley obliga a mostrar el precio final con IVA incluido.
-    # Por eso aquí el precio grande es el que lleva IVA. No lo cambies sin
-    # consultarlo con tu gestoría.
-    mostrar_con_iva_como_principal: true
+    mostrar_con_iva_como_principal: false
   # Qué incluye la cuota mensual (aparece en precios, condiciones y preguntas)
   cuota_incluye:
     - "Acceso a tu programa desde el navegador y el móvil, sin instalar nada"

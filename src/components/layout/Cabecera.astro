@@ -6,7 +6,7 @@ import { menuPrincipal, menuSecundario } from '../../data/navegacion';
 const ruta = Astro.url.pathname;
 const activo = (href: string) => ruta === href || (href !== '/' && ruta.startsWith(href));
 ---
-<header class="sticky top-0 z-40 bg-crema/95 backdrop-blur-md border-b border-transparent transition-colors data-[sombra]:border-linea" data-cabecera>
+<header class="sticky top-0 z-40 print:hidden bg-crema/95 backdrop-blur-md border-b border-transparent transition-colors data-[sombra]:border-linea" data-cabecera>
   <div class="contenedor flex h-16 items-center justify-between gap-4 lg:h-[4.5rem]">
     <a href="/" class="shrink-0 rounded-md" aria-label="Software a Medida: ir al inicio">
       <Logo class="h-[21px] w-auto sm:h-6 xl:h-[26px]" decorativo />

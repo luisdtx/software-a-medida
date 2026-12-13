@@ -64,7 +64,7 @@ const conAnalitica = analitica !== 'ninguna' && !!idAnalitica && !pendiente(idAn
   {conAnalitica && analitica === 'plausible' && <script is:inline defer data-domain={idAnalitica} src="https://plausible.io/js/script.js"></script>}
   <slot name="head" />
 </head>
-<body class="pb-[calc(4.6rem+env(safe-area-inset-bottom))] lg:pb-0">
+<body class="pb-[calc(4.6rem+env(safe-area-inset-bottom))] lg:pb-0 print:pb-0">
   <a href="#contenido" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-tinta focus:px-4 focus:py-3 focus:text-crema">Saltar al contenido</a>
   <Cabecera />
   <main id="contenido">

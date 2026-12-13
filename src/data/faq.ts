@@ -50,13 +50,13 @@ export const preguntas: Pregunta[] = [
     id: 'puesta', grupo: 'Precios y contratación',
     pregunta: '¿Qué incluye la puesta en marcha?',
     respuesta:
-      `Todo lo necesario para que tu programa quede completo, tal y como lo quieres: entender tu idea, diseñarlo, crearlo, cargar tus datos iniciales y explicarte cómo se usa. Es un pago único: ${e.puesta.principal} ${e.puesta.ivaIncluido ? 'IVA incluido' : '+ IVA'} para empresas y ${t.puesta.principal} ${t.puesta.ivaIncluido ? 'IVA incluido' : '+ IVA'} para trabajadores.`,
+      `Todo lo necesario para que tu programa quede completo, tal y como lo quieres: entender tu idea, diseñarlo, crearlo, cargar tus datos iniciales y explicarte cómo se usa. Es un pago único: ${e.puesta.principal} ${e.puesta.ivaIncluido ? 'IVA incluido' : '+ IVA'} para empresas y ${t.puesta.principal} ${t.puesta.ivaIncluido ? 'IVA incluido' : '+ IVA'} para el programa de un trabajador.`,
   },
   {
     id: 'cuota', grupo: 'Precios y contratación',
     pregunta: '¿Qué incluye la cuota mensual?',
     respuesta:
-      `${sitio.precios.cuota_incluye.join('. ')}. Son ${e.cuota.principal}/mes ${e.cuota.ivaIncluido ? 'IVA incluido' : '+ IVA'} para empresas y ${t.cuota.principal}/mes ${t.cuota.ivaIncluido ? 'IVA incluido' : '+ IVA'} para trabajadores.`,
+      `${sitio.precios.cuota_incluye.join('. ')}. Son ${e.cuota.principal}/mes ${e.cuota.ivaIncluido ? 'IVA incluido' : '+ IVA'} para empresas y ${t.cuota.principal}/mes ${t.cuota.ivaIncluido ? 'IVA incluido' : '+ IVA'} para el programa de un trabajador.`,
   },
   {
     id: 'ampliaciones', grupo: 'Precios y contratación', portada: true,
@@ -91,9 +91,9 @@ export const preguntas: Pregunta[] = [
   },
   {
     id: 'trabajador', grupo: 'Para trabajadores',
-    pregunta: '¿Puede un trabajador contratarlo por su cuenta?',
+    pregunta: '¿Lo puedo contratar yo como trabajador?',
     respuesta:
-      'Sí. Es un programa para organizar tu propio trabajo y lo contratas tú. Eso sí: si tu programa va a usar datos de la empresa en la que trabajas (clientes, ventas, personal…), necesitas contar con el permiso de tu empresa.',
+      'El programa lo contrata tu empresa, o tú si eres autónomo. Así puede usar sin problemas los datos de la empresa (clientes, ventas, personal…). Lo que sí puedes hacer tú, gratis y sin pedir permiso a nadie, es usar las plantillas, la demo y la prueba, y enseñarle a tu empresa lo que has conseguido.',
   },
   {
     id: 'espana', grupo: 'El servicio', portada: true,

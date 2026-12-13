@@ -61,7 +61,7 @@ export function servicio() {
     areaServed: { '@type': 'Country', name: 'España' },
     offers: [
       oferta('Programa a medida para empresas', precios.empresas, sitio.precios.empresas.mostrar_con_iva_como_principal),
-      oferta('Programa a medida para trabajadores', precios.trabajadores, sitio.precios.trabajadores.mostrar_con_iva_como_principal),
+      oferta('Programa a medida para el puesto de un trabajador', precios.trabajadores, sitio.precios.trabajadores.mostrar_con_iva_como_principal),
     ],
   };
 }

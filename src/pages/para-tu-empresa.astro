@@ -1,0 +1,109 @@
+---
+// Hoja resumen que un trabajador envía a su empresa (parte del "kit para tu empresa").
+// Se puede imprimir o guardar en PDF. No aparece en Google.
+import Base from '../layouts/Base.astro';
+import Marcado from '../components/ui/Marcado.astro';
+import Boton from '../components/ui/Boton.astro';
+import Icono from '../components/ui/Icono.astro';
+import { sitio, precios, etiquetaIva, enlaceWhatsApp, pendiente } from '../config';
+
+const e = precios.empresas, t = precios.trabajadores;
+const gana = [
+  { i: 'layout-dashboard', t: 'Información al día, sin Excel sueltos', d: 'Lo que hoy está en hojas, papeles o en la cabeza de alguien, ordenado en un programa que se abre desde el ordenador o el móvil.' },
+  { i: 'chart-line', t: 'Indicadores que la empresa también ve', d: 'Avance, costes, plazos, pedidos o clientes de ese puesto, con avisos cuando algo se tuerce.' },
+  { i: 'timer', t: 'Menos tiempo en tareas repetitivas', d: 'Lo que se copia a mano cada semana se hace solo. Ese tiempo vuelve al trabajo de verdad.' },
+  { i: 'shield-check', t: 'Los datos, siempre de la empresa', d: 'Guardados en la nube, en servidores de la Unión Europea y con copias automáticas. Si un día lo dejáis, os los lleváis en Excel.' },
+];
+const pasos = [
+  ...(sitio.condiciones.boceto_gratis ? ['Nos contáis la idea y os enseñamos un boceto gratis, antes de pagar nada.'] : ['Nos contáis la idea y os decimos cómo sería el programa.']),
+  ...(sitio.prueba.activa ? [`Si queréis, probáis antes el programa del sector ${sitio.prueba.dias} días, gratis y sin tarjeta.`] : []),
+  'Lo ponemos en marcha con vuestros datos, en pocos días.',
+  `Lo seguimos mejorando: los ajustes del día a día van en la cuota. ${!sitio.condiciones.permanencia ? 'Sin permanencia.' : ''}`,
+];
+---
+<Base titulo="Un programa a medida para un puesto de tu equipo" tituloCompleto
+  descripcion="Resumen para empresas: qué es un programa a medida para un puesto de trabajo, qué gana la empresa, cuánto cuesta y cómo empezar sin compromiso."
+  noindex ctaMovil={{ texto: 'Cuéntame la idea', href: '/contacto/?tipo=empresa' }}>
+  <article class="contenedor max-w-4xl py-14 sm:py-20 print:py-0">
+    <div class="flex flex-wrap items-center justify-between gap-4">
+      <p class="text-[0.95rem] font-semibold text-gris"><span class="corchete">[</span> Resumen para la empresa <span class="corchete">]</span></p>
+      <button type="button" data-imprimir class="inline-flex min-h-11 items-center gap-2 rounded-xl border-2 border-tinta px-4 font-semibold hover:bg-white print:hidden">
+        <Icono nombre="printer" class="size-4" />Imprimir o guardar en PDF
+      </button>
+    </div>
+    <img src="/marca/logo.svg" alt={sitio.marca.nombre} width="220" height="32" class="mt-8 hidden h-8 w-auto print:block" />
+    <h1 class="titular-xl mt-6"><Marcado texto="Un programa a medida para un puesto de tu [equipo]." /></h1>
+    <p class="entradilla mt-6">
+      Alguien de tu equipo cree que trabajaría mejor con su propio programa, y te lo ha enviado. Esto es lo que hacemos,
+      lo que gana la empresa, lo que cuesta y cómo empezar sin compromiso.
+    </p>
+
+    <h2 class="titular-m mt-14">Qué es</h2>
+    <p class="mt-4 text-lg text-gris">
+      Un programa de gestión hecho desde cero para un puesto concreto (jefe de obra, comercial, encargado, jefe de almacén…),
+      con las pantallas, los datos y los avisos que ese puesto necesita. Se usa desde el navegador o el móvil, sin instalar nada.
+      Y puede crecer: si más adelante la empresa quiere más módulos o más puestos, se añaden.
+    </p>
+
+    <h2 class="titular-m mt-14">Qué gana la empresa</h2>
+    <ul class="mt-6 grid gap-3 sm:grid-cols-2">
+      {gana.map((g) => (
+        <li class="rounded-2xl border border-linea bg-white p-5 break-inside-avoid">
+          <span class="flex items-center gap-3 text-lg font-bold"><Icono nombre={g.i} class="size-5 shrink-0 text-naranja-tinta" />{g.t}</span>
+          <span class="mt-2 block text-gris">{g.d}</span>
+        </li>
+      ))}
+    </ul>
+
+    <h2 class="titular-m mt-14">Lo que cuesta</h2>
+    <div class="mt-6 grid gap-3 sm:grid-cols-2">
+      <div class="rounded-2xl border-2 border-tinta bg-white p-6 break-inside-avoid">
+        <p class="font-semibold">Programa para un puesto</p>
+        <p class="cifras mt-3 text-3xl font-extrabold tracking-tight">{t.puesta.principal} <span class="text-base font-semibold text-gris">{etiquetaIva(t.puesta)} · una vez</span></p>
+        <p class="cifras mt-1 text-3xl font-extrabold tracking-tight">{t.cuota.principal}<span class="text-xl">/mes</span> <span class="text-base font-semibold text-gris">{etiquetaIva(t.cuota)}</span></p>
+      </div>
+      <div class="rounded-2xl border border-linea bg-white p-6 break-inside-avoid">
+        <p class="font-semibold">Programa para toda la empresa</p>
+        <p class="cifras mt-3 text-3xl font-extrabold tracking-tight">{e.puesta.principal} <span class="text-base font-semibold text-gris">{etiquetaIva(e.puesta)} · una vez</span></p>
+        <p class="cifras mt-1 text-3xl font-extrabold tracking-tight">{e.cuota.principal}<span class="text-xl">/mes</span> <span class="text-base font-semibold text-gris">{etiquetaIva(e.cuota)}</span></p>
+      </div>
+    </div>
+    <p class="mt-4 text-gris">La cuota incluye: {sitio.precios.cuota_incluye.map((x) => x.charAt(0).toLowerCase() + x.slice(1)).join('; ')}. {sitio.precios.ampliaciones}</p>
+
+    <h2 class="titular-m mt-14">Cómo empezar</h2>
+    <ol class="mt-6 space-y-3">
+      {pasos.map((p, i) => (
+        <li class="flex items-start gap-4 break-inside-avoid">
+          <span class="cifras text-xl font-extrabold"><span class="corchete">[</span>{i + 1}<span class="corchete">]</span></span>
+          <span class="pt-0.5 text-lg">{p}</span>
+        </li>
+      ))}
+    </ol>
+
+    <p class="mt-14 flex gap-3 rounded-2xl border border-linea bg-white p-5 break-inside-avoid">
+      <Icono nombre="info" class="mt-0.5 size-5 shrink-0 text-naranja-tinta" />
+      <span>Es una herramienta interna de gestión y análisis. No es un programa oficial: no presenta impuestos ni hace trámites con Hacienda, la Seguridad Social u otros organismos, y no sustituye a la gestoría ni al programa de facturación.</span>
+    </p>
+
+    <div class="mt-14 rounded-tarjeta bg-tinta p-7 text-crema sm:p-10 break-inside-avoid">
+      <h2 class="titular-m">¿Lo hablamos?</h2>
+      <p class="mt-4 text-[#d9d1c5]">
+        Contadnos qué necesitáis y os respondemos {sitio.contacto.plazo_respuesta}, por escrito, con un boceto de cómo sería.
+      </p>
+      <ul class="mt-5 space-y-1 text-[#d9d1c5]">
+        <li>Web: {new URL('/', Astro.site).host}</li>
+        <li>Email: {sitio.contacto.email}</li>
+        {!pendiente(sitio.contacto.whatsapp) && <li>WhatsApp: +{sitio.contacto.whatsapp}</li>}
+      </ul>
+      <div class="mt-8 flex flex-wrap gap-3 print:hidden">
+        <Boton href="/contacto/?tipo=empresa" icono="arrow-right">Cuéntame la idea</Boton>
+        <Boton href={enlaceWhatsApp('Hola, un trabajador de mi empresa me ha enseñado vuestro programa y me gustaría saber más.')} variante="claro" icono="whatsapp">WhatsApp</Boton>
+        <Boton href="/#demo" variante="claro">Ver la demo</Boton>
+      </div>
+    </div>
+  </article>
+</Base>
+
+<script>
+  document.querySelector('[data-imprimir]')?.addEventListener('click', () => window.print());
+</script>

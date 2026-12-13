@@ -1,5 +1,6 @@
 ---
-// Las dos tarjetas de precio (empresas y trabajadores). Todo sale de sitio.yaml
+// Las dos tarjetas de precio (empresas y el programa de un trabajador). Todo sale de sitio.yaml.
+// Solo contratan empresas y autónomos: precios + IVA.
 import Boton from '../ui/Boton.astro';
 import Icono from '../ui/Icono.astro';
 import { precios, sitio, etiquetaIva } from '../../config';
@@ -11,7 +12,7 @@ const planes = [
     cta: '/contacto/?tipo=empresa',
   },
   {
-    id: 'trabajadores', nombre: 'Para trabajadores', para: 'Trabajadores por cuenta ajena', p: precios.trabajadores, oscura: true,
+    id: 'trabajadores', nombre: 'Para un trabajador', para: 'El programa de un puesto: jefe de obra, comercial, encargado…', p: precios.trabajadores, oscura: true,
     cta: '/contacto/?tipo=trabajador',
   },
 ];
@@ -47,7 +48,7 @@ const incluye = [
       </ul>
       {pl.id === 'trabajadores' && (
         <p class="mt-6 rounded-xl bg-white/8 p-4 text-sm text-[#e7e0d5]">
-          Si tu programa usa datos de tu empresa, necesitas contar con su permiso.
+          Lo contrata la empresa, o el propio trabajador si es autónomo. Las plantillas, la demo y la prueba son gratis para todos.
         </p>
       )}
       <div class="mt-7">

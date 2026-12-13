@@ -42,7 +42,6 @@ Las plantillas interactivas y la prueba de 7 días las preparas tú aparte. Cuan
 | `[PLAZO, P. EJ. 2 AÑOS]` y `[PLAZO, P. EJ. 1 AÑO]` | Cuánto guardas los datos de descargas y de consultas (privacidad) |
 | `[48 HORAS]` | Plazo máximo para avisar a un cliente de una brecha de seguridad (encargo del tratamiento) |
 | `[MARCO DE PRIVACIDAD … COMPROBAR]` | Cómo protege Netlify los datos que viajan a EE. UU. Tu asesor lo comprueba en la web de Netlify (privacidad) |
-| `[REVISAR CON LA GESTORÍA]` | Derecho de desistimiento de los particulares (condiciones de contratación) |
 | `[REVISAR LÍMITE DE RESPONSABILIDAD]` | Hasta dónde respondes si algo falla (condiciones de contratación) |
 | `[DECIDIR PROPIEDAD DEL PROGRAMA]` | Quién es dueño del programa. Hay una propuesta escrita al lado del marcador |
 
@@ -76,7 +75,7 @@ Todas las páginas legales llevan un aviso de **«PENDIENTE DE REVISIÓN»**. Qu
 
 - Logo: variante A (tipográfica), versión clara como principal; icono `[a]` sobre fondo oscuro.
 - Lema corto: «Tu negocio pregunta. Tu programa responde.»
-- Precios sin IVA: empresas 100 € + 25 €/mes; trabajadores 50 € + 15 €/mes. A los trabajadores se les muestra el precio con IVA incluido (60,50 € y 18,15 €/mes), como exige la ley para particulares.
+- Precios sin IVA: empresas 100 € + 25 €/mes; programa para el puesto de un trabajador 50 € + 15 €/mes. Solo contratan empresas y autónomos, así que todos los precios se muestran «+ IVA». Los particulares pueden usar gratis plantillas, demo y prueba, pero no contratar.
 - Cuota: incluye acceso, nube, copias, mejoras y ajustes del día a día. Lo grande (un módulo o un programa nuevo) se presupuesta antes.
 - Sin permanencia. Boceto gratis antes de pagar.
 - Captación con plantillas interactivas gratis por sector a cambio del email, más una prueba gratis de 7 días del programa (sin tarjeta y sin cobro automático). Ver `BRIEF-captacion-plantillas.md`.

@@ -8,16 +8,20 @@ const e = precios.empresas, t = precios.trabajadores, c = sitio.condiciones, pr 
   <h2>1. Quién presta el servicio</h2>
   <p>{T.nombre} ({sitio.marca.nombre}), con NIF/CIF {T.nif} y domicilio en {T.domicilio}. Email: {T.email_legal}.</p>
 
-  <h2>2. Qué contratas</h2>
-  <p>Un programa de gestión y análisis hecho a medida (aplicación web) para tu negocio o tu puesto de trabajo, al que accedes desde el navegador o el móvil, y su mantenimiento mientras tengas la cuota activa.</p>
+  <h2>2. Quién puede contratar</h2>
+  <p>Solo contratamos con <strong>empresas y profesionales autónomos</strong>, para su actividad. No contratamos con particulares (consumidores). El programa de un trabajador por cuenta ajena lo contrata su empresa, o el propio trabajador si es autónomo.</p>
+  <p>Las plantillas gratuitas, la demo y la prueba gratuita las puede usar cualquier persona, sin contratar nada.</p>
+
+  <h2>3. Qué contratas</h2>
+  <p>Un programa de gestión y análisis hecho a medida (aplicación web) para tu negocio o para el puesto de uno de tus trabajadores, al que se accede desde el navegador o el móvil, y su mantenimiento mientras tengas la cuota activa.</p>
   <p><strong>Es una herramienta interna.</strong> No es un programa oficial: no presenta impuestos ni hace trámites con Hacienda, la Seguridad Social u otros organismos, y no sustituye a tu gestoría ni a tu programa de contabilidad, facturación o TPV. Las decisiones que tomes con la información del programa son tuyas.</p>
 
-  <h2>3. Precios</h2>
+  <h2>4. Precios</h2>
   <table>
     <thead><tr><th></th><th>Puesta en marcha (pago único)</th><th>Cuota mensual</th></tr></thead>
     <tbody>
-      <tr><td>Empresas y negocios</td><td>{e.puesta.principal} {etiquetaIva(e.puesta)} ({e.puesta.detalle})</td><td>{e.cuota.principal} {etiquetaIva(e.cuota)} ({e.cuota.detalle})</td></tr>
-      <tr><td>Trabajadores por cuenta ajena</td><td>{t.puesta.principal} {etiquetaIva(t.puesta)} ({t.puesta.detalle})</td><td>{t.cuota.principal} {etiquetaIva(t.cuota)} ({t.cuota.detalle})</td></tr>
+      <tr><td>Programa para la empresa</td><td>{e.puesta.principal} {etiquetaIva(e.puesta)} ({e.puesta.detalle})</td><td>{e.cuota.principal} {etiquetaIva(e.cuota)} ({e.cuota.detalle})</td></tr>
+      <tr><td>Programa para el puesto de un trabajador</td><td>{t.puesta.principal} {etiquetaIva(t.puesta)} ({t.puesta.detalle})</td><td>{t.cuota.principal} {etiquetaIva(t.cuota)} ({t.cuota.detalle})</td></tr>
     </tbody>
   </table>
   <p>El IVA aplicado es el {sitio.precios.iva} %. Forma de pago: {c.forma_de_pago}. La cuota se paga [POR ADELANTADO O A MES VENCIDO], cada mes.</p>
@@ -33,7 +37,7 @@ const e = precios.empresas, t = precios.trabajadores, c = sitio.condiciones, pr 
 
   {pr.activa && (
     <>
-      <h2>4. Prueba gratuita de {pr.dias} días</h2>
+      <h2>5. Prueba gratuita de {pr.dias} días</h2>
       <ul>
         <li>Es una versión básica del programa de tu sector, gratis durante {pr.dias} días naturales desde que recibes el acceso.</li>
         <li>No pedimos tarjeta ni datos de pago. {pr.al_terminar}</li>
@@ -43,16 +47,13 @@ const e = precios.empresas, t = precios.trabajadores, c = sitio.condiciones, pr 
     </>
   )}
 
-  <h2>{pr.activa ? '5' : '4'}. Duración y baja</h2>
+  <h2>{pr.activa ? '6' : '5'}. Duración y baja</h2>
   <p>{c.permanencia ? 'El servicio tiene la permanencia indicada en tu presupuesto.' : 'No hay permanencia.'} {c.baja}</p>
   <p>Antes de darte de baja puedes descargar tus datos en Excel desde tu programa. Tras la baja los conservamos {c.dias_borrado_tras_baja} días por si cambias de idea y después se borran de forma definitiva.</p>
 
-  <h2>{pr.activa ? '6' : '5'}. Desistimiento (solo consumidores)</h2>
-  <p>Si contratas como consumidor (por ejemplo, como trabajador a título personal), tienes 14 días naturales para desistir sin dar explicaciones, escribiendo a {T.email_legal}. Si nos pides expresamente que empecemos a trabajar en tu programa antes de que acaben esos 14 días, y lo entregamos completo en ese plazo, perderás el derecho de desistimiento, tal y como permite el artículo 103 de la Ley General para la Defensa de los Consumidores y Usuarios. [REVISAR CON LA GESTORÍA]</p>
-
   <h2>{pr.activa ? '7' : '6'}. Tus datos y los de tu negocio</h2>
   <p>Los datos que introduces en tu programa son tuyos. Nosotros los tratamos solo para alojar y mantener el programa, según el <a href="/encargo-del-tratamiento/">contrato de encargo del tratamiento</a>, que forma parte de estas condiciones.</p>
-  <p>Si eres trabajador por cuenta ajena y tu programa usa datos de tu empresa, eres responsable de contar con su permiso.</p>
+  <p>Si el programa es para el puesto de un trabajador, la empresa decide a qué datos accede y quién lo usa.</p>
 
   <h2>{pr.activa ? '8' : '7'}. Propiedad del programa</h2>
   <p>[DECIDIR PROPIEDAD DEL PROGRAMA] Propuesta: el cliente tiene derecho a usar su programa mientras la cuota esté activa, y {sitio.marca.nombre} conserva la propiedad del código y de las piezas comunes que usa en todos los programas. Los datos son siempre del cliente.</p>
@@ -64,5 +65,5 @@ const e = precios.empresas, t = precios.trabajadores, c = sitio.condiciones, pr 
   <p>Si cambiamos los precios o estas condiciones, te avisaremos por email con al menos 30 días de antelación. Si no estás de acuerdo, podrás darte de baja sin coste antes de que se apliquen.</p>
 
   <h2>{pr.activa ? '11' : '10'}. Ley aplicable</h2>
-  <p>Estas condiciones se rigen por la ley española. Si eres consumidor, puedes acudir a los tribunales de tu domicilio.</p>
+  <p>Estas condiciones se rigen por la ley española. Para cualquier conflicto, las partes se someten a los juzgados y tribunales de [CIUDAD DE LOS TRIBUNALES].</p>
 </Legal>
