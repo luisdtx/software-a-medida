@@ -59,7 +59,7 @@ automatica:
   # Enlace de YouTube del vídeo de demostración
   video: "[VÍDEO DEMO RESTAURACIÓN]"
   # Enlace a la prueba gratis del programa de este sector
-  prueba: "[ENLACE PRUEBA RESTAURACIÓN]"
+  prueba: "/prueba/restauracion/"
 
 faq:
   - pregunta: "¿Las plantillas son gratis de verdad?"

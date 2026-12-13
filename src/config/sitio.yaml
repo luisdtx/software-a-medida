@@ -101,6 +101,9 @@ titular:
 prueba:
   activa: true
   dias: 7
+  # Días que se guardan los datos de una prueba después de terminar (luego se borran solos).
+  # Debe coincidir con lo que dice la política de privacidad.
+  retencion_dias: 30
   al_terminar: "Al acabar la prueba no se cobra nada ni se renueva sola. Si te ha convencido, te hacemos tu programa a medida."
 
 # ---------------------------------------------------------------------

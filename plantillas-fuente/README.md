@@ -19,3 +19,7 @@ Cada plantilla:
 - Guarda los datos solo en el navegador del usuario. "Guardar copia" descarga un `.json`: es el archivo que el cliente nos envía para cargar sus datos en su programa a medida.
 - Lleva `noindex` para que Google no la enseñe sin pasar por el formulario.
 - Enlaza a `/<sector>/#programa` desde la pestaña "¿Y si esto se hiciera solo?".
+
+## Prueba gratis del programa
+
+`prueba_restauracion.py` genera el programa de prueba de restauración en `public/prueba/restauracion/index.html` (y una vista previa local en `vista-previa/`, que no se publica). Funciona con el servidor: ver `PRUEBA.md` en la raíz.
