@@ -1,0 +1,33 @@
+---
+// Lista de avisos del programa, ordenados por importancia.
+import Icono from '../ui/Icono.astro';
+import type { Nivel } from '../../data/demo';
+interface Props { titulo: string; lista: { nivel: Nivel; titulo: string; detalle: string }[] }
+const { titulo, lista } = Astro.props;
+const estilo: Record<Nivel, { icono: string; clase: string; texto: string }> = {
+  alto: { icono: 'triangle-alert', clase: 'bg-alto-fondo text-baja', texto: 'Importante' },
+  medio: { icono: 'circle-alert', clase: 'bg-medio-fondo text-medio', texto: 'Atención' },
+  ok: { icono: 'circle-check', clase: 'bg-ok-fondo text-sube', texto: 'Bien' },
+  info: { icono: 'info', clase: 'bg-arena text-gris', texto: 'Para revisar' },
+};
+---
+<div>
+  <div class="flex items-baseline justify-between gap-4">
+    <p class="text-sm font-semibold">{titulo}</p>
+    <p class="text-[0.75rem] text-gris">{lista.length} pendientes</p>
+  </div>
+  <ul class="mt-3 divide-y divide-linea/80">
+    {lista.map((a) => (
+      <li class="flex gap-3 py-2.5 first:pt-0 last:pb-0">
+        <span class:list={['mt-0.5 grid size-7 shrink-0 place-items-center rounded-lg', estilo[a.nivel].clase]}>
+          <Icono nombre={estilo[a.nivel].icono} class="size-4" />
+          <span class="sr-only">{estilo[a.nivel].texto}:</span>
+        </span>
+        <div class="min-w-0">
+          <p class="text-[0.86rem] font-semibold leading-snug">{a.titulo}</p>
+          <p class="mt-0.5 text-[0.8rem] leading-snug text-gris">{a.detalle}</p>
+        </div>
+      </li>
+    ))}
+  </ul>
+</div>

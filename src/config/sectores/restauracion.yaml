@@ -1,0 +1,73 @@
+# =====================================================================
+#  SECTOR: RESTAURACIÓN  ·  página /restauracion
+#  · estado: "publicado" → la página se ve y aparece activa en la portada.
+#            "proximamente" → sale en la portada como "Próximamente", sin página.
+#  · La palabra entre corchetes de los titulares sale en naranja.
+#  · {puesta}, {cuota} y {dias} se cambian solos por los precios y los
+#    días de prueba del archivo sitio.yaml.
+# =====================================================================
+orden: 1
+estado: "publicado"
+nombre: "Restauración"
+para_quien: "Bares, restaurantes, cafeterías, pastelerías y heladerías"
+icono: "utensils-crossed"
+
+seo:
+  titulo: "Plantillas gratis para bares y restaurantes: escandallo, mermas y más"
+  descripcion: "Calcula el coste y el margen de cada plato, tu punto de equilibrio, tus mermas y el coste de cada turno. 4 plantillas interactivas gratis para hostelería."
+
+titular: "¿Sabes cuánto ganas de verdad con cada [plato]?"
+entradilla: "Cuatro plantillas gratis para que tu bar o restaurante deje de ir a ojo: qué platos te dan dinero, cuánto tienes que vender para cubrir gastos, cuánto género se tira y cuánto te cuesta cada turno."
+
+plantillas:
+  - id: "escandallo"
+    nombre: "Escandallo de platos"
+    resumen: "El coste y el margen real de cada plato de tu carta."
+    para_que: "Sabrás qué platos te dan dinero, cuáles no y cuánto subirles el precio."
+    icono: "chef-hat"
+    enlace: "[ENLACE PLANTILLA ESCANDALLO]"
+  - id: "punto-de-equilibrio"
+    nombre: "Punto de equilibrio"
+    resumen: "Lo que tienes que vender al mes y al día para cubrir gastos."
+    para_que: "Sabrás a partir de qué día del mes empiezas a ganar dinero."
+    icono: "scale"
+    enlace: "[ENLACE PLANTILLA PUNTO DE EQUILIBRIO]"
+  - id: "mermas"
+    nombre: "Control de mermas"
+    resumen: "Lo que se tira, por producto y por motivo, en euros."
+    para_que: "Sabrás cuánto dinero acaba en la basura y cómo pedir mejor."
+    icono: "trash-2"
+    enlace: "[ENLACE PLANTILLA MERMAS]"
+  - id: "plantilla-y-cuadrante"
+    nombre: "Coste de plantilla y cuadrante"
+    resumen: "El cuadrante de la semana y lo que te cuesta cada turno."
+    para_que: "Sabrás qué turnos te cuestan más de lo que venden."
+    icono: "calendar-clock"
+    enlace: "[ENLACE PLANTILLA COSTE DE PLANTILLA]"
+
+# Bloque "Versión automática": tu programa a medida para este sector
+automatica:
+  titular: "Lo que haces a mano en la plantilla, [hecho solo]."
+  entradilla: "Tu programa hace lo mismo que las plantillas, pero sin copiar datos y adaptado a tu carta, tus proveedores y tus turnos."
+  puntos:
+    - "El coste de cada plato se actualiza solo cuando sube un ingrediente."
+    - "Te avisa cuando un plato baja de tu margen objetivo."
+    - "Ves cada día si ya has cubierto los gastos del mes."
+    - "Apuntas una merma o un albarán desde el móvil en segundos."
+    - "Cuadrante y coste de personal por turno, sin hojas sueltas."
+  # Enlace de YouTube del vídeo de demostración
+  video: "[VÍDEO DEMO RESTAURACIÓN]"
+  # Enlace a la prueba gratis del programa de este sector
+  prueba: "[ENLACE PRUEBA RESTAURACIÓN]"
+
+faq:
+  - pregunta: "¿Las plantillas son gratis de verdad?"
+    respuesta: "Sí. Solo te pedimos un email para enviártelas. No te pediremos tarjeta ni te cobraremos nada."
+  - pregunta: "¿Tengo que instalar algo?"
+    respuesta: "No. Las plantillas y el programa se abren desde el navegador, en el ordenador o en el móvil."
+  - pregunta: "¿Es un programa oficial o de contabilidad?"
+    respuesta: "No. No presenta impuestos, no hace trámites y no sustituye a tu gestoría, a tu programa de facturación ni a tu TPV. Es una herramienta interna para entender tus números y decidir mejor."
+  - pregunta: "Ya uso la plantilla. ¿Puedo pasar al programa sin empezar de cero?"
+    respuesta: "Sí. Nos mandas tu plantilla rellena y cargamos tus datos en tu programa: en pocos días lo tienes funcionando con tu carta y tus números."
+  - pregunta: "¿Qué pasa cuando acaban los {dias} días de prueba?"
+    respuesta: "Nada que no quieras: no se cobra ni se renueva solo. Si te ha convencido, te hacemos tu programa a medida por {puesta} de puesta en marcha y {cuota} al mes, sin permanencia."

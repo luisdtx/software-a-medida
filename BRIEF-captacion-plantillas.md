@@ -95,3 +95,18 @@ Oferta: "Lo que haces a mano en la plantilla, hecho solo y adaptado a tu negocio
 2. Propón la lista de cambios y **espera su OK** antes de reestructurar.
 3. Empieza por la plantilla de página de sector y `/restauracion` completa.
 4. Añade una línea en `CLAUDE.md`: *"Plan de captación y estructura: ver BRIEF-captacion-plantillas.md"*. Así lo tendrás presente en cada sesión.
+
+---
+
+## 9. Decisiones posteriores (13 de diciembre de 2026)
+
+Estas decisiones de Luis cambian o completan lo anterior. Si algo choca, manda este apartado.
+
+- **Plantillas interactivas, no Excel.** Se abren en el navegador (ordenador o móvil). Las prepara Luis aparte con Claude; cuando las tenga, Claude Code las sube a `/plantillas/<sector>/<plantilla>/` y pone su enlace en el archivo del sector (`src/config/sectores/<sector>.yaml`). Claude Code **no** crea las plantillas.
+- **Prueba gratis de 7 días.** Además de las plantillas, se regala una versión básica del programa del sector durante 7 días. Sin tarjeta y sin cobro automático. Al terminar, se ofrece el programa a medida a los precios normales (100 € + 25 €/mes; 50 € + 15 €/mes para trabajadores). La prueba es un programa aparte, como las plantillas: la web la ofrece y entrega el enlace. Los días se cambian en `sitio.yaml` (`prueba.dias`).
+- **Formulario de descarga:** además de lo del punto 5, guarda qué pide la persona (una plantilla, las 4 o la prueba).
+- **Contacto:** sin campo de teléfono. El botón de WhatsApp se mantiene, solo para mensajes escritos.
+- **Mapa de la web reducido:** portada, páginas de sector, trabajadores, contacto, gracias, 404 y legales (aviso legal, privacidad, cookies, condiciones de contratación y encargo del tratamiento). Se aplazan el blog, las páginas sueltas de empresas, ejemplos, precios y sobre nosotros, y la página de Zaragoza. Se quita la "prueba del programa real a cambio del email" que había en la portada.
+- **Cuota mensual:** incluye acceso, la nube y los ajustes del día a día. Las ampliaciones grandes (un módulo o un programa nuevo) se presupuestan antes.
+- **Palabras para buscadores y vídeos:** "plantillas gratis", "Excel gratis", "escandallo gratis"… Nunca "software gratis": el programa a medida es de pago.
+- **Proveedor de emails** (Brevo o MailerLite) y **analítica** (Umami o Plausible): se eligen en `sitio.yaml` cuando Luis decida.

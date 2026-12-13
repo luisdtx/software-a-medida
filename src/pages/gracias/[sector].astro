@@ -1,0 +1,95 @@
+---
+// Página que se ve tras pedir las plantillas o la prueba de un sector.
+// Sin programa de emails conectado: muestra los enlaces al momento.
+// Con Brevo o MailerLite: pide confirmar el email (doble confirmación).
+import { getCollection, type CollectionEntry } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import Boton from '../../components/ui/Boton.astro';
+import Icono from '../../components/ui/Icono.astro';
+import Marcado from '../../components/ui/Marcado.astro';
+import { sitio, pendiente, conDobleConfirmacion, enlaceWhatsApp } from '../../config';
+
+export async function getStaticPaths() {
+  const sectores = await getCollection('sectores', (s) => s.data.estado === 'publicado');
+  return sectores.map((s) => ({ params: { sector: s.id }, props: { s } }));
+}
+interface Props { s: CollectionEntry<'sectores'> }
+const { s } = Astro.props;
+const d = s.data;
+const recursos = [
+  ...d.plantillas.map((p) => ({ id: p.id!, nombre: p.nombre, texto: p.resumen!, icono: p.icono ?? 'file-text', enlace: p.enlace! })),
+  ...(sitio.prueba.activa
+    ? [{ id: 'prueba', nombre: `Prueba gratis del programa (${sitio.prueba.dias} días)`, texto: `Una versión básica del programa de ${d.nombre.toLowerCase()} para que veas cómo funciona.`, icono: 'timer', enlace: d.automatica!.prueba }]
+    : []),
+];
+---
+<Base titulo={`¡Hecho! Tus plantillas de ${d.nombre.toLowerCase()}`} descripcion="Gracias por pedir tus plantillas gratis." noindex
+  ctaMovil={{ texto: 'Cuéntame tu idea', href: `/contacto/?tipo=empresa&sector=${s.id}` }}>
+  <section class="contenedor max-w-4xl py-16 sm:py-24" data-gracias data-sector={s.id}>
+    {conDobleConfirmacion ? (
+      <>
+        <p class="mb-5 text-[0.95rem] font-semibold text-gris"><span class="corchete">[</span> Último paso <span class="corchete">]</span></p>
+        <h1 class="titular-xl"><Marcado texto="Revisa tu [email]." /></h1>
+        <p class="entradilla mt-6">Te acabamos de enviar un mensaje para confirmar tu dirección. En cuanto lo confirmes, te llega lo que has pedido.</p>
+        <ol class="mt-10 space-y-4">
+          {['Abre el email que te hemos enviado.', 'Pulsa el botón «Confirmar».', 'Te llegan tus plantillas al momento.'].map((t, i) => (
+            <li class="flex items-center gap-4 rounded-2xl border border-linea bg-white p-5">
+              <span class="cifras text-xl font-extrabold"><span class="corchete">[</span>{i + 1}<span class="corchete">]</span></span>{t}
+            </li>
+          ))}
+        </ol>
+        <p class="mt-6 text-gris">¿No lo ves? Mira en «Promociones» o en «Spam». Si en unos minutos no ha llegado, escríbenos a {sitio.contacto.email}.</p>
+      </>
+    ) : (
+      <>
+        <p class="mb-5 text-[0.95rem] font-semibold text-gris"><span class="corchete">[</span> Gracias <span class="corchete">]</span></p>
+        <h1 class="titular-xl"><Marcado texto="Aquí tienes lo que has [pedido]." /></h1>
+        <p class="entradilla mt-6">Guarda esta página en favoritos para volver cuando quieras. Te llevas también el resto del kit: es todo gratis.</p>
+        <ul class="mt-10 grid gap-3">
+          {recursos.map((r) => (
+            <li data-recurso-item={r.id} class="flex flex-wrap items-center gap-4 rounded-2xl border border-linea bg-white p-5 data-[elegido]:border-tinta data-[elegido]:shadow-ventana sm:flex-nowrap">
+              <span class="grid size-11 shrink-0 place-items-center rounded-xl bg-arena"><Icono nombre={r.icono} class="size-5" /></span>
+              <span class="min-w-0 flex-1">
+                <span class="block font-semibold">{r.nombre} <span class="ml-1 hidden rounded-full bg-naranja px-2 py-0.5 align-middle text-[0.72rem] font-semibold text-tinta" data-etiqueta-elegido>Lo que has pedido</span></span>
+                <span class="block text-[0.92rem] text-gris">{r.texto}</span>
+              </span>
+              {pendiente(r.enlace)
+                ? <span class="rounded-xl border-2 border-dashed border-linea px-4 py-2.5 text-sm font-semibold text-gris">{r.enlace}</span>
+                : <Boton href={r.enlace} tam="peque" icono="arrow-up-right" externo>Abrir</Boton>}
+            </li>
+          ))}
+        </ul>
+      </>
+    )}
+
+    <div class="mt-14 rounded-tarjeta bg-tinta p-7 text-crema sm:p-10">
+      <h2 class="titular-m">¿Y si se hiciera <Marcado texto="[solo]" />?</h2>
+      <p class="mt-4 max-w-2xl text-[#d9d1c5]">Cuando quieras dejar de copiar datos a mano, mándanos tu plantilla rellena: en pocos días tienes tu programa a medida, con todos tus datos.</p>
+      <div class="mt-8 flex flex-wrap gap-3">
+        <Boton href={`/contacto/?tipo=empresa&sector=${s.id}`} icono="arrow-right">Cuéntame tu idea</Boton>
+        <Boton href={enlaceWhatsApp()} variante="claro" icono="whatsapp">WhatsApp</Boton>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<script>
+  import { medir } from '../../scripts/medir';
+  const caja = document.querySelector<HTMLElement>('[data-gracias]');
+  let pedido: { recurso?: string; comercial?: boolean; utm_content?: string; utm_source?: string } = {};
+  try { pedido = JSON.parse(sessionStorage.getItem('descarga') ?? '{}'); } catch {}
+  if (caja && pedido.recurso) {
+    const ids = pedido.recurso === 'todas' ? [] : [pedido.recurso];
+    ids.forEach((id) => {
+      const li = caja.querySelector<HTMLElement>(`[data-recurso-item="${id}"]`);
+      if (!li) return;
+      li.dataset.elegido = '';
+      li.querySelector('[data-etiqueta-elegido]')?.classList.remove('hidden');
+      li.parentElement?.prepend(li);
+    });
+    const datos = { sector: caja.dataset.sector ?? '', recurso: pedido.recurso, origen: pedido.utm_source || 'directo', video: pedido.utm_content || '-' };
+    medir('Descarga', datos);
+    if (pedido.comercial) medir('Alta con consentimiento', datos);
+    sessionStorage.removeItem('descarga'); // para no contarla dos veces
+  }
+</script>

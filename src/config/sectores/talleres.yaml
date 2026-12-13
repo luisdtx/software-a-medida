@@ -1,0 +1,12 @@
+# SECTOR: Talleres · Próximamente. Cuando esté listo, Claude completa este
+# archivo (textos, plantillas, preguntas) y cambia el estado a "publicado".
+orden: 3
+estado: "proximamente"
+nombre: "Talleres"
+para_quien: "Talleres mecánicos, de chapa y de neumáticos"
+icono: "wrench"
+plantillas:
+  - nombre: "Coste real de la hora de taller"
+  - nombre: "Rentabilidad por reparación"
+  - nombre: "Stock de recambios y neumáticos"
+  - nombre: "Aviso de próximas revisiones"

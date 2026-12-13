@@ -1,0 +1,12 @@
+# SECTOR: Transporte · Próximamente. Cuando esté listo, Claude completa este
+# archivo (textos, plantillas, preguntas) y cambia el estado a "publicado".
+orden: 6
+estado: "proximamente"
+nombre: "Transporte"
+para_quien: "Autónomos y pequeñas flotas"
+icono: "truck"
+plantillas:
+  - nombre: "Coste real por km y por hora"
+  - nombre: "Rentabilidad por cliente o ruta"
+  - nombre: "Mantenimientos, ITV y tacógrafo"
+  - nombre: "Control de gasoil"

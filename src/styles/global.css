@@ -38,6 +38,14 @@
   --color-rejilla: #ede7dd;
   --color-sube: #1d6b3a;
   --color-baja: #b3261e;
+  --color-dato-3: #00a383;
+  --color-dato-4: #e0a100;
+  --color-dato-5: #7a5ad9;
+  /* Etiquetas de estado (fondo claro + texto oscuro, contraste mínimo 5:1) */
+  --color-alto-fondo: #fbeae8;
+  --color-medio: #8a5300;
+  --color-medio-fondo: #fdf2dc;
+  --color-ok-fondo: #e6f2ea;
 
   --font-sans: "Inter", "Inter Respaldo", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
 

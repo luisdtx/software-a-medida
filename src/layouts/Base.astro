@@ -15,11 +15,12 @@ interface Props {
   datosEstructurados?: object[];
   tituloCompleto?: boolean;  // true = no añadir " | Software a Medida"
   ocultarIdea?: boolean;     // oculta el botón "Cuéntame tu idea" de la barra móvil
+  ctaMovil?: { texto: string; href: string }; // cambia el botón principal de la barra móvil
   tipo?: 'website' | 'article';
 }
 const {
   titulo, descripcion, imagen = '/og/predeterminada.png', noindex = false,
-  datosEstructurados = [], tituloCompleto = false, ocultarIdea = false, tipo = 'website',
+  datosEstructurados = [], tituloCompleto = false, ocultarIdea = false, ctaMovil, tipo = 'website',
 } = Astro.props;
 const tituloFinal = tituloCompleto ? titulo : `${titulo} | ${sitio.marca.nombre}`;
 const canonica = new URL(Astro.url.pathname, Astro.site).href;
@@ -65,6 +66,6 @@ const imagenAbs = new URL(imagen, Astro.site).href;
     <slot />
   </main>
   <Pie />
-  <BarraMovil ocultarIdea={ocultarIdea} />
+  <BarraMovil ocultarIdea={ocultarIdea} cta={ctaMovil} />
 </body>
 </html>

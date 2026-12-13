@@ -1,0 +1,44 @@
+---
+// Vídeo de YouTube que NO se carga hasta que la persona pulsa (sin cookies ni
+// conexiones a Google antes de tiempo). Si el enlace está pendiente, se ve un hueco marcado.
+import Icono from './Icono.astro';
+import { pendiente } from '../../config';
+interface Props { url: string; titulo: string; class?: string }
+const { url, titulo, class: clase } = Astro.props;
+const falta = pendiente(url) || !url;
+const id = falta ? '' : (url.match(/(?:youtu\.be\/|v=|shorts\/|embed\/)([\w-]{11})/)?.[1] ?? url.trim());
+const vertical = /shorts\//.test(url);
+---
+<div class:list={['relative overflow-hidden rounded-2xl bg-tinta text-crema', vertical ? 'mx-auto aspect-[9/16] max-w-xs' : 'aspect-video', clase]}>
+  {falta ? (
+    <div class="absolute inset-0 grid place-items-center p-6 text-center">
+      <div>
+        <span class="mx-auto grid size-14 place-items-center rounded-full border-2 border-crema/30"><Icono nombre="play" class="size-6" /></span>
+        <p class="mt-4 font-semibold">{url || '[VÍDEO]'}</p>
+        <p class="mt-1 text-sm text-[#c9c0b3]">Aquí irá el vídeo de demostración.</p>
+      </div>
+    </div>
+  ) : (
+    <button type="button" data-video={id} data-titulo={titulo}
+      class="group absolute inset-0 grid place-items-center p-6 text-center">
+      <span>
+        <span class="mx-auto grid size-16 place-items-center rounded-full bg-naranja text-tinta transition-transform group-hover:scale-105"><Icono nombre="play" class="size-7" /></span>
+        <span class="mt-4 block font-semibold">{titulo}</span>
+        <span class="mt-1 block text-sm text-[#c9c0b3]">Al pulsar, el vídeo se carga desde YouTube.</span>
+      </span>
+    </button>
+  )}
+</div>
+
+<script>
+  document.querySelectorAll<HTMLButtonElement>('[data-video]').forEach((b) => {
+    b.addEventListener('click', () => {
+      const f = document.createElement('iframe');
+      f.src = `https://www.youtube-nocookie.com/embed/${b.dataset.video}?autoplay=1&rel=0`;
+      f.title = b.dataset.titulo ?? 'Vídeo';
+      f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+      f.className = 'absolute inset-0 size-full';
+      b.replaceWith(f);
+    });
+  });
+</script>

@@ -1,16 +1,17 @@
 ---
-// Barra fija abajo en móvil y tableta: "Cuéntame tu idea" + WhatsApp siempre a mano
+// Barra fija abajo en móvil y tableta: botón principal + WhatsApp siempre a mano.
+// Por defecto "Cuéntame tu idea"; en las páginas de sector, "Plantillas gratis".
 import Icono from '../ui/Icono.astro';
 import { enlaceWhatsApp } from '../../config';
-interface Props { ocultarIdea?: boolean }
-const { ocultarIdea = false } = Astro.props;
+interface Props { ocultarIdea?: boolean; cta?: { texto: string; href: string } }
+const { ocultarIdea = false, cta = { texto: 'Cuéntame tu idea', href: '/contacto/' } } = Astro.props;
 ---
 <div class="fixed inset-x-0 bottom-0 z-40 border-t border-linea bg-crema/95 backdrop-blur-md lg:hidden"
   style="padding-bottom: env(safe-area-inset-bottom)">
   <div class="contenedor flex gap-2 py-2.5">
     {!ocultarIdea && (
-      <a href="/contacto/" class="inline-flex min-h-12 flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl bg-naranja px-3 font-semibold text-tinta shadow-[inset_0_-2px_0_rgb(0_0_0/0.12)]">
-        Cuéntame tu idea <Icono nombre="arrow-right" class="size-[1.1em] max-[360px]:hidden" />
+      <a href={cta.href} class="inline-flex min-h-12 flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl bg-naranja px-3 font-semibold text-tinta shadow-[inset_0_-2px_0_rgb(0_0_0/0.12)]">
+        {cta.texto} <Icono nombre="arrow-right" class="size-[1.1em] max-[360px]:hidden" />
       </a>
     )}
     <a href={enlaceWhatsApp()} target="_blank" rel="noopener"

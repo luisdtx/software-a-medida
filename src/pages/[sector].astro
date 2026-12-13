@@ -1,0 +1,223 @@
+---
+// Plantilla de página de sector (igual para todos). Solo se crean las páginas de los
+// sectores con estado "publicado" en src/config/sectores/. Hoy: /restauracion
+import { getCollection, type CollectionEntry } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import Encabezado from '../components/ui/Encabezado.astro';
+import Marcado from '../components/ui/Marcado.astro';
+import Boton from '../components/ui/Boton.astro';
+import Icono from '../components/ui/Icono.astro';
+import Video from '../components/ui/Video.astro';
+import AppDemo from '../components/app/AppDemo.astro';
+import FormDescarga from '../components/sector/FormDescarga.astro';
+import Faq from '../components/secciones/Faq.astro';
+import CtaFinal from '../components/secciones/CtaFinal.astro';
+import { sitio, precios, etiquetaIva, rellenar, enlaceWhatsApp } from '../config';
+import { demoPorId } from '../data/demo';
+import { faqPage, migas, servicio } from '../lib/schema';
+
+export async function getStaticPaths() {
+  const sectores = await getCollection('sectores', (s) => s.data.estado === 'publicado');
+  return sectores.map((s) => ({ params: { sector: s.id }, props: { s } }));
+}
+interface Props { s: CollectionEntry<'sectores'> }
+const { s } = Astro.props;
+const d = s.data;
+const auto = d.automatica!;
+const faq = d.faq!.map((p, i) => ({ id: `faq-${i + 1}`, grupo: d.nombre, pregunta: rellenar(p.pregunta), respuesta: rellenar(p.respuesta) }));
+const demo = demoPorId(s.id);
+const e = precios.empresas;
+const dias = sitio.prueba.dias;
+---
+<Base titulo={d.seo!.titulo} descripcion={d.seo!.descripcion} tituloCompleto
+  ctaMovil={{ texto: 'Plantillas gratis', href: '#descarga' }}
+  datosEstructurados={[migas([{ nombre: d.nombre, ruta: `/${s.id}/` }]), faqPage(faq), servicio()]}>
+
+  <!-- Cabecera: el problema del sector, en sus palabras -->
+  <section class="relative overflow-hidden" aria-labelledby="titular">
+    <div class="contenedor grid items-center gap-12 pb-16 pt-10 sm:pt-14 lg:grid-cols-[1.1fr_0.9fr] lg:gap-16 lg:pb-24 lg:pt-20">
+      <div>
+        <p class="mb-5 text-[0.95rem] font-semibold text-gris">
+          <span class="corchete" aria-hidden="true">[</span> Plantillas gratis · {d.nombre} <span class="corchete" aria-hidden="true">]</span>
+        </p>
+        <h1 id="titular" class="titular-xl"><Marcado texto={d.titular!} /></h1>
+        <p class="entradilla mt-6 max-w-xl">{d.entradilla}</p>
+        <div class="mt-9 grid gap-3 sm:flex sm:flex-wrap">
+          <Boton href="#descarga" tam="grande" icono="arrow-right">Quiero las plantillas gratis</Boton>
+          <Boton href="#programa" variante="secundario" tam="grande">Ver el programa</Boton>
+        </div>
+        <ul class="mt-7 flex flex-wrap gap-x-5 gap-y-2 text-[0.95rem] text-gris">
+          <li class="flex items-center gap-1.5"><Icono nombre="check" class="size-4 text-naranja-tinta" />Gratis, sin tarjeta</li>
+          <li class="flex items-center gap-1.5"><Icono nombre="check" class="size-4 text-naranja-tinta" />Se abren en el navegador</li>
+          <li class="flex items-center gap-1.5"><Icono nombre="check" class="size-4 text-naranja-tinta" />Para {d.para_quien.toLowerCase()}</li>
+        </ul>
+      </div>
+
+      <!-- Tu kit gratis -->
+      <div class="rounded-tarjeta border border-linea bg-white p-5 shadow-ventana sm:p-7">
+        <div class="flex items-center justify-between gap-4">
+          <p class="font-bold">Tu kit gratis de {d.nombre.toLowerCase()}</p>
+          <span class="rounded-full bg-ok-fondo px-2.5 py-1 text-[0.75rem] font-semibold text-sube">4 plantillas · 0 €</span>
+        </div>
+        <ul class="mt-5 divide-y divide-linea">
+          {d.plantillas.map((p) => (
+            <li class="flex items-center gap-3.5 py-3.5 first:pt-0 last:pb-0">
+              <span class="grid size-10 shrink-0 place-items-center rounded-xl bg-arena"><Icono nombre={p.icono ?? 'file-text'} class="size-5" /></span>
+              <span class="min-w-0">
+                <span class="block font-semibold leading-snug">{p.nombre}</span>
+                <span class="block text-[0.88rem] leading-snug text-gris">{p.resumen}</span>
+              </span>
+            </li>
+          ))}
+        </ul>
+        {sitio.prueba.activa && (
+          <p class="mt-5 flex items-center gap-2.5 rounded-xl bg-crema px-4 py-3 text-[0.9rem]">
+            <Icono nombre="gift" class="size-5 shrink-0 text-naranja-tinta" />
+            <span><strong class="font-semibold">Y además:</strong> prueba gratis del programa durante {dias} días.</span>
+          </p>
+        )}
+      </div>
+    </div>
+  </section>
+
+  <!-- Las 4 plantillas -->
+  <section class="bg-white" aria-labelledby="plantillas">
+    <div class="contenedor py-20 lg:py-28">
+      <Encabezado etiqueta="Las plantillas" id="plantillas">
+        Cuatro plantillas para dejar de ir <Marcado texto="[a ojo]" />.
+        <Fragment slot="entradilla">Interactivas: escribes tus datos y ves el resultado al momento, desde el ordenador o el móvil. Elige una o llévate las cuatro.</Fragment>
+      </Encabezado>
+      <ul class="mt-12 grid gap-4 sm:grid-cols-2">
+        {d.plantillas.map((p, i) => (
+          <li class="flex flex-col rounded-tarjeta border border-linea bg-crema p-6 sm:p-8">
+            <div class="flex items-center justify-between">
+              <span class="grid size-12 place-items-center rounded-xl bg-white"><Icono nombre={p.icono ?? 'file-text'} class="size-6" /></span>
+              <span class="cifras text-sm font-semibold text-gris">[{i + 1}]</span>
+            </div>
+            <h3 class="mt-6 text-xl font-extrabold tracking-tight">{p.nombre}</h3>
+            <p class="mt-2">{p.resumen}</p>
+            <p class="mt-3 text-gris"><strong class="font-semibold text-tinta">Para qué te sirve:</strong> {p.para_que}</p>
+            <div class="mt-auto pt-6">
+              <Boton href="#descarga" variante="secundario" tam="peque" icono="arrow-right" data-recurso={p.id}>La quiero gratis</Boton>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <!-- Formulario de descarga -->
+  <section id="descarga" class="scroll-mt-20 bg-tinta text-crema" aria-labelledby="descarga-titulo">
+    <div class="contenedor grid gap-12 py-20 lg:grid-cols-[0.9fr_1.1fr] lg:gap-16 lg:py-28">
+      <div>
+        <Encabezado etiqueta="Gratis" id="descarga-titulo" oscuro>
+          Recíbelas en tu <Marcado texto="[email]" />.
+          <Fragment slot="entradilla">Dinos dónde te las enviamos. Sin tarjeta, sin llamadas y sin letra pequeña.</Fragment>
+        </Encabezado>
+        <ul class="mt-10 space-y-4 text-[#d9d1c5]">
+          <li class="flex gap-3"><Icono nombre="check" class="mt-1 size-5 shrink-0 text-naranja" /><span>Las 4 plantillas de {d.nombre.toLowerCase()}, o solo la que te interese.</span></li>
+          {sitio.prueba.activa && <li class="flex gap-3"><Icono nombre="check" class="mt-1 size-5 shrink-0 text-naranja" /><span>Si lo prefieres, la prueba gratis del programa durante {dias} días.</span></li>}
+          <li class="flex gap-3"><Icono nombre="check" class="mt-1 size-5 shrink-0 text-naranja" /><span>Y cuando quieras el programa, nos mandas tu plantilla rellena: <strong class="font-semibold text-crema">en pocos días lo tienes funcionando con todos tus datos.</strong></span></li>
+        </ul>
+      </div>
+      <div class="rounded-tarjeta bg-crema p-6 text-tinta sm:p-9">
+        <FormDescarga sector={s.id} nombreSector={d.nombre} plantillas={d.plantillas} />
+      </div>
+    </div>
+  </section>
+
+  <!-- Versión automática -->
+  <section id="programa" class="scroll-mt-20" aria-labelledby="programa-titulo">
+    <div class="contenedor py-20 lg:py-28">
+      <div class="grid gap-10 lg:grid-cols-[1fr_0.8fr] lg:items-end">
+        <Encabezado etiqueta="La versión automática" id="programa-titulo">
+          <Marcado texto={auto.titular} />
+          <Fragment slot="entradilla">{auto.entradilla}</Fragment>
+        </Encabezado>
+        <ul class="space-y-3">
+          {auto.puntos.map((p) => <li class="flex gap-3"><Icono nombre="check" class="mt-1 size-5 shrink-0 text-naranja-tinta" /><span>{p}</span></li>)}
+        </ul>
+      </div>
+
+      {demo && (
+        <div class="mt-12">
+          <AppDemo sector={demo} id={`app-${s.id}`} />
+          <p class="mt-4 text-[0.92rem] text-gris">Pulsa cada módulo del menú: son las mismas cuatro plantillas, pero hechas solas. Ejemplo con datos ficticios.</p>
+        </div>
+      )}
+
+      <div class="mt-16 grid grid-cols-1 gap-4 lg:grid-cols-3">
+        <div class="lg:col-span-1">
+          <Video url={auto.video} titulo={`Así funciona el programa para ${d.nombre.toLowerCase()}`} class="lg:aspect-auto lg:h-full lg:min-h-80" />
+        </div>
+        {sitio.prueba.activa && (
+          <div class="flex flex-col rounded-tarjeta border border-linea bg-white p-7 sm:p-8">
+            <span class="grid size-12 place-items-center rounded-xl bg-arena"><Icono nombre="timer" class="size-6" /></span>
+            <h3 class="mt-6 text-2xl font-extrabold tracking-tight">Pruébalo gratis {dias} días</h3>
+            <p class="mt-3 text-gris">Una versión básica del programa de {d.nombre.toLowerCase()}, para que veas cómo funciona antes de decidir. Sin tarjeta y sin compromiso.</p>
+            <p class="mt-3 text-[0.92rem] text-gris">{sitio.prueba.al_terminar}</p>
+            <div class="mt-auto pt-7">
+              <Boton href="#descarga" icono="arrow-right" data-recurso="prueba">Quiero la prueba gratis</Boton>
+            </div>
+          </div>
+        )}
+        <div class="flex flex-col rounded-tarjeta bg-tinta p-7 text-crema sm:p-8">
+          <span class="grid size-12 place-items-center rounded-xl bg-white/10"><Icono nombre="sparkles" class="size-6" /></span>
+          <h3 class="mt-6 text-2xl font-extrabold tracking-tight">Tu programa a medida</h3>
+          <p class="mt-4 flex flex-wrap items-baseline gap-x-2">
+            <span class="cifras text-4xl font-extrabold tracking-tight">{e.puesta.principal}</span>
+            <span class="text-[#c9c0b3]">puesta en marcha {etiquetaIva(e.puesta)}</span>
+          </p>
+          <p class="mt-1 flex flex-wrap items-baseline gap-x-2">
+            <span class="cifras text-2xl font-extrabold">+ {e.cuota.principal}/mes</span>
+            <span class="text-[#c9c0b3]">{etiquetaIva(e.cuota)} · sin permanencia</span>
+          </p>
+          <p class="mt-4 text-[0.95rem] text-[#d9d1c5]">Mándanos tu plantilla y en pocos días tienes tu programa con todos tus datos, adaptado a cómo trabajas.</p>
+          <div class="mt-auto flex flex-wrap gap-3 pt-7">
+            <Boton href={`/contacto/?tipo=empresa&sector=${s.id}`} icono="arrow-right">Cuéntame tu idea</Boton>
+          </div>
+        </div>
+      </div>
+
+      <p class="mt-6 flex gap-3 rounded-xl border border-linea bg-white p-4 text-[0.92rem] text-gris sm:items-center">
+        <Icono nombre="shield-check" class="mt-0.5 size-5 shrink-0 text-tinta sm:mt-0" />
+        <span><strong class="font-semibold text-tinta">No es un programa oficial ni de contabilidad.</strong> No presenta impuestos, no hace trámites y no sustituye a tu gestoría, a tu programa de facturación ni a tu TPV. Es una herramienta interna para entender tus números y decidir mejor.</span>
+      </p>
+    </div>
+  </section>
+
+  <!-- Del papel al programa -->
+  <section class="bg-arena" aria-labelledby="pasos">
+    <div class="contenedor py-20 lg:py-28">
+      <Encabezado etiqueta="Cómo funciona" id="pasos">
+        De la plantilla a tu programa, <Marcado texto="[sin empezar de cero]" />.
+      </Encabezado>
+      <ol class="mt-12 grid gap-4 md:grid-cols-3">
+        {[
+          { t: 'Usa las plantillas', x: 'Descárgalas gratis y rellénalas con tus datos. Ya sabrás más de tu negocio que la mayoría.' },
+          { t: `Prueba el programa ${dias} días`, x: 'Mira cómo sería hacerlo todo solo, sin copiar datos ni hacer cuentas.' },
+          { t: 'Mándanos tu plantilla', x: 'Cargamos tus datos y lo adaptamos a cómo trabajas. En pocos días lo tienes funcionando.' },
+        ].map((p, i) => (
+          <li class="rounded-tarjeta bg-white p-7 sm:p-8">
+            <span class="cifras text-2xl font-extrabold"><span class="corchete">[</span>{i + 1}<span class="corchete">]</span></span>
+            <h3 class="mt-5 text-xl font-extrabold tracking-tight">{p.t}</h3>
+            <p class="mt-2 text-gris">{p.x}</p>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <!-- Preguntas frecuentes -->
+  <section aria-labelledby="faq">
+    <div class="contenedor grid gap-10 py-20 lg:grid-cols-[0.8fr_1.2fr] lg:gap-16 lg:py-28">
+      <Encabezado etiqueta="Dudas" id="faq">
+        Preguntas <Marcado texto="[frecuentes]" />
+        <Fragment slot="entradilla">¿No ves la tuya? <a href={enlaceWhatsApp()} class="enlace" target="_blank" rel="noopener">Escríbenos por WhatsApp</a> o desde el <a href="/contacto/" class="enlace">formulario de contacto</a>.</Fragment>
+      </Encabezado>
+      <Faq lista={faq} />
+    </div>
+  </section>
+
+  <CtaFinal frase="¿Lo quieres hecho a tu [medida]?" texto={`Cuéntanos cómo trabajas y qué te gustaría saber de tu negocio. Te respondemos ${sitio.contacto.plazo_respuesta} con una primera idea de tu programa. Sin compromiso.`} />
+</Base>

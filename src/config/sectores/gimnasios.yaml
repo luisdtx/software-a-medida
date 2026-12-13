@@ -1,0 +1,12 @@
+# SECTOR: Gimnasios · Próximamente. Cuando esté listo, Claude completa este
+# archivo (textos, plantillas, preguntas) y cambia el estado a "publicado".
+orden: 7
+estado: "proximamente"
+nombre: "Gimnasios"
+para_quien: "Gimnasios, boxes y centros deportivos"
+icono: "dumbbell"
+plantillas:
+  - nombre: "Socios, altas y bajas"
+  - nombre: "Rentabilidad por clase"
+  - nombre: "Gastos fijos y punto de equilibrio"
+  - nombre: "Cuadrante de monitores"

@@ -6,11 +6,9 @@ import Logo from '../components/marca/Logo.astro';
 import Boton from '../components/ui/Boton.astro';
 import Br from '../components/ui/Br.astro';
 import Encabezado from '../components/ui/Encabezado.astro';
-import Kpi from '../components/app/Kpi.astro';
-import Barras from '../components/app/Barras.astro';
-import Linea from '../components/app/Linea.astro';
-import VentanaApp from '../components/app/VentanaApp.astro';
-import { sectoresDemo, MESES } from '../data/demo';
+import AppDemo from '../components/app/AppDemo.astro';
+import Estado from '../components/app/Estado.astro';
+import { demoPorId } from '../data/demo';
 import { enlaceWhatsApp, precios, sitio } from '../config';
 
 const colores = [
@@ -23,7 +21,6 @@ const colores = [
   ['Naranja tinta', '#B93A06', 'Enlaces', 'bg-naranja-tinta'],
   ['Azul de datos', '#2D6FB0', 'Segunda serie en gráficas', 'bg-dato-2'],
 ];
-const t = sectoresDemo[2];
 ---
 <Base titulo="Guía de estilo" descripcion="Guía de estilo interna de Software a Medida." noindex>
   <section class="contenedor py-16 lg:py-24">
@@ -67,24 +64,21 @@ const t = sectoresDemo[2];
     <h2 class="titular-m mt-20">Botones</h2>
     <div class="mt-6 flex flex-wrap items-center gap-3 rounded-tarjeta border border-linea bg-white p-6 sm:p-10">
       <Boton href="/contacto/" icono="arrow-right">Cuéntame tu idea</Boton>
-      <Boton href="/demo/" variante="secundario">Ver un ejemplo</Boton>
+      <Boton href="/#demo" variante="secundario">Ver un ejemplo</Boton>
       <Boton href={enlaceWhatsApp()} variante="whatsapp">Escríbeme por WhatsApp</Boton>
-      <Boton href="/precios/" variante="texto">Ver precios</Boton>
+      <Boton href="/#precios" variante="texto">Ver precios</Boton>
     </div>
     <div class="mt-3 flex flex-wrap items-center gap-3 rounded-tarjeta bg-tinta p-6 sm:p-10">
       <Boton href="/contacto/" icono="arrow-right">Cuéntame tu idea</Boton>
-      <Boton href="/demo/" variante="claro">Ver un ejemplo</Boton>
+      <Boton href="/#demo" variante="claro">Ver un ejemplo</Boton>
     </div>
 
     <h2 class="titular-m mt-20">Pantallas de ejemplo</h2>
     <p class="mt-2 text-gris">Siempre marcadas como «Ejemplo · datos ficticios».</p>
-    <div class="mt-6 grid gap-3 sm:grid-cols-3">
-      {t.kpis.map((k) => <Kpi {...k} />)}
+    <div class="mt-6 flex flex-wrap gap-2">
+      <Estado nivel="ok">Rentable</Estado><Estado nivel="medio">Margen bajo</Estado><Estado nivel="alto">Pierde dinero</Estado><Estado nivel="info">Vigilar</Estado>
     </div>
-    <div class="mt-6 grid gap-6 lg:grid-cols-2">
-      <VentanaApp seccion="Flota"><Barras titulo={t.barras.titulo} datos={t.barras.datos} formato="eur" nota={t.barras.nota} /></VentanaApp>
-      <VentanaApp seccion="Flota"><Linea titulo={t.linea.titulo} etiquetas={MESES} valores={t.linea.valores} formato="eur" referencia={t.linea.referencia} /></VentanaApp>
-    </div>
+    <AppDemo sector={demoPorId('transporte')!} id="estilo-demo" class="mt-6" />
 
     <h2 class="titular-m mt-20">Precios (desde el archivo de configuración)</h2>
     <ul class="mt-6 space-y-1 text-gris">

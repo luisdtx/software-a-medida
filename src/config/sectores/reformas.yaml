@@ -1,0 +1,12 @@
+# SECTOR: Construcción y reformas · Próximamente. Cuando esté listo, Claude completa este
+# archivo (textos, plantillas, preguntas) y cambia el estado a "publicado".
+orden: 2
+estado: "proximamente"
+nombre: "Construcción y reformas"
+para_quien: "Empresas de reformas, construcción y oficios"
+icono: "hard-hat"
+plantillas:
+  - nombre: "Presupuesto frente a coste real por obra"
+  - nombre: "Horas y materiales por obra"
+  - nombre: "Cobros pendientes"
+  - nombre: "Calculadora de presupuestos por m²"

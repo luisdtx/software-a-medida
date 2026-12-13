@@ -75,3 +75,14 @@ export function migas(items: { nombre: string; ruta: string }[]) {
     })),
   };
 }
+
+export function faqPage(lista: { pregunta: string; respuesta: string }[]) {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: lista.map((p) => ({
+      '@type': 'Question', name: p.pregunta,
+      acceptedAnswer: { '@type': 'Answer', text: p.respuesta },
+    })),
+  };
+}

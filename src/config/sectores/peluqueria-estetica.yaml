@@ -1,0 +1,12 @@
+# SECTOR: Peluquería y estética · Próximamente. Cuando esté listo, Claude completa este
+# archivo (textos, plantillas, preguntas) y cambia el estado a "publicado".
+orden: 4
+estado: "proximamente"
+nombre: "Peluquería y estética"
+para_quien: "Peluquerías, barberías y centros de estética"
+icono: "scissors"
+plantillas:
+  - nombre: "Rentabilidad por servicio"
+  - nombre: "Ocupación de agenda y huecos"
+  - nombre: "Comisiones del personal"
+  - nombre: "Control de producto y bonos"

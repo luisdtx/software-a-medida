@@ -1,0 +1,8 @@
+---
+// Escribe un texto de la configuración resaltando entre corchetes naranjas lo que va
+// entre [corchetes]. Ej.: "¿Sabes cuánto ganas con cada [plato]?"
+import Br from './Br.astro';
+interface Props { texto: string }
+const partes = Astro.props.texto.split(/(\[[^\]]+\])/).filter(Boolean);
+---
+{partes.map((p) => (p.startsWith('[') && p.endsWith(']') ? <Br>{p.slice(1, -1)}</Br> : p))}

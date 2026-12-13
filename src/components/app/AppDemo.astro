@@ -1,0 +1,78 @@
+---
+// Programa de ejemplo completo: barra superior, menú de módulos y pantallas.
+// Los módulos con pantalla se pueden abrir; el resto se ven en el menú como en un programa real.
+import Icono from '../ui/Icono.astro';
+import VistaDemo from './VistaDemo.astro';
+import { PERIODO, type SectorDemo } from '../../data/demo';
+interface Props { sector: SectorDemo; id: string; inicial?: string; class?: string }
+const { sector, id, inicial, class: clase } = Astro.props;
+const conVista = sector.modulos.filter((m) => m.vista);
+const ini = conVista.find((m) => m.id === inicial)?.id ?? conVista[0].id;
+const general = [
+  { n: 'Ventas', i: 'chart-line' }, { n: 'Compras', i: 'shopping-cart' }, { n: 'Informes', i: 'file-text' }, { n: 'Ajustes', i: 'sliders-horizontal' },
+];
+---
+<figure class:list={['overflow-hidden rounded-[1.25rem] border border-linea bg-white text-left shadow-ventana', clase]}>
+  <div class="flex h-14 items-center gap-3 border-b border-linea bg-white px-3 sm:px-4">
+    <div class="flex min-w-0 items-center gap-2 lg:w-[12.25rem] lg:shrink-0">
+      <img src="/marca/icono.svg" alt="" width="26" height="26" class="size-[26px] shrink-0 rounded-[6px]" />
+      <span class="truncate text-sm font-semibold">{sector.empresa}</span>
+      <Icono nombre="chevron-down" class="size-3.5 shrink-0 text-gris max-sm:hidden" />
+    </div>
+    <div class="hidden h-9 max-w-xs flex-1 items-center gap-2 rounded-lg border border-linea bg-[#fbf9f6] px-3 text-[0.82rem] text-gris md:flex" aria-hidden="true">
+      <Icono nombre="search" class="size-4" />{sector.buscar}
+    </div>
+    <div class="ml-auto flex shrink-0 items-center gap-2">
+      <span class="rounded-full border border-linea bg-crema px-2.5 py-1 text-[0.72rem] font-semibold text-gris sm:text-[0.75rem]">Ejemplo · datos ficticios</span>
+      <span class="hidden h-9 items-center gap-1.5 rounded-lg border border-linea px-3 text-[0.82rem] font-medium xl:inline-flex" aria-hidden="true">
+        <Icono nombre="calendar" class="size-4 text-gris" />{PERIODO}
+      </span>
+      <span class="relative hidden size-9 place-items-center rounded-lg border border-linea sm:grid" aria-hidden="true">
+        <Icono nombre="bell" class="size-4" />
+        <span class="absolute -right-1 -top-1 grid size-4 place-items-center rounded-full bg-naranja text-[0.62rem] font-bold text-tinta">{sector.avisos}</span>
+      </span>
+      <span class="hidden size-9 place-items-center rounded-full bg-tinta text-[0.72rem] font-bold text-crema sm:grid" aria-hidden="true">TU</span>
+    </div>
+  </div>
+
+  <div class="lg:grid lg:grid-cols-[13.75rem_1fr]">
+    <div class="border-b border-linea bg-[#fbf9f6] lg:border-b-0 lg:border-r lg:px-3 lg:py-4">
+      <p class="hidden px-3 pb-2 text-[0.7rem] font-semibold uppercase tracking-wider text-gris lg:block">Módulos</p>
+      <div role="tablist" aria-label={`Módulos del programa de ejemplo para ${sector.nombre.toLowerCase()}`} data-pestanas
+        class="flex gap-1 overflow-x-auto px-3 py-2 [scrollbar-width:none] lg:flex-col lg:overflow-visible lg:p-0">
+        {sector.modulos.map((m) => m.vista ? (
+          <button type="button" role="tab" id={`${id}-tab-${m.id}`} aria-controls={`${id}-panel-${m.id}`}
+            aria-selected={m.id === ini ? 'true' : 'false'} tabindex={m.id === ini ? 0 : -1}
+            class="flex min-h-11 shrink-0 items-center gap-2.5 rounded-lg px-3 text-left text-[0.86rem] font-medium text-gris transition-colors hover:bg-white hover:text-tinta aria-selected:bg-white aria-selected:font-semibold aria-selected:text-tinta aria-selected:shadow-[0_0_0_1px_var(--color-linea)] lg:min-h-10">
+            <Icono nombre={m.icono} class="size-4 shrink-0" />{m.nombre}
+          </button>
+        ) : (
+          <span class="flex min-h-10 items-center gap-2.5 rounded-lg px-3 text-[0.86rem] text-gris max-lg:hidden" aria-hidden="true">
+            <Icono nombre={m.icono} class="size-4 shrink-0" />{m.nombre}
+          </span>
+        ))}
+      </div>
+      <div class="mt-6 hidden lg:block" aria-hidden="true">
+        <p class="px-3 pb-2 text-[0.7rem] font-semibold uppercase tracking-wider text-gris">General</p>
+        {general.map((g) => (
+          <span class="flex min-h-10 items-center gap-2.5 rounded-lg px-3 text-[0.86rem] text-gris">
+            <Icono nombre={g.i} class="size-4 shrink-0" />{g.n}
+          </span>
+        ))}
+      </div>
+    </div>
+
+    <div class="min-w-0 bg-[#fdfcfa] p-4 sm:p-6">
+      {conVista.map((m) => (
+        <div role="tabpanel" id={`${id}-panel-${m.id}`} aria-labelledby={`${id}-tab-${m.id}`} hidden={m.id !== ini}>
+          <VistaDemo vista={m.vista!} sector={sector.nombre} modulo={m.nombre} />
+        </div>
+      ))}
+    </div>
+  </div>
+  <figcaption class="sr-only">Pantalla de ejemplo de un programa a medida para {sector.nombre.toLowerCase()}, con datos ficticios.</figcaption>
+</figure>
+
+<script>
+  import '../../scripts/pestanas';
+</script>

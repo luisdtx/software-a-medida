@@ -1,0 +1,48 @@
+---
+// Una pantalla del programa de ejemplo: cabecera, pregunta y respuesta, indicadores y bloques.
+import Icono from '../ui/Icono.astro';
+import Kpi from './Kpi.astro';
+import Barras from './Barras.astro';
+import Linea from './Linea.astro';
+import Segmentos from './Segmentos.astro';
+import Avisos from './Avisos.astro';
+import Tabla from './Tabla.astro';
+import type { VistaDemo } from '../../data/demo';
+interface Props { vista: VistaDemo; sector: string; modulo: string }
+const { vista, sector, modulo } = Astro.props;
+---
+<div>
+  <div class="flex flex-wrap items-end justify-between gap-3">
+    <div class="min-w-0">
+      <p class="flex items-center gap-1 text-[0.78rem] text-gris">{sector}<Icono nombre="chevron-right" class="size-3" />{modulo}</p>
+      <p class="mt-1 text-lg font-bold leading-tight tracking-tight sm:text-xl">{vista.pagina}</p>
+      <p class="mt-1 text-[0.8rem] text-gris">{vista.meta}</p>
+    </div>
+    <div class="flex gap-2 max-sm:hidden" aria-hidden="true">
+      <span class="inline-flex h-9 items-center gap-1.5 rounded-lg border border-linea bg-white px-3 text-[0.82rem] font-medium"><Icono nombre="sliders-horizontal" class="size-4 text-gris" />Filtros</span>
+      <span class="inline-flex h-9 items-center gap-1.5 rounded-lg border border-linea bg-white px-3 text-[0.82rem] font-medium"><Icono nombre="download" class="size-4 text-gris" />Exportar</span>
+    </div>
+  </div>
+
+  <div class="mt-5 rounded-xl border border-naranja/30 bg-[#fff6f0] p-4 sm:p-5">
+    <p class="flex items-center gap-1.5 text-[0.78rem] font-semibold text-naranja-tinta"><Icono nombre="message-square-text" class="size-4" />Tu pregunta</p>
+    <p class="mt-1 text-[1.02rem] font-bold leading-snug sm:text-lg">{vista.pregunta}</p>
+    <p class="mt-2 text-[0.88rem] leading-relaxed sm:text-[0.94rem]"><span class="font-semibold">Respuesta del programa: </span>{vista.respuesta}</p>
+  </div>
+
+  <div class="mt-4 grid grid-cols-2 gap-2.5 sm:gap-3 lg:grid-cols-4">
+    {vista.kpis.map((k) => <Kpi {...k} />)}
+  </div>
+
+  <div class="mt-4 grid gap-3 sm:gap-4 lg:grid-cols-2">
+    {vista.bloques.map((b) => (
+      <div class:list={['min-w-0 rounded-xl border border-linea bg-white p-4 sm:p-5', b.ancho === 'completo' && 'lg:col-span-2']}>
+        {b.tipo === 'barras' && <Barras titulo={b.titulo} datos={b.datos} formato={b.formato} destacar={b.destacar} referencia={b.referencia} nota={b.nota} />}
+        {b.tipo === 'linea' && <Linea titulo={b.titulo} etiquetas={b.etiquetas} valores={b.valores} formato={b.formato} referencia={b.referencia} cadaEtiqueta={b.cadaEtiqueta} etiquetasEje={b.etiquetasEje} nota={b.nota} />}
+        {b.tipo === 'segmentos' && <Segmentos titulo={b.titulo} partes={b.partes} nota={b.nota} />}
+        {b.tipo === 'avisos' && <Avisos titulo={b.titulo} lista={b.lista} />}
+        {b.tipo === 'tabla' && <Tabla titulo={b.titulo} columnas={b.columnas} filas={b.filas} pie={b.pie} />}
+      </div>
+    ))}
+  </div>
+</div>

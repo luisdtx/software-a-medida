@@ -1,0 +1,12 @@
+# SECTOR: Tiendas · Próximamente. Cuando esté listo, Claude completa este
+# archivo (textos, plantillas, preguntas) y cambia el estado a "publicado".
+orden: 5
+estado: "proximamente"
+nombre: "Tiendas"
+para_quien: "Comercios de barrio y tiendas especializadas"
+icono: "store"
+plantillas:
+  - nombre: "Margen por producto y familia"
+  - nombre: "Stock y productos que no rotan"
+  - nombre: "Ventas por día y franja horaria"
+  - nombre: "Punto de equilibrio"

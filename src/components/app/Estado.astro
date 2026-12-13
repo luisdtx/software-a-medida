@@ -1,0 +1,15 @@
+---
+// Etiqueta de estado: Rentable, Revisar, Pierde dinero…
+import type { Nivel } from '../../data/demo';
+interface Props { nivel: Nivel }
+const { nivel } = Astro.props;
+const estilos: Record<Nivel, string> = {
+  alto: 'bg-alto-fondo text-baja',
+  medio: 'bg-medio-fondo text-medio',
+  ok: 'bg-ok-fondo text-sube',
+  info: 'bg-arena text-gris',
+};
+---
+<span class:list={['inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2 py-0.5 text-[0.75rem] font-semibold', estilos[nivel]]}>
+  <span class="size-1.5 rounded-full bg-current" aria-hidden="true" /><slot />
+</span>

@@ -14,8 +14,10 @@
 marca:
   nombre: "Software a Medida"
   nombre_corto: "a medida"
-  # Titular grande de la portada
-  titular: "Si lo tienes en la cabeza, lo convertimos en tu programa."
+  # Titular grande de la portada. La palabra entre corchetes sale en naranja.
+  titular: "Deja de llevar tu negocio a ojo. Llévalo [a medida]."
+  # Frase de cierre, al final de la portada
+  frase_final: "Si lo tienes en la cabeza, lo convertimos en tu [programa]."
   # Lema corto: debajo del logo, en Instagram y al compartir enlaces
   lema: "Tu negocio pregunta. Tu programa responde."
   # De dónde somos (argumento de cercanía, nunca un límite)
@@ -88,17 +90,40 @@ titular:
   fecha_textos_legales: "[FECHA DE REVISIÓN]"
 
 # ---------------------------------------------------------------------
-#  FORMULARIOS
-#  proveedor: "netlify" si publicas en Netlify (recomendado).
-#             "formspree" si publicas en otro sitio; entonces rellena el id.
+#  PRUEBA GRATIS DEL PROGRAMA
+#  Versión básica del programa de cada sector, gratis durante unos días.
+#  El enlace de cada sector va en su archivo (carpeta "sectores").
 # ---------------------------------------------------------------------
-formulario:
-  proveedor: "netlify"
-  formspree_id: ""
+prueba:
+  activa: true
+  dias: 7
+  al_terminar: "Al acabar la prueba no se cobra nada ni se renueva sola. Si te ha convencido, te hacemos tu programa a medida."
 
 # ---------------------------------------------------------------------
-#  ANALÍTICA DE VISITAS (sin cookies)
-#  proveedor: "ninguna", "umami" o "cloudflare". id: el código que te dan.
+#  EMAILS A QUIEN DESCARGA UNA PLANTILLA O PIDE LA PRUEBA
+#  proveedor:
+#    "ninguno"    → todavía no hay programa de emails. Cada alta se guarda
+#                   en Netlify, te llega un aviso por email y la persona ve
+#                   sus enlaces en pantalla al momento.
+#    "brevo"      → las altas se envían a Brevo, que manda el email de
+#                   "confirma tu dirección" y después las plantillas.
+#    "mailerlite" → igual, con MailerLite.
+#  La clave secreta del programa de emails NUNCA va aquí: se guarda en
+#  Netlify (el README explica cómo).
+# ---------------------------------------------------------------------
+email_marketing:
+  proveedor: "ninguno"
+  # Solo Brevo: número de la lista y de la plantilla de doble confirmación
+  brevo_lista: ""
+  brevo_plantilla_confirmacion: ""
+  # Solo MailerLite: número del grupo
+  mailerlite_grupo: ""
+
+# ---------------------------------------------------------------------
+#  ANALÍTICA DE VISITAS (sin cookies, no necesita aviso de cookies)
+#  proveedor: "ninguna", "umami" o "plausible".
+#  id: en Umami, el "Website ID"; en Plausible, tu dominio sin https
+#      (ej.: "tudominio.es").
 # ---------------------------------------------------------------------
 analitica:
   proveedor: "ninguna"

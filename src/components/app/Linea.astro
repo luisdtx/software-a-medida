@@ -5,8 +5,10 @@ import { formatear, num, type Formato } from '../../lib/formato';
 interface Props {
   titulo: string; etiquetas: string[]; valores: number[]; formato?: Formato;
   referencia?: { valor: number; nombre: string }; alto?: number;
+  /** Cada cuántos puntos se escribe la etiqueta del eje (en el móvil, la mitad) */
+  cadaEtiqueta?: number; etiquetasEje?: string[]; nota?: string;
 }
-const { titulo, etiquetas, valores, formato = 'num', referencia, alto = 170 } = Astro.props;
+const { titulo, etiquetas, valores, formato = 'num', referencia, alto = 170, cadaEtiqueta = 1, etiquetasEje = etiquetas, nota } = Astro.props;
 const n = valores.length;
 const maxDato = Math.max(...valores, referencia?.valor ?? 0);
 // Escala "redonda": 4 tramos
@@ -60,9 +62,10 @@ const corto = (v: number) => (formato.startsWith('eur') && techo >= 10000 ? (v =
     </div>
     <div />
     <div class="mr-3 mt-2 flex justify-between text-[0.72rem] text-gris" aria-hidden="true">
-      {etiquetas.map((e, i) => <span class:list={['w-0 flex justify-center', i % 2 === 1 && 'max-sm:invisible']}><span>{e}</span></span>)}
+      {etiquetasEje.map((e, i) => <span class:list={['flex w-0 justify-center', i % cadaEtiqueta !== 0 && 'invisible', i % (cadaEtiqueta * 2) !== 0 && 'max-sm:invisible']}><span class="whitespace-nowrap">{e}</span></span>)}
     </div>
   </div>
+  {nota && <p class="mt-3 text-[0.8rem] text-gris">{nota}</p>}
   <table class="sr-only">
     <caption>{titulo}</caption>
     <tbody>{etiquetas.map((e, i) => <tr><th scope="row">{e}</th><td>{formatear(valores[i], formato)}</td></tr>)}</tbody>

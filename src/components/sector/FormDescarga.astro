@@ -1,0 +1,83 @@
+---
+// Formulario para recibir las plantillas gratis o la prueba del programa.
+// Lo recoge Netlify Forms; si hay programa de emails conectado (sitio.yaml),
+// una función de Netlify se lo pasa a Brevo o MailerLite para la doble confirmación.
+// Guarda: sector, qué pide, fecha, consentimiento comercial y parámetros UTM.
+import Icono from '../ui/Icono.astro';
+import { sitio } from '../../config';
+interface Props { sector: string; nombreSector: string; plantillas: { id?: string; nombre: string }[] }
+const { sector, nombreSector, plantillas } = Astro.props;
+const campo = 'block min-h-12 w-full rounded-xl border-2 border-linea bg-white px-4 text-base text-tinta transition-colors placeholder:text-gris-suave hover:border-tinta/30 focus:border-tinta focus:outline-none';
+---
+<form name="descarga" method="POST" action={`/gracias/${sector}/`} data-netlify="true" netlify-honeypot="bot-field"
+  data-form-descarga class="space-y-5">
+  <input type="hidden" name="form-name" value="descarga" />
+  <p class="hidden"><label>No rellenes este campo: <input name="bot-field" tabindex="-1" autocomplete="off" /></label></p>
+  <input type="hidden" name="sector" value={sector} />
+  {['fecha', 'pagina', 'utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term'].map((n) => <input type="hidden" name={n} value="" />)}
+
+  <div>
+    <label for={`recurso-${sector}`} class="mb-1.5 block text-sm font-semibold">¿Qué quieres recibir?</label>
+    <div class="relative">
+      <select id={`recurso-${sector}`} name="recurso" class:list={[campo, 'appearance-none pr-11']}>
+        <option value="todas">Las 4 plantillas de {nombreSector.toLowerCase()}</option>
+        {plantillas.map((p) => <option value={p.id}>Plantilla: {p.nombre}</option>)}
+        {sitio.prueba.activa && <option value="prueba">Prueba gratis del programa ({sitio.prueba.dias} días)</option>}
+      </select>
+      <Icono nombre="chevron-down" class="pointer-events-none absolute right-4 top-1/2 size-5 -translate-y-1/2 text-gris" />
+    </div>
+  </div>
+
+  <div>
+    <label for={`email-${sector}`} class="mb-1.5 block text-sm font-semibold">Tu email</label>
+    <input id={`email-${sector}`} type="email" name="email" required autocomplete="email" inputmode="email" placeholder="nombre@tunegocio.es" class={campo} />
+  </div>
+
+  <div>
+    <label for={`negocio-${sector}`} class="mb-1.5 block text-sm font-semibold">Nombre de tu negocio <span class="font-normal text-gris">(opcional)</span></label>
+    <input id={`negocio-${sector}`} type="text" name="negocio" autocomplete="organization" class={campo} />
+  </div>
+
+  <div class="space-y-3 text-[0.92rem] leading-snug">
+    <label class="flex cursor-pointer gap-3">
+      <input type="checkbox" name="acepto_privacidad" value="sí" required class="mt-0.5 size-5 shrink-0 accent-tinta" />
+      <span>He leído y acepto la <a href="/privacidad/" class="enlace" target="_blank">política de privacidad</a>. <span class="text-gris">(Obligatorio)</span></span>
+    </label>
+    <label class="flex cursor-pointer gap-3">
+      <input type="checkbox" name="acepto_comunicaciones" value="sí" class="mt-0.5 size-5 shrink-0 accent-tinta" />
+      <span>Quiero recibir por email consejos y ofertas de {sitio.marca.nombre}. Puedo darme de baja cuando quiera. <span class="text-gris">(Opcional)</span></span>
+    </label>
+  </div>
+
+  <button type="submit" class="group inline-flex min-h-14 w-full items-center justify-center gap-2 rounded-xl bg-naranja px-6 text-[1.075rem] font-semibold text-tinta shadow-[inset_0_-2px_0_rgb(0_0_0/0.12)] transition-colors hover:bg-naranja-claro">
+    Enviármelo gratis <Icono nombre="arrow-right" class="size-[1.15em] transition-transform group-hover:translate-x-0.5" />
+  </button>
+
+  <p class="text-[0.78rem] leading-relaxed text-gris">
+    <strong class="font-semibold text-tinta">Protección de datos.</strong> Responsable: {sitio.titular.nombre}.
+    Finalidad: enviarte lo que pides y, solo si marcas la segunda casilla, nuestras comunicaciones.
+    No cedemos tus datos a nadie. Puedes acceder a ellos, corregirlos o borrarlos escribiendo a {sitio.titular.email_legal}.
+    Más información en la <a href="/privacidad/" class="enlace" target="_blank">política de privacidad</a>.
+  </p>
+</form>
+
+<script>
+  // Rellena los campos ocultos (fecha, página y origen del vídeo) y preselecciona lo que la persona eligió.
+  document.querySelectorAll<HTMLFormElement>('[data-form-descarga]').forEach((form) => {
+    const q = new URLSearchParams(location.search);
+    const poner = (n: string, v: string) => { const el = form.elements.namedItem(n) as HTMLInputElement | null; if (el) el.value = v; };
+    ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term'].forEach((n) => poner(n, q.get(n) ?? ''));
+    poner('pagina', location.pathname);
+    const select = form.elements.namedItem('recurso') as HTMLSelectElement;
+    const elegir = (v: string | null) => { if (v && [...select.options].some((o) => o.value === v)) select.value = v; };
+    elegir(q.get('recurso'));
+    document.querySelectorAll<HTMLElement>('[data-recurso]').forEach((a) => a.addEventListener('click', () => elegir(a.dataset.recurso ?? null)));
+    form.addEventListener('submit', () => {
+      poner('fecha', new Date().toISOString());
+      const comercial = (form.elements.namedItem('acepto_comunicaciones') as HTMLInputElement).checked;
+      try {
+        sessionStorage.setItem('descarga', JSON.stringify({ recurso: select.value, comercial, utm_content: q.get('utm_content') ?? '', utm_source: q.get('utm_source') ?? '' }));
+      } catch {}
+    });
+  });
+</script>

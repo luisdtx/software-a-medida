@@ -9,7 +9,7 @@ type Plan = {
 };
 
 export const sitio = datos as {
-  marca: { nombre: string; nombre_corto: string; titular: string; lema: string; origen: string; ciudad: string };
+  marca: { nombre: string; nombre_corto: string; titular: string; frase_final: string; lema: string; origen: string; ciudad: string };
   web: { dominio: string };
   contacto: {
     email: string; whatsapp: string; whatsapp_mensaje: string;
@@ -21,8 +21,12 @@ export const sitio = datos as {
     nombre: string; nif: string; domicilio: string; registro_mercantil: string;
     email_legal: string; fecha_textos_legales: string;
   };
-  formulario: { proveedor: 'netlify' | 'formspree'; formspree_id: string };
-  analitica: { proveedor: 'ninguna' | 'umami' | 'cloudflare'; id: string };
+  prueba: { activa: boolean; dias: number; al_terminar: string };
+  email_marketing: {
+    proveedor: 'ninguno' | 'brevo' | 'mailerlite';
+    brevo_lista: string | number; brevo_plantilla_confirmacion: string | number; mailerlite_grupo: string | number;
+  };
+  analitica: { proveedor: 'ninguna' | 'umami' | 'plausible'; id: string };
   testimonios: { mostrar: boolean; lista: { texto: string; nombre: string; cargo: string }[] };
 };
 
@@ -73,3 +77,13 @@ export function enlaceWhatsApp(mensaje = sitio.contacto.whatsapp_mensaje) {
 }
 
 export const enlaceInstagram = pendiente(sitio.contacto.instagram) ? '#' : sitio.contacto.instagram;
+
+/** ¿Hay programa de emails conectado? (entonces se pide confirmar el email antes de enviar los enlaces) */
+export const conDobleConfirmacion = sitio.email_marketing.proveedor !== 'ninguno';
+
+/** Cambia {puesta}, {cuota} y {dias} de los textos por los valores de la configuración (precio de empresas). */
+export const rellenar = (t: string) =>
+  t
+    .replaceAll('{puesta}', `${precios.empresas.puesta.principal} ${etiquetaIva(precios.empresas.puesta)}`)
+    .replaceAll('{cuota}', `${precios.empresas.cuota.principal} ${etiquetaIva(precios.empresas.cuota)}`)
+    .replaceAll('{dias}', String(sitio.prueba.dias));
