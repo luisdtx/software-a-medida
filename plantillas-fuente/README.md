@@ -19,3 +19,7 @@ Cada plantilla:
 - Guarda los datos solo en el navegador del usuario. "Guardar copia" descarga un `.json`: es el archivo que el cliente nos envía para cargar sus datos en su programa a medida.
 - Lleva `noindex` para que Google no la enseñe sin pasar por el formulario.
 - Enlaza a `/<sector>/#programa` desde la pestaña "¿Y si esto se hiciera solo?".
+
+## Prueba gratis del programa
+
+`programa-restauracion/` es el programa de prueba de restauración: cuadro de mando con las 3 acciones de la semana, ventas y caja (con foto del ticket de cierre y días especiales), reservas, carta (ingeniería de menú, escandallos con elaboraciones intermedias y carta de alérgenos), compras y proveedores (con foto del albarán, precio pactado y recepción), inventario y pedidos (recuento rápido y pedido por WhatsApp), mermas, higiene y APPCC, personal (coste, turnos y fichaje), cuenta de resultados, tesorería (régimen general o módulos), conectar e importar (TPV e informes) y ajustes. Se compila con `python3 plantillas-fuente/programa-restauracion/construir.py`, que une `js/*.js` (en orden), `estilos.css` y `plantilla.html` en `public/prueba/restauracion/index.html` (y una vista previa local con datos en el navegador en `vista-previa/`, que no se publica). Cada pantalla es un archivo `js/1x-*.js`; los cálculos están en `js/03-calculos.js` y los datos del bar de ejemplo en `js/02-datos.js`. Funciona con el servidor: ver `PRUEBA.md` en la raíz.
