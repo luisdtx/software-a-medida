@@ -54,16 +54,19 @@ MOD.panel = {
     const desde = sumaDias(hoy(), -56), porDia = DIAS.map((n, i) => { const vs = ventasEntre(desde, sumaDias(hoy(), -1)).filter(v => diaSem(v.fecha) === i); return {etq:n, val: vs.length ? sum(vs, totalV) / vs.length : 0}; }).filter(x => x.val > 0);
     const mxD = Math.max(...porDia.map(x => x.val)); porDia.forEach(x => x.color = x.val === mxD ? "#F2540D" : "#D6CDBF");
     // Mix de canales y platos estrella del mes
-    const mix = [{etq:"Comida en sala", val:sum(a.vs, v => num(v.comida))}, {etq:"Cena en sala", val:sum(a.vs, v => num(v.cena))}, {etq:"Delivery", val:a.delivery}];
+    const mix = [{etq:"Comida en sala", val:sum(a.vs.filter(v => !v.turnoUnico), v => num(v.comida))}, {etq:"Cena en sala", val:sum(a.vs.filter(v => !v.turnoUnico), v => num(v.cena))}, {etq:"Sala (sin separar turnos)", val:sum(a.vs.filter(v => v.turnoUnico), v => num(v.comida) + num(v.cena))}, {etq:"Delivery", val:a.delivery}].filter(x => x.val > 0 || x.etq !== "Sala (sin separar turnos)");
     const totMix = sum(mix, x => x.val) || 1; mix.forEach(x => { x.val = x.val / totMix; x.color = x.etq === "Delivery" ? "#2D6FB0" : "#D6CDBF"; });
     const top = D.platos.map(p => ({p, u:num(p.vendidas?.[m]), x:calcPlato(p)})).filter(o => o.u).sort((x,y) => y.u * y.x.margen - x.u * x.x.margen).slice(0, 6);
     const etqE = {ok:"Rentable", medio:"Revisar", alto:"Deja poco", vacio:"Sin receta"};
-    const av = avisos();
+    const av = avisos(), acc = act ? acciones3() : [];
+    const rh = reservasDe(hoy()), paxHoy = sum(rh, r => num(r.personas));
+    const accHtml = acc.length ? `<ol class="acciones">${acc.map(x => `<li><div><p class="av-tit">${esc(x.txt)} <a href="#" data-ir="${x.ir}">Ver</a></p><p class="av-det">${esc(x.det)}</p></div></li>`).join("")}</ol>` : `<p class="vacio-msg">Nada urgente esta semana: todo va dentro de tus objetivos.</p>`;
     return UI.cabecera("Cuadro de mando", `Cómo va ${act ? "el mes" : nombreMes(m).toLowerCase()}`, act ? `Datos hasta ayer, con previsión hasta final de ${nm}.` : `${mesAnio(m)}, mes cerrado.`,
         `${UI.mesSelect(m)}<button class="btn-sec btn-peq" type="button" data-accion="imprimir">${ico("printer")}Imprimir</button>`)
-      + UI.pregunta(act ? "¿Cómo va el negocio este mes?" : `¿Cómo fue ${nm}?`, resp, barra)
+      + UI.pregunta(act ? "¿Cómo va el negocio este mes?" : `¿Cómo fue ${nm}?`, resp + (act && rh.length ? ` Hoy tienes <a href="#" data-ir="reservas">${rh.length} ${rh.length === 1 ? "reserva" : "reservas"}</a> (${paxHoy} personas).` : ""), barra)
       + `<div class="kpis">${kpis}</div>`
       + `<div class="bloques">`
+      + (act ? UI.caja("Esta semana, haz esto", accHtml, {completo:true, nota:"Ordenado por lo que te hace ganar o ahorrar al mes. Se recalcula cada día con tus datos."}) : "")
       + UI.caja(`Ventas de cada día de ${nm}`, grafDias, {completo:true, nota:"En verde, los días que llegaron a lo necesario para cubrir gastos. Con línea discontinua, la previsión de los días que quedan."})
       + UI.caja("Avisos", UI.avisos(av, 7), {derecha:`<span class="caja-nota sin-m">${av.length} pendientes</span>`})
       + UI.caja("Lo que más dinero te deja este mes", UI.tabla([{t:"Plato"},{t:"Vendidos", num:true},{t:"Margen total", num:true},{t:"Estado"}],

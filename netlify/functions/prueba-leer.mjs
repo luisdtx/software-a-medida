@@ -1,0 +1,130 @@
+// POST /api/prueba/leer · Lee con IA la foto de un albarán o del ticket de cierre de caja (informe Z)
+//   Authorization: Bearer <token de la prueba>
+//   { tipo: "albaran" | "cierre", imagen: <JPEG en base64>, contexto: { productos, proveedores } }
+//   → { ok, resultado }  (el programa enseña lo leído y la persona lo revisa antes de guardar)
+// Sin ANTHROPIC_API_KEY responde 503 y el programa pide apuntarlo a mano.
+import { json, pruebaDeLaPeticion, activa, dentroDelLimite, sumarLectura } from '../lib/prueba.mjs';
+
+const MAX_IMAGEN = 2_000_000;      // caracteres de base64 (unos 1,5 MB); el programa reduce la foto a 1600 px
+const MAX_LECTURAS = 40;           // por prueba
+const MODELO = process.env.ANTHROPIC_MODEL || 'claude-haiku-5-5';
+
+const HERRAMIENTAS = {
+  albaran: {
+    name: 'apuntar_albaran',
+    description: 'Datos del albarán o factura de proveedor leídos de la foto.',
+    input_schema: {
+      type: 'object',
+      properties: {
+        proveedor: { type: 'string', description: 'Nombre del proveedor tal como aparece' },
+        numero: { type: 'string', description: 'Número de albarán o factura' },
+        fecha: { type: 'string', description: 'Fecha del documento en formato AAAA-MM-DD' },
+        lineas: {
+          type: 'array',
+          items: {
+            type: 'object',
+            properties: {
+              descripcion: { type: 'string', description: 'Texto de la línea tal como aparece' },
+              producto_id: { type: 'string', description: 'id del producto del local al que corresponde, o vacío si no corresponde a ninguno' },
+              paquetes: { type: 'number', description: 'Cantidad expresada en paquetes del formato de compra del producto del local (o del producto nuevo)' },
+              precio_paquete: { type: 'number', description: 'Precio de un paquete, SIN IVA' },
+              iva: { type: 'number', description: 'Tipo de IVA de la línea (4, 10 o 21) si aparece' },
+              nuevo_nombre: { type: 'string', description: 'Solo si no corresponde a ningún producto: nombre corto y claro' },
+              nuevo_unidad: { type: 'string', enum: ['kg', 'l', 'ud'], description: 'Solo si es nuevo: unidad en la que se mide' },
+              nuevo_cantidad: { type: 'number', description: 'Solo si es nuevo: cuánto trae cada paquete en esa unidad' },
+            },
+            required: ['descripcion', 'paquetes', 'precio_paquete'],
+          },
+        },
+        total_sin_iva: { type: 'number' },
+      },
+      required: ['lineas'],
+    },
+  },
+  cierre: {
+    name: 'apuntar_cierre',
+    description: 'Totales del ticket de cierre de caja (informe Z) leídos de la foto.',
+    input_schema: {
+      type: 'object',
+      properties: {
+        fecha: { type: 'string', description: 'Fecha del cierre en formato AAAA-MM-DD' },
+        total: { type: 'number', description: 'Total vendido CON IVA' },
+        comida: { type: 'number', description: 'Vendido en el turno de mediodía, solo si el ticket lo separa' },
+        cena: { type: 'number', description: 'Vendido en el turno de noche, solo si el ticket lo separa' },
+        delivery: { type: 'number', description: 'Ventas de reparto o plataformas, si aparecen' },
+        efectivo: { type: 'number' },
+        tarjeta: { type: 'number' },
+        comensales: { type: 'number' },
+      },
+      required: ['total'],
+    },
+  },
+};
+
+function instrucciones(tipo, contexto) {
+  if (tipo === 'cierre') {
+    return 'Es la foto del ticket de cierre de caja (informe Z) de un bar o restaurante en España. Rellena la herramienta con los importes CON IVA tal como salen. Si un dato no aparece o no se lee, déjalo vacío: no inventes nada.';
+  }
+  const productos = (Array.isArray(contexto?.productos) ? contexto.productos : []).slice(0, 300).map((p) => ({
+    id: String(p.id ?? '').slice(0, 20), nombre: String(p.nombre ?? '').slice(0, 80), unidad: ['kg', 'l', 'ud'].includes(p.unidad) ? p.unidad : 'ud',
+    paquete: Number(p.paquete) || 1, precio: Number(p.precio) || 0, proveedor: String(p.proveedor ?? '').slice(0, 80),
+  }));
+  const proveedores = (Array.isArray(contexto?.proveedores) ? contexto.proveedores : []).slice(0, 100).map((x) => String(x).slice(0, 80));
+  return [
+    'Es la foto de un albarán o factura de un proveedor de un bar o restaurante en España.',
+    'Rellena la herramienta. Reglas:',
+    '- Precios SIN IVA. Si el documento solo da importes con IVA, quítale el IVA.',
+    '- Para cada línea, si corresponde a uno de los productos del local de la lista, pon su id en producto_id y expresa la cantidad en paquetes de su formato (campo "paquete", en su unidad) y el precio por paquete. Ejemplo: producto en paquetes de 5 l y el albarán trae 10 l a 6 €/l → paquetes 2 y precio_paquete 30.',
+    '- Si no corresponde a ninguno, deja producto_id vacío y rellena nuevo_nombre, nuevo_unidad y nuevo_cantidad.',
+    '- No incluyas portes, descuentos globales ni envases retornables como productos.',
+    '- Si algo no se lee, déjalo vacío. No inventes nada.',
+    `Proveedores del local: ${JSON.stringify(proveedores)}`,
+    `Productos del local: ${JSON.stringify(productos)}`,
+  ].join('\n');
+}
+
+export default async (req, context) => {
+  if (req.method !== 'POST') return json({ error: 'metodo' }, 405);
+  if (!process.env.ANTHROPIC_API_KEY) return json({ error: 'sin_ia' }, 503);
+  const p = await pruebaDeLaPeticion(req);
+  if (!p) return json({ error: 'enlace' }, 401);
+  if (!activa(p.r)) return json({ error: 'terminada' }, 403);
+
+  const texto = await req.text();
+  if (texto.length > MAX_IMAGEN + 100_000) return json({ error: 'grande' }, 413);
+  let b; try { b = JSON.parse(texto); } catch { return json({ error: 'datos' }, 400); }
+  const tipo = b?.tipo;
+  const imagen = String(b?.imagen ?? '');
+  if (!HERRAMIENTAS[tipo] || !imagen || imagen.length > MAX_IMAGEN || !/^[A-Za-z0-9+/]+=*$/.test(imagen)) return json({ error: 'datos' }, 400);
+
+  const ip = context?.ip || req.headers.get('x-nf-client-connection-ip') || '';
+  if (!(await dentroDelLimite(ip, 'leer', 80))) return json({ error: 'limite' }, 429);
+  if (!(await sumarLectura(p.clave, MAX_LECTURAS))) return json({ error: 'maximo' }, 429);
+
+  const h = HERRAMIENTAS[tipo];
+  let resp;
+  try {
+    resp = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'x-api-key': process.env.ANTHROPIC_API_KEY, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
+      body: JSON.stringify({
+        model: MODELO, max_tokens: 2000,
+        tools: [h], tool_choice: { type: 'tool', name: h.name },
+        messages: [{ role: 'user', content: [
+          { type: 'image', source: { type: 'base64', media_type: 'image/jpeg', data: imagen } },
+          { type: 'text', text: instrucciones(tipo, b.contexto) },
+        ] }],
+      }),
+      signal: AbortSignal.timeout(25_000),
+    });
+  } catch (e) {
+    console.error('Lectura con IA: sin respuesta', e);
+    return json({ error: 'ia' }, 502);
+  }
+  if (!resp.ok) { console.error('Lectura con IA respondió', resp.status, (await resp.text()).slice(0, 500)); return json({ error: 'ia' }, 502); }
+  const data = await resp.json();
+  const resultado = data?.content?.find((c) => c.type === 'tool_use')?.input;
+  if (!resultado || typeof resultado !== 'object') return json({ error: 'ia' }, 502);
+  return json({ ok: true, resultado });
+};
+export const config = { path: '/api/prueba/leer' };

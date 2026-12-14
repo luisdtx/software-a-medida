@@ -15,13 +15,13 @@ iconos = json.loads(re.search(r"const ICO = (\{.*?\});", (AQUI / "js" / "01-icon
 
 NAV = [
     ("Panel", [("panel", "layout-dashboard", "Cuadro de mando")]),
-    ("Operación", [("ventas", "chart-no-axes-column", "Ventas y caja"), ("carta", "chef-hat", "Carta y menú"),
-                   ("compras", "shopping-cart", "Compras y proveedores"), ("inventario", "warehouse", "Inventario"), ("mermas", "trash-2", "Mermas")]),
-    ("Equipo", [("personal", "users", "Personal y turnos")]),
+    ("Sala y ventas", [("ventas", "chart-no-axes-column", "Ventas y caja"), ("reservas", "calendar-check", "Reservas"), ("carta", "chef-hat", "Carta y alérgenos")]),
+    ("Cocina y compras", [("compras", "shopping-cart", "Compras y proveedores"), ("inventario", "warehouse", "Inventario y pedidos"), ("mermas", "trash-2", "Mermas"), ("appcc", "shield-check", "Higiene y APPCC")]),
+    ("Equipo", [("personal", "users", "Personal, turnos y fichaje")]),
     ("Finanzas", [("resultados", "chart-line", "Cuenta de resultados"), ("tesoreria", "wallet", "Tesorería")]),
-    ("Configuración", [("ajustes", "sliders-horizontal", "Objetivos y ajustes")]),
+    ("Configuración", [("conectar", "plug", "Conectar e importar"), ("ajustes", "sliders-horizontal", "Objetivos y ajustes")]),
 ]
-MAS = [("calendar-check", "Reservas y ocupación"), ("user-check", "Fichaje del personal"), ("receipt", "Conexión con tu TPV"), ("store", "Varios locales")]
+MAS = [("store", "Varios locales"), ("banknote", "Conexión con tu banco"), ("gift", "Fidelización de clientes"), ("utensils-crossed", "Carta digital con QR")]
 
 
 def construir(modo):

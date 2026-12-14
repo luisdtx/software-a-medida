@@ -81,6 +81,7 @@ document.addEventListener("click", e => {
     if (!confirm("Se borrará el bar de ejemplo para que empieces con tus datos. ¿Seguimos?")) return;
     D = vacio(); D.ajustes.negocio = estado?.negocio || ""; guardar();
     cierre = null; albaran = null; recuento = null; platoSel = null; merma = {...merma, producto:"", cantidad:"", coste:""};
+    lectura = null; pedidoBorr = null; reservaBorr = null; appccDia = null; reservasDia = null; imp = {modo:"articulos", texto:"", tabla:null, cols:{}, mes:null, mapa:{}, hecho:""};
     return ir("ajustes");
   }
   const f = MOD[actual].acciones?.[a]; if (f) { e.preventDefault(); f(t); }

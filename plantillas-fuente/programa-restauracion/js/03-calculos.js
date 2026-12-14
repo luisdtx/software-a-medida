@@ -6,11 +6,40 @@ const prov = id => porId(D.proveedores, id);
 const IVA = () => num(D.ajustes.iva) / 100;
 const sinIva = x => x / (1 + IVA());
 
-/* Ingredientes y platos */
+/* Ingredientes, elaboraciones intermedias y platos */
+const elab = id => porId(D.elaboraciones || [], id);
 const costeUnit = i => num(i.cantidad) > 0 ? num(i.precio) / num(i.cantidad) : 0;                 // € por kg, l o ud comprado
 const costeReal = i => costeUnit(i) / (1 - Math.min(num(i.merma), 99) / 100);                     // con la merma de limpieza
-const costeLinea = l => { const i = ing(l.ing); return i ? num(l.cantidad) / UNI[i.unidad].f * costeReal(i) : 0; };
+/** Unidad base (kg, l, ud) de un producto o de una elaboración */
+const unidadDe = id => (ing(id) || elab(id))?.unidad || "kg";
+/** € por unidad base de un producto (con su merma) o de una elaboración (coste de la receta / lo que rinde) */
+function costeBase(id, prof = 0){
+  const i = ing(id); if (i) return costeReal(i);
+  const e = elab(id); if (!e || prof > 4 || !(num(e.rinde) > 0)) return 0;
+  return sum(e.lineas, l => num(l.cantidad) / UNI[unidadDe(l.ing)].f * costeBase(l.ing, prof + 1)) / num(e.rinde);
+}
+const costeLinea = l => (ing(l.ing) || elab(l.ing)) ? num(l.cantidad) / UNI[unidadDe(l.ing)].f * costeBase(l.ing) : 0;
 const costePlato = p => sum(p.lineas, costeLinea);
+const costeElab = e => sum(e.lineas, costeLinea);
+/** Recorre una cantidad (en g, ml o ud) de un producto o elaboración hasta sus productos de compra: f(producto, cantidad en kg, l o ud) */
+function expandir(id, cantUso, f, prof = 0){
+  const i = ing(id); if (i) return f(i, cantUso / UNI[i.unidad].f);
+  const e = elab(id); if (!e || prof > 4 || !(num(e.rinde) > 0)) return;
+  const parte = cantUso / UNI[e.unidad].f / num(e.rinde);
+  e.lineas.forEach(l => expandir(l.ing, num(l.cantidad) * parte, f, prof + 1));
+}
+/** Productos que gasta una ración, en su unidad de compra y contando la merma de limpieza */
+function consumoPlato(p){
+  const c = {};
+  p.lineas.forEach(l => expandir(l.ing, num(l.cantidad), (i, q) => { c[i.id] = (c[i.id] || 0) + q / (1 - Math.min(num(i.merma), 99) / 100); }));
+  return c;
+}
+/** Alérgenos de un producto, una elaboración o un plato (pasan solos de los ingredientes) */
+function alergenosDe(x){
+  const out = new Set(), ver = (id, prof = 0) => { const i = ing(id); if (i) return (i.alergenos || []).forEach(a => out.add(a)); const e = elab(id); if (e && prof < 5) e.lineas.forEach(l => ver(l.ing, prof + 1)); };
+  (x.lineas || []).forEach(l => ver(l.ing)); (x.alergenos || []).forEach(a => out.add(a));
+  return ALERGENOS.map(a => a[0]).filter(a => out.has(a));
+}
 function calcPlato(p){
   const precio = num(p.precio), coste = costePlato(p), neto = sinIva(precio), margen = neto - coste;
   const pct = neto > 0 ? coste / neto : NaN, obj = num(D.objetivos.food) / 100;
@@ -24,14 +53,18 @@ const salaV = v => num(v.comida) + num(v.cena);
 const descuadreV = v => num(v.efectivo) + num(v.tarjeta) - salaV(v);
 const ventasEntre = (a, b) => D.ventas.filter(v => entre(v.fecha, a, b));
 const ventasMes = m => D.ventas.filter(v => mesDe(v.fecha) === m);
-const abierto = f => !!D.ajustes.abiertos[diaSem(f)];
-/** Previsión del día: media del mismo día de la semana en las 4 semanas anteriores */
+const eventoEn = f => (D.eventos || []).find(e => e.fecha === f);
+const abierto = f => { const ev = eventoEn(f); return ev && String(ev.factor) !== "" && num(ev.factor) === 0 ? false : !!D.ajustes.abiertos[diaSem(f)]; };
+const reservasDe = f => (D.reservas || []).filter(r => r.fecha === f);
+/** Previsión del día: media del mismo día de la semana en las 4 semanas anteriores, corregida si es un día especial */
 function prevision(f){
-  if (!abierto(f)) return {total:0, sala:0, delivery:0, comensales:0};
+  const ev = eventoEn(f), nada = {total:0, sala:0, delivery:0, comensales:0, evento:ev};
+  if (!abierto(f)) return nada;
   const prev = [];
-  for (let k = 1; prev.length < 4 && k <= 12; k++) { const v = D.ventas.find(x => x.fecha === sumaDias(f, -7 * k)); if (v && v.fecha < hoy()) prev.push(v); }
-  if (!prev.length) return {total:0, sala:0, delivery:0, comensales:0};
-  return {total:sum(prev, totalV) / prev.length, sala:sum(prev, salaV) / prev.length, delivery:sum(prev, v => num(v.delivery)) / prev.length, comensales:sum(prev, v => num(v.comensales)) / prev.length};
+  for (let k = 1; prev.length < 4 && k <= 12; k++) { const g = sumaDias(f, -7 * k), v = D.ventas.find(x => x.fecha === g); if (v && v.fecha < hoy() && !eventoEn(g)) prev.push(v); }
+  if (!prev.length) return nada;
+  const fx = ev && String(ev.factor) !== "" ? num(ev.factor) : 1;
+  return {total:sum(prev, totalV) / prev.length * fx, sala:sum(prev, salaV) / prev.length * fx, delivery:sum(prev, v => num(v.delivery)) / prev.length * fx, comensales:sum(prev, v => num(v.comensales)) / prev.length * fx, evento:ev};
 }
 /** Unidades de un plato vendidas entre dos fechas: reparte las del mes según lo vendido cada día */
 function unidadesEntre(p, a, b){
@@ -59,16 +92,23 @@ const fijosMes = () => sum(D.fijos, f => num(f.importe));
 
 /* Compras e inventario */
 const totalCompra = c => sum(c.lineas, l => num(l.paquetes) * num(l.precio));
+const ivaCompra = c => sum(c.lineas, l => num(l.paquetes) * num(l.precio) * (ing(l.ing)?.iva ?? num(D.ajustes.ivaSoportado)) / 100);
 const comprasEntre = (a, b) => D.compras.filter(c => entre(c.fecha, a, b));
 const valorRecuento = r => sum(Object.entries(r.lineas || {}), ([id, q]) => { const i = ing(id); return i ? num(q) * costeUnit(i) : 0; });
-const recuentoEn = f => D.recuentos.find(r => r.fecha === f);
-const ultimoRecuento = () => [...D.recuentos].filter(r => r.fecha <= hoy()).sort((a,b) => b.fecha.localeCompare(a.fecha))[0];
+const recuentoEn = f => D.recuentos.find(r => r.fecha === f && !r.parcial);
+const ultimoRecuento = () => [...D.recuentos].filter(r => r.fecha <= hoy() && !r.parcial).sort((a,b) => b.fecha.localeCompare(a.fecha))[0];
+/** Último recuento (completo o rápido) en el que se contó este producto */
+const ultimoConteo = i => [...D.recuentos].filter(r => r.fecha <= hoy() && r.lineas?.[i.id] !== undefined && r.lineas[i.id] !== "").sort((a,b) => b.fecha.localeCompare(a.fecha))[0];
 function stockTeorico(i){
-  const r = ultimoRecuento(); if (!r) return NaN;
+  const r = ultimoConteo(i); if (!r) return NaN;
   const ent = sum(D.compras.filter(c => c.fecha >= r.fecha), c => sum(c.lineas.filter(l => l.ing === i.id), l => num(l.paquetes) * num(i.cantidad)));
-  const sal = sum(D.platos, p => { const l = p.lineas.filter(x => x.ing === i.id); if (!l.length) return 0;
-    return unidadesEntre(p, r.fecha, sumaDias(hoy(), -1)) * sum(l, x => num(x.cantidad)) / UNI[i.unidad].f / (1 - Math.min(num(i.merma), 99) / 100); });
+  const sal = sum(D.platos, p => { const q = consumoPlato(p)[i.id]; return q ? unidadesEntre(p, r.fecha, sumaDias(hoy(), -1)) * q : 0; });
   return num(r.lineas?.[i.id]) + ent - sal;
+}
+/** Lo que se gasta de un producto al mes según las recetas (media de los últimos meses cerrados) */
+function consumoMensual(i){
+  const ms = mesesDisponibles().filter(m => m < mesActual()).slice(0, 2); if (!ms.length) return 0;
+  return sum(ms, m => sum(D.platos, p => num(p.vendidas?.[m]) * (consumoPlato(p)[i.id] || 0))) / ms.length;
 }
 /** Coste de materia prima real de un mes: inventario inicial + compras − inventario final */
 function materiaReal(m){
@@ -137,7 +177,9 @@ function tesoreria(horizonte){
   const plazoMedio = Math.round(pesos);
   const add = (fecha, concepto, importe, tipo) => { if (Math.abs(importe) >= .5) movs.push({fecha, concepto, importe, tipo}); };
   // Pagos a proveedores pendientes (los vencidos, hoy)
-  D.compras.filter(c => !c.pagada).forEach(c => add(c.vence < hoyS ? hoyS : c.vence, `${prov(c.proveedor)?.nombre || "Proveedor"} · ${c.numero}`, -totalCompra(c) * (1 + num(D.ajustes.ivaSoportado) / 100), c.vence < hoyS ? "vencido" : "proveedor"));
+  D.compras.filter(c => !c.pagada).forEach(c => add(c.vence < hoyS ? hoyS : c.vence, `${prov(c.proveedor)?.nombre || "Proveedor"} · ${c.numero}`, -(totalCompra(c) + ivaCompra(c)), c.vence < hoyS ? "vencido" : "proveedor"));
+  const recientes = comprasEntre(sumaDias(hoyS, -90), hoyS), ivaMedio = sum(recientes, totalCompra) ? sum(recientes, ivaCompra) / sum(recientes, totalCompra) : num(D.ajustes.ivaSoportado) / 100;
+  const modulos = D.ajustes.regimen === "modulos";
   const finH = sumaDias(hoyS, horizonte);
   for (let f = hoyS; f <= finH; f = sumaDias(f, 1)) {
     const p = D.ventas.find(v => v.fecha === f) ? null : prevision(f);
@@ -150,14 +192,18 @@ function tesoreria(horizonte){
     D.fijos.forEach(x => { if (num(x.importe) && Math.min(num(x.dia) || 1, dm) === dia) add(f, x.nombre, -num(x.importe), "fijo"); });
     if (Math.min(num(D.ajustes.diaNominas) || 30, dm) === dia && D.empleados.length) add(f, "Nóminas y Seguridad Social", -personalMes(), "nomina");
     const fc = sumaDias(f, -plazoMedio);
-    if (fc >= hoyS) add(f, "Compras a proveedores (previstas)", -sinIva(prevision(fc).total) * foodTeo * (1 + num(D.ajustes.ivaSoportado) / 100), "compraPrev");
-    // IVA trimestral (modelo 303): días 20 de abril, julio y octubre, y 30 de enero
+    if (fc >= hoyS) add(f, "Compras a proveedores (previstas)", -sinIva(prevision(fc).total) * foodTeo * (1 + ivaMedio), "compraPrev");
+    // Impuestos trimestrales: días 20 de abril, julio y octubre, y 30 de enero
     const mm = +f.slice(5, 7);
     if ((dia === 20 && [4,7,10].includes(mm)) || (dia === 30 && mm === 1)) {
-      const a = f.slice(0,4), qIni = mm === 1 ? `${+a - 1}-10-01` : `${a}-${String(mm - 3).padStart(2,"0")}-01`, qFin = sumaDias(`${a}-${String(mm).padStart(2,"0")}-01`, -1);
-      let rep = 0; for (let g = qIni; g <= qFin; g = sumaDias(g, 1)) { const v = D.ventas.find(x => x.fecha === g); rep += v ? totalV(v) : (g >= hoyS ? prevision(g).total : 0); }
-      const ivaRep = rep - sinIva(rep), sop = sum(comprasEntre(qIni, qFin), totalCompra) * num(D.ajustes.ivaSoportado) / 100;
-      if (ivaRep - sop > 0) add(f, `IVA del trimestre (modelo 303, aproximado)`, -(ivaRep - sop), "impuesto");
+      if (modulos) { if (num(D.ajustes.cuotaModulos)) add(f, "Pago trimestral de módulos (IVA e IRPF)", -num(D.ajustes.cuotaModulos), "impuesto"); }
+      else {
+        const a = f.slice(0,4), qIni = mm === 1 ? `${+a - 1}-10-01` : `${a}-${String(mm - 3).padStart(2,"0")}-01`, qFin = sumaDias(`${a}-${String(mm).padStart(2,"0")}-01`, -1);
+        let rep = 0; for (let g = qIni; g <= qFin; g = sumaDias(g, 1)) { const v = D.ventas.find(x => x.fecha === g); rep += v ? totalV(v) : (g >= hoyS ? prevision(g).total : 0); }
+        const ivaRep = rep - sinIva(rep), sop = sum(comprasEntre(qIni, qFin), ivaCompra);
+        if (ivaRep - sop > 0) add(f, "IVA del trimestre (modelo 303, aproximado)", -(ivaRep - sop), "impuesto");
+        if (num(D.ajustes.impTrimestral)) add(f, "Pago a cuenta de IRPF o Sociedades", -num(D.ajustes.impTrimestral), "impuesto");
+      }
     }
   }
   (T.movimientos || []).forEach(x => { if (entre(x.fecha, hoyS, finH)) add(x.fecha, x.concepto, num(x.importe), "manual"); });
@@ -196,6 +242,57 @@ function avisos(){
   }
   const mp = mesMas(mesActual(), -1), real = materiaReal(mp), teo = materiaTeorica(`${mp}-01`, `${mp}-${diasDelMes(mp)}`);
   if (real != null && teo > 0 && real / teo - 1 > .03) A.push(["medio", `Merma oculta en ${nombreMes(mp).toLowerCase()}: ${fEur0(real - teo)}`, `Has gastado un ${fPct(real / teo - 1)} más de materia prima de lo que dicen tus recetas.`, "inventario"]);
+  // Precio pactado con el proveedor
+  D.compras.filter(c => c.fecha >= sumaDias(hoyS, -30)).forEach(c => c.lineas.forEach(l => { const i = ing(l.ing); if (i && num(i.pactado) > 0 && num(l.precio) > num(i.pactado) * 1.005)
+    A.push(["alto", `${prov(c.proveedor)?.nombre || "Un proveedor"} te ha cobrado de más`, `${i.nombre}: ${fEur(num(l.precio))} el paquete en el albarán ${c.numero}; el precio pactado es ${fEur(num(i.pactado))}. Diferencia: ${fEur((num(l.precio) - num(i.pactado)) * num(l.paquetes))}.`, "compras"]); }));
+  // APPCC: temperaturas fuera de rango sin medida tomada, y registros de hoy
+  const AP = D.appcc;
+  if (AP) {
+    AP.registros.filter(r => r.fecha >= sumaDias(hoyS, -7) && fueraDeRango(r) && !String(r.accion || "").trim()).forEach(r => A.push(["alto", `${porId(AP.equipos, r.equipo)?.nombre || "Equipo"} a ${ec(r.temp)} ºC el ${fFecha(r.fecha)}`, "Fuera de su rango y sin anotar qué se hizo. Apúntalo: es lo primero que mira Sanidad.", "appcc"]));
+    const faltan = AP.equipos.filter(q => !AP.registros.some(r => r.fecha === hoyS && r.equipo === q.id));
+    if (abierto(hoyS) && faltan.length) A.push(["medio", "Temperaturas de hoy sin apuntar", `${faltan.map(q => q.nombre).join(", ")}.`, "appcc"]);
+  }
+  // Fichajes sin salida
+  (D.fichajes || []).filter(x => x.fecha < hoyS && x.entrada && !x.salida).forEach(x => A.push(["medio", `${porId(D.empleados, x.emp)?.nombre || "Alguien"} no fichó la salida el ${fFecha(x.fecha)}`, "Corrígelo en el registro de jornada.", "personal"]));
   const orden = {alto:0, medio:1, ok:2, info:3};
   return A.map(([nivel, titulo, detalle, modulo]) => ({nivel, titulo, detalle, modulo})).sort((a,b) => orden[a.nivel] - orden[b.nivel]);
+}
+
+/* APPCC */
+const fueraDeRango = r => { const q = porId(D.appcc?.equipos || [], r.equipo); return q && r.temp !== "" && r.temp != null && (num(r.temp) < num(q.min) || num(r.temp) > num(q.max)); };
+const tareasDelDia = f => (D.appcc?.tareas || []).filter(t => t.frecuencia === "diaria" || (t.frecuencia === "semanal" && num(t.dia) === diaSem(f)));
+
+/* Fichaje */
+const minutos = h => { const m = /^(\d{1,2}):(\d{2})$/.exec(String(h || "")); return m ? +m[1] * 60 + +m[2] : NaN; };
+function horasFichadas(empId, a, b){
+  return sum((D.fichajes || []).filter(x => x.emp === empId && entre(x.fecha, a, b) && x.entrada && x.salida), x => { let d = minutos(x.salida) - minutos(x.entrada); if (d < 0) d += 1440; return isFinite(d) ? d / 60 : 0; });
+}
+
+/* Las 3 cosas que hacer esta semana, ordenadas por lo que te ahorran o te hacen ganar al mes */
+function acciones3(){
+  const out = [], hoyS = hoy(), mp = mesMas(mesActual(), -1), O = D.objetivos;
+  // Platos con poco margen: subir al precio recomendado
+  // (como mucho un 15 % de subida de golpe: más que eso espanta al cliente; el resto, ajustando la ración)
+  D.platos.forEach(p => { const c = calcPlato(p), u = num(p.vendidas?.[mp]); if (c.est !== "alto" || !u || !isFinite(c.recomendado)) return;
+    const tope = Math.ceil(c.precio * 1.15 * 20) / 20, nuevo = Math.min(c.recomendado, tope), gana = (sinIva(nuevo) - c.neto) * u * .9;
+    out.push({imp:gana, txt:`Sube «${p.nombre}» de ${fEur(c.precio)} a ${fEur(nuevo)}`, det:`Con lo que vendes, son unos ${fEur0(gana)} más al mes${nuevo < c.recomendado ? `. Aun así seguirá por encima de tu objetivo: revisa también la ración` : ""}.`, ir:"carta"}); });
+  // Merma oculta del mes pasado
+  const real = materiaReal(mp), teo = materiaTeorica(`${mp}-01`, `${mp}-${diasDelMes(mp)}`);
+  if (real != null && teo > 0 && real - teo > teo * .02) out.push({imp:(real - teo) * .6, txt:"Pesa las raciones y apunta las mermas", det:`El mes pasado se fueron ${fEur0(real - teo)} de género sin cobrar. Recuperar la mitad ya son ${fEur0((real - teo) / 2)} al mes.`, ir:"inventario"});
+  // Subidas de precio de los proveedores
+  D.ingredientes.forEach(i => { const h = [...(i.historial || [])].sort((a,b) => a.fecha.localeCompare(b.fecha)), u = h.at(-1), an = h.at(-2);
+    if (!u || !an || u.fecha < sumaDias(hoyS, -45) || !(num(an.precio) > 0) || num(u.precio) / num(an.precio) - 1 < .05) return;
+    const coste = (num(u.precio) - num(an.precio)) / (num(i.cantidad) || 1) * consumoMensual(i);
+    if (coste > 5) out.push({imp:coste, txt:`Pide precio a otro proveedor de ${i.nombre.toLowerCase()}`, det:`Ha subido un ${fPct(num(u.precio) / num(an.precio) - 1, 0)} y te cuesta ${fEur0(coste)} más al mes.`, ir:"compras"}); });
+  // Días en los que el personal pesa demasiado
+  if (D.empleados.length) DIAS.forEach((n, i) => {
+    const fs = [0,1,2,3,4,5,6].map(k => sumaDias(hoyS, k)).find(f => diaSem(f) === i), v = fs ? sinIva(prevision(fs).total) : 0;
+    const c = sum(D.empleados, e => (horasTurno(e.turnos[i]) || 0) * costeHora(e)), sobra = c - v * num(O.personal) / 100;
+    if (v > 0 && sobra > 15) out.push({imp:sobra * 4.3 * .5, txt:`Ajusta los turnos del ${n.toLowerCase()}`, det:`Ese día el personal se lleva el ${fPct(c / v, 0)} de lo que vendes. Recortar ${fNum(sobra / (c / Math.max(sum(D.empleados, e => horasTurno(e.turnos[i]) || 0), 1)), 0)} horas son unos ${fEur0(sobra * 4.3)} al mes.`, ir:"personal"}); });
+  // Facturas vencidas y descuadres: urgentes aunque no ahorren
+  const venc = D.compras.filter(c => !c.pagada && c.vence < hoyS);
+  if (venc.length) out.push({imp:9e9, txt:`Paga ${venc.length === 1 ? "la factura vencida" : `las ${venc.length} facturas vencidas`}`, det:`${fEur0(sum(venc, c => totalCompra(c) + ivaCompra(c)))} con IVA. Un proveedor contento te sirve antes y mejor.`, ir:"compras"});
+  const desc = D.ventas.filter(v => v.fecha >= sumaDias(hoyS, -7) && descuadreV(v) <= -20);
+  if (desc.length) out.push({imp:8e9, txt:"Aclara el descuadre de caja", det:`Faltan ${fEur(-sum(desc, descuadreV))} en ${desc.length === 1 ? "un cierre" : `${desc.length} cierres`} de esta semana.`, ir:"ventas"});
+  return out.sort((a,b) => b.imp - a.imp).slice(0, 3);
 }

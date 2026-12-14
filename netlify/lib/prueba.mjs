@@ -10,6 +10,8 @@
 //
 // Claves secretas (en Netlify, nunca en el código):
 //   BREVO_API_KEY            para enviar el email con el enlace
+//   ANTHROPIC_API_KEY        para leer con IA las fotos de albaranes y tickets de cierre
+//   ANTHROPIC_MODEL          (opcional) modelo para leer las fotos; por defecto claude-haiku-5-5
 //   PRUEBA_MOSTRAR_ENLACE=1  SOLO para probar sin Brevo: la respuesta incluye el enlace.
 //                            Nunca en producción: dejaría pedir pruebas sin email real.
 import crypto from 'node:crypto';
@@ -125,9 +127,19 @@ export function estadoPublico(r) {
   };
 }
 
+/** Cuenta las lecturas con foto de una prueba (aparte de sus datos, para no pisar un guardado a la vez). */
+export async function sumarLectura(clave, max) {
+  const s = almacen('pruebas-lecturas');
+  const n = (await s.get(clave, { type: 'json' }))?.n ?? 0;
+  if (n >= max) return false;
+  await s.setJSON(clave, { n: n + 1 });
+  return true;
+}
+
 export async function borrarPrueba(clave, r) {
   const tokens = almacen('pruebas-tokens');
   await Promise.all((r.tokens ?? []).map((t) => tokens.delete(t).catch(() => {})));
+  await almacen('pruebas-lecturas').delete(clave).catch(() => {});
   await almacen('pruebas').delete(clave);
 }
 export const listarPruebas = () => almacen('pruebas').list();
