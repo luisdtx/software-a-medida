@@ -73,8 +73,8 @@ condiciones:
   dias_borrado_tras_baja: "[30]"
   # Boceto gratuito antes de pagar
   boceto_gratis: true
-  # Cómo se paga (aparece en las condiciones). Ej.: "domiciliación bancaria mensual"
-  forma_de_pago: "[FORMA DE PAGO]"
+  # Cómo se paga (aparece en las condiciones). Los cobros se hacen con Stripe (ver COBROS.md).
+  forma_de_pago: "domiciliación bancaria (adeudo directo SEPA)"
   # Empresa de la nube donde se guardan los programas de tus clientes (con servidores en la UE)
   proveedor_nube: "[PROVEEDOR DE NUBE]"
 

@@ -1,0 +1,219 @@
+---
+// Contratar el programa: datos del negocio → Stripe Checkout, donde el cliente pone su IBAN y firma
+// la orden de domiciliación (mandato SEPA). Lo recoge netlify/functions/contratar.mjs. Explicación: COBROS.md.
+// Precios: sitio.yaml. Solo contratan empresas y autónomos.
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import Marcado from '../../components/ui/Marcado.astro';
+import Icono from '../../components/ui/Icono.astro';
+import { sitio, precios, etiquetaIva } from '../../config';
+
+const sectores = (await getCollection('sectores')).sort((a, b) => a.data.orden - b.data.orden);
+const planes = [
+  { id: 'empresa', nombre: 'Para empresas', d: 'El programa de tu negocio', p: precios.empresas, icono: 'building-2' },
+  { id: 'trabajador', nombre: 'Para un trabajador', d: 'El programa de un puesto: jefe de obra, comercial…', p: precios.trabajadores, icono: 'user-round' },
+] as const;
+const campo = 'block min-h-12 w-full rounded-xl border-2 border-linea bg-white px-4 text-base text-tinta transition-colors placeholder:text-gris-suave hover:border-tinta/30 focus:border-tinta focus:outline-none';
+const etiqueta = 'mb-1.5 block text-sm font-semibold';
+const errores = {
+  plan: 'Elige qué programa contratas.',
+  negocio: 'Escribe el nombre de tu negocio o la razón social.',
+  nif: 'El NIF o CIF no es correcto. Revisa la letra o el último número.',
+  email: 'Revisa el email: parece que le falta algo.',
+  telefono: 'Revisa el teléfono: escribe solo números.',
+  empresa: 'Solo contratamos con empresas y autónomos: marca la primera casilla.',
+  condiciones: 'Para contratar tienes que aceptar las condiciones.',
+  datos: 'Revisa los datos e inténtalo otra vez.',
+  sin_configurar: 'La contratación online todavía no está activa. Escríbenos y lo hacemos contigo.',
+  demasiados: 'Demasiados intentos por hoy. Escríbenos y lo hacemos contigo.',
+  stripe: 'No hemos podido conectar con la plataforma de cobro. Inténtalo de nuevo en unos minutos.',
+  cancelado: 'Has vuelto sin terminar la domiciliación: no se ha cobrado nada. Puedes intentarlo otra vez cuando quieras.',
+};
+---
+<Base titulo="Contratar tu programa" descripcion="Contrata tu programa a medida: puesta en marcha y cuota mensual por domiciliación bancaria. Sin permanencia."
+  noindex ocultarIdea>
+  <section class="contenedor grid gap-12 pb-20 pt-10 sm:pt-14 lg:grid-cols-[1.25fr_0.75fr] lg:gap-16 lg:pb-28 lg:pt-20" aria-labelledby="titular">
+    <div>
+      <p class="mb-5 text-[0.95rem] font-semibold text-gris"><span class="corchete" aria-hidden="true">[</span> Contratar <span class="corchete" aria-hidden="true">]</span></p>
+      <h1 id="titular" class="titular-xl"><Marcado texto="Empezamos tu [programa]." /></h1>
+      <p class="entradilla mt-6 max-w-2xl">Tus datos para la factura y, en el paso siguiente, la domiciliación bancaria. Sin permanencia: te das de baja cuando quieras.</p>
+
+      <form id="formulario" method="POST" action="/api/contratar" data-form-contratar novalidate
+        class="mt-10 scroll-mt-24 rounded-tarjeta border border-linea bg-white p-6 sm:p-9">
+        <div role="alert" data-error hidden class="mb-8 flex gap-3 rounded-2xl border-2 border-naranja bg-crema p-4 text-[0.95rem]">
+          <Icono nombre="circle-alert" class="mt-0.5 size-5 shrink-0 text-naranja" /><span data-error-texto></span>
+        </div>
+        {Object.entries(errores).map(([k, t]) => <template data-mensaje={k}>{t}</template>)}
+        <p class="hidden"><label>No rellenes este campo: <input name="web" tabindex="-1" autocomplete="off" /></label></p>
+
+        <fieldset>
+          <legend class="text-xl font-extrabold tracking-tight">¿Qué programa contratas?</legend>
+          <div class="mt-4 grid gap-3 sm:grid-cols-2">
+            {planes.map((pl, i) => (
+              <label class="flex cursor-pointer gap-3 rounded-2xl border-2 border-linea p-4 transition-colors hover:border-tinta/40 has-[:checked]:border-tinta has-[:checked]:bg-crema">
+                <input type="radio" name="plan" value={pl.id} required checked={i === 0} class="mt-1 size-4 shrink-0 accent-tinta"
+                  data-puesta={`${pl.p.puesta.principal} ${etiquetaIva(pl.p.puesta)}`} data-puesta-detalle={pl.p.puesta.detalle}
+                  data-cuota={`${pl.p.cuota.principal} ${etiquetaIva(pl.p.cuota)}`} data-cuota-detalle={pl.p.cuota.detalle} />
+                <span>
+                  <span class="flex items-center gap-2 font-semibold"><Icono nombre={pl.icono} class="size-4" />{pl.nombre}</span>
+                  <span class="mt-0.5 block text-[0.92rem] text-gris">{pl.d}</span>
+                  <span class="mt-2 block text-[0.92rem]"><b>{pl.p.puesta.principal}</b> + <b>{pl.p.cuota.principal}/mes</b> <span class="text-gris">{etiquetaIva(pl.p.cuota)}</span></span>
+                </span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
+
+        <fieldset class="mt-10 space-y-5">
+          <legend class="text-xl font-extrabold tracking-tight">Datos para la factura</legend>
+          <div>
+            <label for="negocio" class={etiqueta}>Nombre del negocio o razón social</label>
+            <input id="negocio" name="negocio" type="text" required minlength="2" maxlength="120" autocomplete="organization" placeholder="Ej.: Bar La Plaza, S.L." class={campo} />
+          </div>
+          <div class="grid gap-5 sm:grid-cols-2">
+            <div>
+              <label for="nif" class={etiqueta}>NIF o CIF</label>
+              <input id="nif" name="nif" type="text" required maxlength="14" autocapitalize="characters" spellcheck="false" placeholder="Ej.: B12345674" class={campo} />
+            </div>
+            <div>
+              <label for="sector" class={etiqueta}>Sector</label>
+              <div class="relative">
+                <select id="sector" name="sector" class:list={[campo, 'appearance-none pr-11']}>
+                  <option value="">Elige uno</option>
+                  {sectores.map((s) => <option value={s.id}>{s.data.nombre}</option>)}
+                  <option value="otro">Otro</option>
+                </select>
+                <Icono nombre="chevron-down" class="pointer-events-none absolute right-4 top-1/2 size-5 -translate-y-1/2 text-gris" />
+              </div>
+            </div>
+          </div>
+          <div class="grid gap-5 sm:grid-cols-2">
+            <div>
+              <label for="email" class={etiqueta}>Email</label>
+              <input id="email" name="email" type="email" required autocomplete="email" inputmode="email" placeholder="nombre@tunegocio.es" class={campo} />
+            </div>
+            <div>
+              <label for="telefono" class={etiqueta}>Teléfono <span class="font-normal text-gris">(opcional)</span></label>
+              <input id="telefono" name="telefono" type="tel" autocomplete="tel" inputmode="tel" pattern="\+?[0-9 ]{9,20}" class={campo} />
+            </div>
+          </div>
+          <p class="flex items-center gap-2 text-[0.9rem] text-gris"><Icono nombre="info" class="size-4 shrink-0" />El teléfono solo lo usamos si hay algún problema con tu cobro. Todo lo demás, por escrito.</p>
+        </fieldset>
+
+        <fieldset class="mt-10 space-y-3 text-[0.92rem] leading-snug">
+          <legend class="sr-only">Condiciones</legend>
+          <label class="flex cursor-pointer gap-3">
+            <input type="checkbox" name="soy_empresa" value="sí" required class="mt-0.5 size-5 shrink-0 accent-tinta" />
+            <span>Contrato como empresa o autónomo, para mi actividad profesional. <span class="text-gris">(Obligatorio)</span></span>
+          </label>
+          <label class="flex cursor-pointer gap-3">
+            <input type="checkbox" name="acepto_condiciones" value="sí" required class="mt-0.5 size-5 shrink-0 accent-tinta" />
+            <span>He leído y acepto las <a href="/condiciones-de-contratacion/" class="enlace" target="_blank">condiciones de contratación</a> y el{' '}
+              <a href="/encargo-del-tratamiento/" class="enlace" target="_blank">encargo del tratamiento de datos</a>. <span class="text-gris">(Obligatorio)</span></span>
+          </label>
+          <p class="pt-2 text-[0.78rem] leading-relaxed text-gris">
+            <strong class="font-semibold text-tinta">Protección de datos.</strong> Responsable: {sitio.titular.nombre}. Finalidad: gestionar tu contratación,
+            los cobros y las facturas. Los cobros los gestiona Stripe: tu IBAN lo recoge Stripe y nosotros no lo vemos completo. Puedes acceder a tus datos,
+            corregirlos o borrarlos escribiendo a {sitio.titular.email_legal}. Más información en la <a href="/privacidad/" class="enlace" target="_blank">política de privacidad</a>.
+          </p>
+        </fieldset>
+
+        <div class="mt-10">
+          <button type="submit" data-enviar class="inline-flex min-h-14 w-full items-center justify-center gap-2 rounded-xl bg-naranja px-6 text-[1.075rem] font-semibold text-tinta shadow-[inset_0_-2px_0_rgb(0_0_0/0.12)] hover:bg-naranja-claro disabled:opacity-60 sm:w-auto">
+            <Icono nombre="lock" class="size-[1.1em]" /> Ir a la domiciliación
+          </button>
+          <p class="mt-3 text-[0.9rem] text-gris">Te llevamos a Stripe, nuestra plataforma de cobro, para que pongas tu IBAN y firmes la orden de domiciliación.</p>
+        </div>
+      </form>
+    </div>
+
+    <aside class="space-y-4 lg:pt-44">
+      <div class="rounded-tarjeta bg-tinta p-7 text-crema">
+        <p class="text-lg font-bold tracking-tight">Qué pagas y cuándo</p>
+        <dl class="mt-5 space-y-5 text-[0.95rem]">
+          <div>
+            <dt class="text-[#c9c0b3]">Hoy, una sola vez</dt>
+            <dd class="mt-1"><b class="text-xl tracking-tight" data-resumen-puesta>{precios.empresas.puesta.principal} {etiquetaIva(precios.empresas.puesta)}</b>
+              <span class="block text-sm text-[#c9c0b3]">Puesta en marcha · <span data-resumen-puesta-detalle>{precios.empresas.puesta.detalle}</span></span></dd>
+          </div>
+          <div>
+            <dt class="text-[#c9c0b3]">El día 1 de cada mes, desde el mes siguiente</dt>
+            <dd class="mt-1"><b class="text-xl tracking-tight" data-resumen-cuota>{precios.empresas.cuota.principal} {etiquetaIva(precios.empresas.cuota)}</b>
+              <span class="block text-sm text-[#c9c0b3]">Cuota mensual · <span data-resumen-cuota-detalle>{precios.empresas.cuota.detalle}</span></span></dd>
+          </div>
+        </dl>
+        <ul class="mt-6 space-y-2.5 border-t border-white/15 pt-5 text-[0.92rem] text-[#e7e0d5]">
+          <li class="flex gap-2.5"><Icono nombre="check" class="mt-0.5 size-4 shrink-0 text-naranja" />Por domiciliación bancaria (adeudo SEPA): nada de tarjetas.</li>
+          {!sitio.condiciones.permanencia && <li class="flex gap-2.5"><Icono nombre="check" class="mt-0.5 size-4 shrink-0 text-naranja" />Sin permanencia: te das de baja cuando quieras.</li>}
+          <li class="flex gap-2.5"><Icono nombre="check" class="mt-0.5 size-4 shrink-0 text-naranja" />Lo grande (un módulo o un programa nuevo) se presupuesta antes y solo se hace si lo aceptas.</li>
+        </ul>
+      </div>
+      <div class="rounded-tarjeta border border-linea bg-white p-7">
+        <p class="text-lg font-bold tracking-tight">¿Aún no hemos hablado de tu programa?</p>
+        <p class="mt-2 text-[0.95rem] text-gris">Cuéntanos primero tu idea{sitio.condiciones.boceto_gratis ? ': te preparamos un boceto gratis antes de que pagues nada' : ''}.</p>
+        <a href="/contacto/" class="enlace mt-4 inline-block font-semibold">Cuéntame tu idea</a>
+      </div>
+    </aside>
+  </section>
+</Base>
+
+<script>
+  // Elige el plan y el sector de la dirección (?plan=trabajador&sector=restauracion), enseña los errores
+  // que devuelve el servidor y comprueba el NIF antes de enviar.
+  const form = document.querySelector<HTMLFormElement>('[data-form-contratar]');
+  if (form) {
+    const q = new URLSearchParams(location.search);
+    const radio = form.querySelector<HTMLInputElement>(`input[name="plan"][value="${CSS.escape(q.get('plan') ?? '')}"]`);
+    if (radio) radio.checked = true;
+    const sector = form.querySelector<HTMLSelectElement>('#sector')!;
+    if ([...sector.options].some((o) => o.value === q.get('sector'))) sector.value = q.get('sector')!;
+
+    const mostrarError = (codigo: string) => {
+      const t = form.querySelector<HTMLTemplateElement>(`template[data-mensaje="${CSS.escape(codigo)}"]`);
+      const caja = form.querySelector<HTMLElement>('[data-error]')!;
+      if (!t) return;
+      caja.querySelector('[data-error-texto]')!.textContent = t.content.textContent ?? '';
+      caja.hidden = false;
+    };
+    const error = q.get('cancelado') ? 'cancelado' : q.get('error');
+    if (error) mostrarError(error);
+
+    const resumen = () => {
+      const p = form.querySelector<HTMLInputElement>('input[name="plan"]:checked');
+      if (!p) return;
+      for (const k of ['puesta', 'puesta-detalle', 'cuota', 'cuota-detalle'] as const) {
+        const el = document.querySelector(`[data-resumen-${k}]`);
+        const dato = k.replace(/-(\w)/, (_, l) => l.toUpperCase()) as 'puesta' | 'puestaDetalle' | 'cuota' | 'cuotaDetalle';
+        if (el) el.textContent = p.dataset[dato] ?? '';
+      }
+    };
+    resumen();
+    form.addEventListener('change', (e) => { if ((e.target as HTMLInputElement).name === 'plan') resumen(); });
+
+    // Misma comprobación que el servidor (netlify/lib/cobros.mjs, validarNif)
+    const nifValido = (valor: string) => {
+      const v = valor.toUpperCase().replace(/[\s.\-/]/g, '').replace(/^ES/, '');
+      const l = 'TRWAGMYFPDXBNJZSQVHLCKE';
+      let m = /^(\d{8})([A-Z])$/.exec(v); if (m) return l[Number(m[1]) % 23] === m[2];
+      m = /^([X-Z])(\d{7})([A-Z])$/.exec(v); if (m) return l[Number('XYZ'.indexOf(m[1]) + m[2]) % 23] === m[3];
+      m = /^([K-M])(\d{7})([A-Z])$/.exec(v); if (m) return l[Number(m[2]) % 23] === m[3];
+      m = /^([A-Z])(\d{7})([0-9A-J])$/.exec(v);
+      if (m && 'ABCDEFGHJNPQRSUVW'.includes(m[1])) {
+        let s = 0;
+        m[2].split('').map(Number).forEach((n, i) => { s += i % 2 === 0 ? Math.floor((n * 2) / 10) + ((n * 2) % 10) : n; });
+        const c = (10 - (s % 10)) % 10;
+        return m[3] === String(c) || m[3] === 'JABCDEFGHI'[c];
+      }
+      return false;
+    };
+    const nif = form.querySelector<HTMLInputElement>('#nif')!;
+    nif.addEventListener('input', () => nif.setCustomValidity(''));
+    form.addEventListener('submit', (e) => {
+      nif.setCustomValidity(nif.value && !nifValido(nif.value) ? 'El NIF o CIF no es correcto. Revisa la letra o el último número.' : '');
+      if (!form.reportValidity()) { e.preventDefault(); return; }
+      form.querySelector<HTMLButtonElement>('[data-enviar]')!.disabled = true;
+    });
+    // Si vuelve atrás desde Stripe, que el botón funcione otra vez
+    addEventListener('pageshow', () => { form.querySelector<HTMLButtonElement>('[data-enviar]')!.disabled = false; });
+  }
+</script>

@@ -1,0 +1,168 @@
+---
+// Panel privado de cobros: clientes, su estado y sus cobros, y el botón de baja.
+// Pide la contraseña ADMIN_CLAVE (variable de Netlify). Los datos los da netlify/functions/admin-cobros.mjs.
+// No sale en Google (noindex, y robots.txt lo excluye).
+import Base from '../../layouts/Base.astro';
+import Icono from '../../components/ui/Icono.astro';
+---
+<Base titulo="Cobros" descripcion="Panel privado de cobros." noindex ocultarIdea>
+  <section class="contenedor pb-20 pt-10 sm:pt-14">
+    <p class="mb-3 text-[0.95rem] font-semibold text-gris"><span class="corchete" aria-hidden="true">[</span> Panel privado <span class="corchete" aria-hidden="true">]</span></p>
+    <h1 class="text-4xl font-extrabold tracking-tighter sm:text-5xl">Clientes y cobros</h1>
+
+    <form data-entrar class="mt-8 max-w-md rounded-tarjeta border border-linea bg-white p-6">
+      <label for="clave" class="mb-1.5 block text-sm font-semibold">Contraseña del panel</label>
+      <input id="clave" type="password" required autocomplete="current-password"
+        class="block min-h-12 w-full rounded-xl border-2 border-linea bg-white px-4 text-base focus:border-tinta focus:outline-none" />
+      <button type="submit" class="mt-4 inline-flex min-h-12 items-center gap-2 rounded-xl bg-tinta px-5 font-semibold text-crema hover:bg-black">
+        <Icono nombre="lock" class="size-4" /> Entrar
+      </button>
+      <p data-entrar-error role="alert" class="mt-3 text-[0.92rem] font-semibold text-[#B3261E]" hidden></p>
+    </form>
+
+    <div data-panel hidden class="mt-8">
+      <div class="flex flex-wrap items-center gap-3">
+        <span data-modo class="rounded-full px-3 py-1 text-sm font-bold"></span>
+        <button type="button" data-actualizar class="min-h-11 rounded-xl border-2 border-tinta px-4 font-semibold hover:bg-tinta hover:text-crema">Actualizar</button>
+        <button type="button" data-probar hidden class="min-h-11 rounded-xl bg-naranja px-4 font-semibold text-tinta hover:bg-naranja-claro">Probar el cobro mensual ahora</button>
+        <button type="button" data-salir class="ml-auto min-h-11 px-2 font-semibold text-gris hover:text-tinta">Salir</button>
+      </div>
+      <p data-aviso role="status" class="mt-4 text-[0.95rem]"></p>
+      <div data-resumen class="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-5"></div>
+      <div data-lista class="mt-8 space-y-4"></div>
+    </div>
+  </section>
+</Base>
+
+<script>
+  type Cobro = { clave: string; concepto: string; importe: number; estado: string; reintentoEl: string | null; creado: string; intentos: number; error: string | null };
+  type Cliente = {
+    id: string; plan: string; negocio: string; nif: string; email: string; telefono: string; sector: string; titular: string; direccion: string;
+    estado: string; alta: string; activoDesde: string | null; baja: string | null; cobros: Cobro[];
+  };
+  type Datos = { modo: 'prueba' | 'real'; planes: Record<string, { nombre: string; cuota_centimos: number }>; clientes: Cliente[] };
+
+  const $ = <T extends HTMLElement>(s: string) => document.querySelector<T>(s)!;
+  const API = '/api/admin/cobros';
+  const eur = (c: number) => new Intl.NumberFormat('es-ES', { style: 'currency', currency: 'EUR' }).format(c / 100);
+  const fecha = (iso?: string | null) => (iso ? new Date(iso).toLocaleDateString('es-ES', { day: 'numeric', month: 'short', year: 'numeric' }) : '—');
+  const ESTADOS: Record<string, [string, string]> = {
+    activo: ['Activo', 'bg-[#E3F1E4] text-[#1E5B2A]'],
+    pendiente: ['Pendiente (cobrando la puesta en marcha)', 'bg-arena text-tinta'],
+    impagado: ['Impagado', 'bg-[#FBE3E1] text-[#8C1D18]'],
+    baja: ['Baja', 'bg-linea text-gris'],
+    pagado: ['Cobrado', 'bg-[#E3F1E4] text-[#1E5B2A]'],
+    procesando: ['En curso', 'bg-arena text-tinta'],
+    creando: ['Lanzando', 'bg-arena text-tinta'],
+    fallido: ['Devuelto', 'bg-[#FBE3E1] text-[#8C1D18]'],
+    error: ['Error técnico', 'bg-[#FBE3E1] text-[#8C1D18]'],
+  };
+
+  /** Crea un elemento con texto (nunca HTML: los datos los escriben los clientes). */
+  function h(etiqueta: string, clase = '', ...hijos: (Node | string | null | false)[]) {
+    const el = document.createElement(etiqueta);
+    if (clase) el.className = clase;
+    for (const x of hijos) if (x) el.append(x);
+    return el;
+  }
+  const chapa = (estado: string) => { const [t, c] = ESTADOS[estado] ?? [estado, 'bg-arena']; return h('span', `inline-block rounded-full px-2.5 py-0.5 text-[0.82rem] font-bold ${c}`, t); };
+
+  let clave = sessionStorage.getItem('admin-clave') ?? '';
+
+  async function api(metodo: 'GET' | 'POST', cuerpo?: object) {
+    const r = await fetch(API, {
+      method: metodo,
+      headers: { 'x-admin-clave': clave, ...(cuerpo ? { 'content-type': 'application/json' } : {}) },
+      body: cuerpo ? JSON.stringify(cuerpo) : undefined,
+    });
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok) throw Object.assign(new Error(d.error ?? String(r.status)), { status: r.status, codigo: d.error });
+    return d;
+  }
+
+  function pintar(d: Datos) {
+    $('[data-entrar]').hidden = true;
+    $('[data-panel]').hidden = false;
+    const modo = $('[data-modo]');
+    modo.textContent = d.modo === 'prueba' ? 'Modo prueba (claves de prueba de Stripe)' : 'Modo real';
+    modo.className = `rounded-full px-3 py-1 text-sm font-bold ${d.modo === 'prueba' ? 'bg-naranja text-tinta' : 'bg-tinta text-crema'}`;
+    $('[data-probar]').hidden = d.modo !== 'prueba';
+
+    const n = (e: string) => d.clientes.filter((c) => c.estado === e).length;
+    const mensual = d.clientes.filter((c) => c.estado === 'activo').reduce((t, c) => t + (d.planes[c.plan]?.cuota_centimos ?? 0), 0);
+    $('[data-resumen]').replaceChildren(...[
+      ['Activos', String(n('activo'))], ['Pendientes', String(n('pendiente'))], ['Impagados', String(n('impagado'))], ['Bajas', String(n('baja'))],
+      ['Cuotas al mes', eur(mensual)],
+    ].map(([t, v]) => h('div', 'rounded-2xl border border-linea bg-white p-4', h('p', 'text-sm text-gris', t), h('p', 'mt-1 text-2xl font-extrabold tracking-tight', v))));
+
+    const lista = $('[data-lista]');
+    if (!d.clientes.length) { lista.replaceChildren(h('p', 'text-gris', 'Todavía no hay clientes.')); return; }
+    lista.replaceChildren(...d.clientes.map((c) => {
+      const acciones = h('div', 'flex flex-wrap gap-2');
+      if (c.estado !== 'baja') acciones.append(boton('Dar de baja', () => accion('baja', c, `¿Dar de baja a ${c.negocio}? No se le cobrarán más cuotas y le enviaremos un email de confirmación.`)));
+      if (['baja', 'impagado'].includes(c.estado)) acciones.append(boton('Reactivar', () => accion('reactivar', c, `¿Reactivar a ${c.negocio}? Se le volverán a cobrar las cuotas.`)));
+      const cobros = h('table', 'mt-4 w-full text-[0.9rem]',
+        h('thead', '', h('tr', 'text-left text-gris', ...['Concepto', 'Importe', 'Estado', 'Fecha'].map((t) => h('th', 'py-1 pr-3 font-semibold', t)))),
+        h('tbody', '', ...c.cobros.map((x) => h('tr', 'border-t border-linea align-top',
+          h('td', 'py-2 pr-3', x.concepto, x.intentos > 1 ? h('span', 'block text-gris', `${x.intentos} intentos`) : null),
+          h('td', 'py-2 pr-3 cifras', eur(x.importe)),
+          h('td', 'py-2 pr-3', chapa(x.estado), x.reintentoEl ? h('span', 'block text-gris', `Reintento: ${fecha(x.reintentoEl)}`) : null, x.error ? h('span', 'block text-[#8C1D18]', x.error) : null),
+          h('td', 'py-2 pr-3 text-gris', fecha(x.creado)),
+        ))),
+      );
+      return h('article', 'rounded-tarjeta border border-linea bg-white p-5 sm:p-6',
+        h('div', 'flex flex-wrap items-start justify-between gap-3',
+          h('div', '', h('h2', 'text-xl font-extrabold tracking-tight', c.negocio), h('p', 'mt-1 text-[0.92rem] text-gris', `${c.nif} · ${d.planes[c.plan]?.nombre ?? c.plan} · alta ${fecha(c.alta)}${c.baja ? ` · baja ${fecha(c.baja)}` : ''}`)),
+          chapa(c.estado)),
+        h('p', 'mt-3 text-[0.92rem]', `${c.email}${c.telefono ? ` · ${c.telefono}` : ''}${c.sector ? ` · ${c.sector}` : ''}`),
+        h('p', 'mt-1 text-[0.92rem] text-gris', [c.titular, c.direccion].filter(Boolean).join(' · ')),
+        c.cobros.length ? h('div', 'overflow-x-auto', cobros) : h('p', 'mt-4 text-[0.9rem] text-gris', 'Sin cobros todavía.'),
+        h('div', 'mt-4', acciones),
+      );
+    }));
+  }
+  const boton = (t: string, f: () => void) => {
+    const b = h('button', 'min-h-11 rounded-xl border-2 border-tinta px-4 text-[0.92rem] font-semibold hover:bg-tinta hover:text-crema', t) as HTMLButtonElement;
+    b.type = 'button'; b.addEventListener('click', f); return b;
+  };
+  const aviso = (t: string) => { $('[data-aviso]').textContent = t; };
+
+  async function cargar() {
+    try { pintar(await api('GET')); aviso(''); }
+    catch (e) {
+      const err = e as Error & { status?: number; codigo?: string };
+      if (err.status === 401 || err.status === 429 || err.status === 503) {
+        sessionStorage.removeItem('admin-clave');
+        $('[data-panel]').hidden = true; $('[data-entrar]').hidden = false;
+        const t = $('[data-entrar-error]');
+        t.textContent = err.status === 401 ? 'Contraseña incorrecta.' : err.status === 429 ? 'Demasiados intentos. Prueba mañana.' : 'Falta la variable ADMIN_CLAVE en Netlify (16 caracteres o más).';
+        t.hidden = false;
+      } else aviso('No se han podido cargar los datos. Prueba otra vez.');
+    }
+  }
+  async function accion(a: string, c: Cliente, pregunta: string) {
+    if (!confirm(pregunta)) return;
+    let texto = a === 'baja' ? `${c.negocio}: dado de baja.` : `${c.negocio}: reactivado.`;
+    try { await api('POST', { accion: a, cliente: c.id }); } catch { texto = 'No se ha podido hacer el cambio.'; }
+    await cargar();
+    aviso(texto);
+  }
+
+  $('[data-entrar]').addEventListener('submit', (e) => {
+    e.preventDefault();
+    clave = $<HTMLInputElement>('#clave').value;
+    sessionStorage.setItem('admin-clave', clave);
+    cargar();
+  });
+  $('[data-actualizar]').addEventListener('click', cargar);
+  $('[data-salir]').addEventListener('click', () => { sessionStorage.removeItem('admin-clave'); clave = ''; location.reload(); });
+  $('[data-probar]').addEventListener('click', async () => {
+    if (!confirm('Modo prueba: se cobrará ya la cuota de este mes a los clientes activos que no la tengan (con dinero de prueba).')) return;
+    let texto = '';
+    try { const r = await api('POST', { accion: 'probar-cobro-mensual' }); texto = `Cuotas lanzadas: ${r.cobrados}. En unos minutos Stripe avisará de si se han cobrado.`; }
+    catch { texto = 'No se ha podido lanzar el cobro de prueba.'; }
+    await cargar();
+    aviso(texto);
+  });
+  if (clave) cargar();
+</script>

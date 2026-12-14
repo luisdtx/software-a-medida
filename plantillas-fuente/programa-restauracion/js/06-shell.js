@@ -9,7 +9,7 @@ function abrirPrograma(){
   MES = mesActual();
   const n = estado.diasRestantes;
   $("#dias").textContent = soloLectura ? "Prueba terminada" : (n <= 1 ? "Prueba gratis · último día" : `Prueba gratis · quedan ${n} días`);
-  $("#franja-texto").innerHTML = soloLectura ? `<strong>Tu prueba ha terminado.</strong> Puedes ver tus datos, pero ya no se guardan cambios.`
+  $("#franja-texto").innerHTML = soloLectura ? `<strong>Tu prueba ha terminado.</strong> Puedes ver tus datos, pero ya no se guardan cambios. <a href="/contratar/?plan=empresa&amp;sector=restauracion">Contratar mi programa</a>.`
     : `<strong>Prueba gratis hasta el ${fFechaLarga(String(estado.fin).slice(0,10))}.</strong>${MODO === "local" ? " (Vista previa: los datos se guardan solo en este navegador.)" : ""}`;
   ir(location.hash.slice(1) && MOD[location.hash.slice(1)] ? location.hash.slice(1) : "panel");
 }

@@ -44,6 +44,7 @@ Las plantillas interactivas y la prueba de 7 días las preparas tú aparte. Cuan
 | `[PLAZO, P. EJ. 2 AÑOS]` y `[PLAZO, P. EJ. 1 AÑO]` | Cuánto guardas los datos de descargas y de consultas (privacidad) |
 | `[48 HORAS]` | Plazo máximo para avisar a un cliente de una brecha de seguridad (encargo del tratamiento) |
 | `[MARCO DE PRIVACIDAD … COMPROBAR]` | Cómo protege Netlify los datos que viajan a EE. UU. Tu asesor lo comprueba en la web de Netlify (privacidad) |
+| `[COMPROBAR CUÁNTO TIEMPO LA CONSERVA ANTHROPIC Y QUÉ AMPARA LA TRANSFERENCIA A EE. UU.]` | Lo mismo para Anthropic, que lee las fotos de albaranes y tickets de la prueba (privacidad) |
 | `[REVISAR LÍMITE DE RESPONSABILIDAD]` | Hasta dónde respondes si algo falla (condiciones de contratación) |
 | `[DECIDIR PROPIEDAD DEL PROGRAMA]` | Quién es dueño del programa. Hay una propuesta escrita al lado del marcador |
 
@@ -53,27 +54,35 @@ Todas las páginas legales llevan un aviso de **«PENDIENTE DE REVISIÓN»**. Qu
 
 | Marcador | Qué poner | Dónde |
 |---|---|---|
-| `[FORMA DE PAGO]` | Cómo te pagan, por ejemplo «domiciliación bancaria» o «tarjeta» | `sitio.yaml` → `condiciones.forma_de_pago` |
-| `[POR ADELANTADO O A MES VENCIDO]` | Si la cuota se cobra al principio o al final de cada mes | `src/pages/condiciones-de-contratacion.astro` |
 | `[PROVEEDOR DE NUBE]` | La empresa donde alojarás los programas de tus clientes (con servidores en la UE y copias automáticas) | `sitio.yaml` → `condiciones.proveedor_nube` |
 
-## 5. Herramientas por elegir
+## 5. Cobros (Stripe) y claves de Netlify
 
-- **Programa de emails** (Brevo o MailerLite). Hasta que lo elijas, cada descarga se guarda en Netlify, te llega un aviso por email y la persona ve sus enlaces al momento. Cuando lo elijas, lo cambias en `sitio.yaml` → `email_marketing` y sigues los pasos del `README.md`. Los textos de los emails ya están en `emails/restauracion.md`.
+Los cobros por domiciliación ya están programados y probados en local, pero no funcionan hasta que hagas esto (todo explicado paso a paso en **`COBROS.md`**):
+
+1. Crear la cuenta de Stripe, activar el **adeudo directo SEPA** y poner tu marca.
+2. Publicar la web en Netlify (ver `README.md`).
+3. Crear el **webhook** de Stripe apuntando a `https://TU-DOMINIO/api/stripe-webhook`.
+4. Poner en Netlify las variables `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `ADMIN_CLAVE`, `BREVO_API_KEY` y `ANTHROPIC_API_KEY` (la lista completa está en `PRUEBA.md` y `COBROS.md`).
+5. Hacer un cobro de prueba con un IBAN de prueba y, cuando todo vaya bien, cambiar a las claves reales.
+
+## 6. Herramientas por elegir
+
+- **Programa de emails:** elegido **Brevo** (también envía los emails de cobros y de la prueba). Falta crear la cuenta, verificar tu email como remitente y conectarlo: en `sitio.yaml` → `email_marketing` y siguiendo los pasos del `README.md`. Hasta que lo conectes, cada descarga se guarda en Netlify, te llega un aviso por email y la persona ve sus enlaces al momento. Los textos de los emails ya están en `emails/restauracion.md`.
 - **Analítica sin cookies** (Umami, con plan gratuito, o Plausible, de pago). Se activa en `sitio.yaml` → `analitica`.
 
-## 6. Redes
+## 7. Redes
 
 | Marcador | Qué poner |
 |---|---|
 | `[INSTAGRAM]` | Enlace a tu perfil: `https://www.instagram.com/tuusuario` |
 | `[@USUARIO_INSTAGRAM]` | Tu usuario, con la arroba |
 
-## 7. Opiniones de clientes
+## 8. Opiniones de clientes
 
 `[TESTIMONIO CLIENTE 1-3]`, `[NOMBRE CLIENTE 1-3]` y `[CARGO Y TIPO DE NEGOCIO 1-3]`: opiniones reales de clientes, con su permiso. Mientras no las tengas, la sección está oculta (`testimonios.mostrar: false`). **Nunca inventes opiniones.**
 
-## 8. Ya decidido (para que conste)
+## 9. Ya decidido (para que conste)
 
 - Logo: variante A (tipográfica), versión clara como principal; icono `[a]` sobre fondo oscuro.
 - Lema corto: «Tu negocio pregunta. Tu programa responde.»
@@ -83,3 +92,4 @@ Todas las páginas legales llevan un aviso de **«PENDIENTE DE REVISIÓN»**. Qu
 - Captación con plantillas interactivas gratis por sector a cambio del email, más una prueba gratis de 7 días del programa (sin tarjeta y sin cobro automático). Ver `BRIEF-captacion-plantillas.md`.
 - Sectores: se publica uno cada 2 o 3 semanas. Primero restauración.
 - Contacto sin teléfono; WhatsApp solo para mensajes escritos.
+- Cobro por **domiciliación bancaria (adeudo SEPA) con Stripe Payments**, sin Stripe Billing ni Invoicing. La puesta en marcha se cobra al contratar; la cuota, por adelantado el día 1 de cada mes. Lo grande que pida el cliente se presupuesta y se cobra aparte. Las facturas las haces tú con tu programa de facturación (te llega la lista el día 3).

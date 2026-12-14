@@ -9,11 +9,11 @@ const { detalle = false } = Astro.props;
 const planes = [
   {
     id: 'empresas', nombre: 'Para empresas', para: 'Negocios de cualquier sector y tamaño', p: precios.empresas, oscura: false,
-    cta: '/contacto/?tipo=empresa',
+    cta: '/contacto/?tipo=empresa', contratar: '/contratar/?plan=empresa',
   },
   {
     id: 'trabajadores', nombre: 'Para un trabajador', para: 'El programa de un puesto: jefe de obra, comercial, encargado…', p: precios.trabajadores, oscura: true,
-    cta: '/contacto/?tipo=trabajador',
+    cta: '/contacto/?tipo=trabajador', contratar: '/contratar/?plan=trabajador',
   },
 ];
 const incluye = [
@@ -51,8 +51,9 @@ const incluye = [
           Lo contrata la empresa, o el propio trabajador si es autónomo. Las plantillas, la demo y la prueba son gratis para todos.
         </p>
       )}
-      <div class="mt-7">
-        <Boton href={pl.cta} variante={pl.oscura ? 'primario' : 'primario'} icono="arrow-right" class="w-full sm:w-auto">Cuéntame tu idea</Boton>
+      <div class="mt-7 flex flex-wrap items-center gap-x-6 gap-y-2">
+        <Boton href={pl.cta} variante="primario" icono="arrow-right" class="w-full sm:w-auto">Cuéntame tu idea</Boton>
+        <a href={pl.contratar} class:list={['inline-flex min-h-11 items-center font-semibold underline decoration-2 decoration-naranja underline-offset-4', pl.oscura ? 'text-crema hover:decoration-crema' : 'text-tinta hover:decoration-tinta']}>¿Ya lo tienes claro? Contratar</a>
       </div>
     </article>
   ))}

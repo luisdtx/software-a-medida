@@ -21,6 +21,13 @@
   [headers.values]
     Cache-Control = "public, max-age=31536000, immutable"
 
+# Panel privado de cobros: que no lo guarde nadie ni salga en Google
+[[headers]]
+  for = "/admin/*"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"
+    Cache-Control = "no-store"
+
 # Seguridad básica para todas las páginas
 [[headers]]
   for = "/*"
