@@ -22,4 +22,4 @@ Cada plantilla:
 
 ## Prueba gratis del programa
 
-`prueba_restauracion.py` genera el programa de prueba de restauración en `public/prueba/restauracion/index.html` (y una vista previa local en `vista-previa/`, que no se publica). Funciona con el servidor: ver `PRUEBA.md` en la raíz.
+`programa-restauracion/` es el programa de prueba de restauración (cuadro de mando, ventas y caja, carta e ingeniería de menú, compras y proveedores, inventario, mermas, personal y turnos, cuenta de resultados, tesorería y ajustes). Se compila con `python3 plantillas-fuente/programa-restauracion/construir.py`, que une `js/*.js` (en orden), `estilos.css` y `plantilla.html` en `public/prueba/restauracion/index.html` (y una vista previa local con datos en el navegador en `vista-previa/`, que no se publica). Cada pantalla es un archivo `js/1x-*.js`; los cálculos están en `js/03-calculos.js` y los datos del bar de ejemplo en `js/02-datos.js`. Funciona con el servidor: ver `PRUEBA.md` en la raíz.

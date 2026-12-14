@@ -17,7 +17,7 @@ Lo único que no se puede evitar del todo es que alguien use otro email distinto
 
 | Pieza | Archivo |
 |---|---|
-| Programa de prueba (HTML) | `public/prueba/restauracion/index.html` — se genera con `plantillas-fuente/prueba_restauracion.py` |
+| Programa de prueba (HTML) | `public/prueba/restauracion/index.html` — se genera con `python3 plantillas-fuente/programa-restauracion/construir.py` |
 | Lógica común | `netlify/lib/prueba.mjs` |
 | `POST /api/prueba/alta` | `netlify/functions/prueba-alta.mjs` — `{ email, sector, negocio, acepto_privacidad }` → envía el enlace |
 | `POST /api/prueba/enlace` | `netlify/functions/prueba-enlace.mjs` — `{ email, sector }` → reenvía el enlace (respuesta igual exista o no) |

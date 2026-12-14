@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Tu programa de restauración (prueba gratis) · Software a Medida</title>
+<style>
+__CSS__
+</style>
+</head>
+<body>
+<div class="pagina">
+<div class="app oculto" id="app-shell">
+  <div class="topbar">
+    <div class="tb-marca"><img src="/marca/icono.svg" alt="" width="26" height="26"><span id="titulo">Tu restaurante</span></div>
+    <div class="tb-der">
+      <span class="pill-prueba" id="dias"></span>
+      <span id="guardado" aria-live="polite"></span>
+      <button class="tb-ico" id="campana" type="button" aria-label="Avisos">__ICO_BELL__<span class="tb-n oculto" id="campana-n"></span></button>
+      <button class="tb-btn" id="descargar" type="button">__ICO_DOWNLOAD__<span>Descargar mis datos</span></button>
+      <span class="avatar" aria-hidden="true">TU</span>
+    </div>
+  </div>
+  <div class="app-cuerpo">
+    <aside class="lateral">
+      <nav id="nav" aria-label="Módulos del programa">
+__NAV__
+      </nav>
+      <div class="lat-extra">
+        <p class="lat-tit" style="margin-top:20px">Más módulos que puedes pedir</p>
+        <ul class="lat-mas">
+__MAS__
+        </ul>
+        <a class="lat-anadir" href="/contacto/?tipo=empresa&amp;sector=restauracion">__ICO_PLUS__Añadir más módulos</a>
+        <div class="lat-prueba"><span id="franja-texto"></span> Es la base de tu programa: el tuyo se hace a tu manera y con lo que necesites. <a href="#" data-ir="medida">Ver qué cambia</a></div>
+      </div>
+    </aside>
+    <main class="contenido" id="contenido"></main>
+  </div>
+</div>
+
+<div class="pantallas">
+  <div class="pantalla" id="cargando"><p>Cargando tu programa…</p></div>
+  <div class="pantalla oculto" id="sin-acceso">
+    <img src="/marca/icono.svg" alt="" width="36" height="36">
+    <h2>Entra en tu prueba gratis</h2>
+    <p>La prueba del programa es personal: se entra con el enlace que te enviamos por email. Si ya la pediste, escribe tu email y te lo mandamos otra vez.</p>
+    <form id="f-reenvio" autocomplete="on">
+      <input class="campo" type="email" id="r-email" required placeholder="nombre@tunegocio.es" autocomplete="email" aria-label="Tu email">
+      <button class="btn" type="submit">Enviarme el enlace</button>
+    </form>
+    <p id="r-msg" aria-live="polite"></p>
+    <p>¿Todavía no la has pedido? <a href="/restauracion/?recurso=prueba#descarga">Pide tu prueba gratis de __DIAS__ días</a>.</p>
+  </div>
+  <div class="pantalla oculto" id="terminada">
+    <img src="/marca/icono.svg" alt="" width="36" height="36">
+    <h2>Tu prueba ha terminado</h2>
+    <p id="terminada-texto"></p>
+    <div class="btns">
+      <a class="btn" href="/contacto/?tipo=empresa&amp;sector=restauracion">Quiero mi programa a medida</a>
+      <button class="btn-sec" type="button" id="ver-datos">Ver mis datos</button>
+      <button class="btn-sec" type="button" id="descargar-fin">Descargar mis datos</button>
+    </div>
+  </div>
+  <div class="pantalla oculto" id="error-carga">
+    <h2>No hemos podido abrir tu programa</h2>
+    <p>Comprueba tu conexión a internet y vuelve a intentarlo.</p>
+    <div class="btns"><button class="btn" type="button" onclick="location.reload()">Volver a intentarlo</button></div>
+  </div>
+</div>
+
+<footer>
+  <p>Prueba gratuita de Software a Medida. Es una herramienta de gestión interna: no es contabilidad, no emite facturas ni sustituye a tu gestoría ni a tu TPV. Los importes de impuestos son aproximados. Tus datos se guardan en nuestro servidor para que entres desde cualquier dispositivo con tu enlace personal.</p>
+</footer>
+</div>
+
+<script>
+const MODO = "__MODO__";          // "servidor" en la web; "local" solo en la vista previa
+const SECTOR = "restauracion";
+const API = "/api/prueba";
+const DIAS_PRUEBA = __DIAS__;
+__JS__
+</script>
+</body>
+</html>
