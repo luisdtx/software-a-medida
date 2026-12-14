@@ -363,6 +363,11 @@ textarea.area{width:100%;min-height:120px;font:inherit;font-size:.85rem;font-fam
   .app{border:0;box-shadow:none}.app-cuerpo{display:block}.contenido{padding:0;background:#fff}
   .caja,.kpi{break-inside:avoid}
 }
+.tipo-local{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px 12px;margin-bottom:14px}
+.tipo-local .fcampo{flex:1 1 240px;max-width:340px}
+.tipo-local .btn-sec{white-space:normal;text-align:left;min-height:42px}
+ul.texto-tpv{margin:8px 0 0;padding-left:20px}
+ul.texto-tpv li{margin-bottom:6px}
 
 </style>
 </head>
@@ -531,7 +536,7 @@ const TIPOS_LOCAL = {
   rapida:{nombre:"Comida rápida o para llevar", food:32, personal:28, prime:60}
 };
 /* TPV más usados en España. api: true = tiene API documentada; null = hay que comprobarlo con el fabricante */
-const TPVS = [["revo","Cegid Revo XEF",true],["agora","Ágora",true],["square","Square",true],["glop","Glop",null],["lastapp","Last.app",null],["sumup","SumUp",null],["lightspeed","Lightspeed",null],["hiopos","Hiopos",null],["otro","Otro, o caja registradora sin TPV",false]];
+const TPVS = [["revo","Cegid Revo XEF",true],["agora","Ágora",true],["square","Square",true],["glop","Glop",null],["lastapp","Last.app",null],["sumup","SumUp",null],["lightspeed","Lightspeed",null],["hiopos","Hiopos",null],["otro","Otro TPV",null],["caja","Caja registradora (solo importes)",false],["datafono","Solo datáfono para cobrar con tarjeta",false]];
 /* Festivos que mueven las ventas: [mes-día, nombre, factor sobre un día normal (0 = cerrado)] */
 const FESTIVOS = [["01-01","Año Nuevo",0],["01-06","Reyes",1.15],["05-01","Día del Trabajo",1.1],["08-15","La Asunción",1.1],["10-12","El Pilar",1.3],["11-01","Todos los Santos",1.1],
   ["12-06","Día de la Constitución",1.15],["12-08","La Inmaculada",1.15],["12-24","Nochebuena (solo mediodía)",.6],["12-25","Navidad",0],["12-31","Nochevieja (solo mediodía)",.5]];
@@ -1590,7 +1595,8 @@ MOD.carta = {
     const est = de("estrella"), perros = de("perro"), caballos = de("caballo"), puzles = de("puzle");
     const lista = a => a.length ? a.slice(0, 3).join(", ") + (a.length > 3 ? ` y ${a.length - 3} más` : "") : "ninguno";
     const resp = it.length ? `${grupoMenu === "Bebidas" ? "En bebidas, tus" : "En comida, tus"} estrellas son <strong>${lista(est)}</strong>: mantenlas. A los caballos de batalla (<strong>${lista(caballos)}</strong>) súbeles un poco el precio. Promociona los puzles (<strong>${lista(puzles)}</strong>) y plantéate cambiar los perros (<strong>${lista(perros)}</strong>).`
-      : "Apunta las unidades vendidas de cada plato este mes (las saca tu TPV) para ver qué platos te hacen ganar dinero.";
+      : ["caja","datafono"].includes(D.ajustes.tpv) ? "Tu caja no guarda qué platos se venden. Apunta en la tabla de abajo cuántas raciones calculas de cada plato este mes (una estimación vale) y verás cuáles te hacen ganar dinero."
+      : "Importa el informe de ventas por artículo de tu TPV (o apunta a mano cuántas raciones vendes de cada plato) para ver qué platos te hacen ganar dinero.";
     const contribDe = p => res.items.find(y => y.p.id === p.id)?.contrib || 0;
     const filas = [...D.platos].filter(p => enGrupo(p, grupoMenu)).sort((a,b) => contribDe(b) - contribDe(a)).map(p => { const x = res.items.find(y => y.p.id === p.id), c = calcPlato(p); return {celdas:[
       `<strong class="nom-plato">${esc(p.nombre)}</strong><small class="sub">${esc(p.categoria || "")}</small>`,
@@ -1603,7 +1609,7 @@ MOD.carta = {
       + `<div class="kpis">${UI.kpi({etq:"Platos vendidos", val:fNum(res.totalU, 0), per:nombreMes(m)})}${UI.kpi({etq:"Margen total de la carta", val:fEur0(totalContrib), per:"Sin IVA, después de materia prima"})}${UI.kpi({etq:"Margen medio por plato", val:fEur(res.margenMedio), per:"Ponderado por lo que se vende"})}${UI.kpi({etq:"Coste de materia prima", val:fPct(materiaTeorica(`${m}-01`, `${m}-${diasDelMes(m)}`) / sinIva(sum(ventasMes(m), totalV))), per:`Según recetas; objetivo ${ec(num(D.objetivos.food))} %`})}</div>`
       + `<div class="bloques">`
       + UI.caja("Matriz de ingeniería de menú", G.menu(res), {completo:true, derecha:`<select class="campo campo-mes" data-ui="grupo">${[["comida","Comida"],["Bebidas","Bebidas"],...CATEGORIAS_PLATO.filter(c => c !== "Bebidas").map(c => [c,c])].map(([v,t]) => `<option value="${v}" ${v === grupoMenu ? "selected" : ""}>${t}</option>`).join("")}</select>`, nota:"Cada punto es un plato. Las líneas marcan el margen medio y la popularidad mínima esperada (70 % de la media). Comida y bebida se analizan por separado. Método Kasavana-Smith, el que usan las cadenas de restauración."})
-      + UI.caja("Qué hacer con cada plato", UI.tabla([{t:"Plato"},{t:`Vendidos en ${nombreMes(m, true).toLowerCase()}`, num:true},{t:"Popularidad", num:true},{t:"Margen por unidad", num:true},{t:"Margen total", num:true},{t:"Clase"},{t:"Qué hacer"}], filas, {clase:"tabla-menu"}), {completo:true, derecha:`<button class="btn-sec btn-peq" type="button" data-ir="conectar">${ico("upload")}Importar del TPV</button>`, nota:"Las unidades vendidas salen del informe de ventas por artículo de tu TPV: impórtalo y se rellenan solas. También puedes cambiarlas a mano."})
+      + UI.caja("Qué hacer con cada plato", UI.tabla([{t:"Plato"},{t:`Vendidos en ${nombreMes(m, true).toLowerCase()}`, num:true},{t:"Popularidad", num:true},{t:"Margen por unidad", num:true},{t:"Margen total", num:true},{t:"Clase"},{t:"Qué hacer"}], filas, {clase:"tabla-menu"}), {completo:true, derecha:`<button class="btn-sec btn-peq" type="button" data-ir="conectar">${ico("upload")}Importar del TPV</button>`, nota:["caja","datafono"].includes(D.ajustes.tpv) ? "Tu caja solo guarda importes: apunta aquí las raciones que calculas de cada plato al mes. Una estimación basta para ver qué platos te dejan más dinero." : "Las unidades vendidas salen del informe de ventas por artículo de tu TPV: impórtalo y se rellenan solas. También puedes cambiarlas a mano."})
       + `</div>`;
   },
   escandallos(){
@@ -2167,8 +2173,8 @@ MOD.ajustes = {
     const tl = TIPOS_LOCAL[A.tipoLocal];
     return UI.cabecera("Objetivos y ajustes", "Objetivos y ajustes", "Cómo funciona tu local y qué quieres conseguir. Todo el programa se calcula con estos datos.")
       + `<div class="bloques">`
-      + UI.caja("Tus objetivos", `<div class="form-g" style="grid-template-columns:1fr 1fr;margin-bottom:12px"><div class="fcampo"><label>Tipo de local</label><select class="campo" data-b="ajustes::tipoLocal" data-t="txt" data-r="1"><option value="">Elige…</option>${Object.entries(TIPOS_LOCAL).map(([k,v]) => `<option value="${k}" ${k === A.tipoLocal ? "selected" : ""}>${v.nombre}</option>`).join("")}</select></div>
-          <div class="fcampo"><label>&nbsp;</label>${tl ? `<button class="btn-sec btn-peq" type="button" data-accion="aplicar-tipo">Usar los objetivos de ${tl.nombre.toLowerCase()}</button>` : ""}</div></div>
+      + UI.caja("Tus objetivos", `<div class="tipo-local"><div class="fcampo"><label>Tipo de local</label><select class="campo" data-b="ajustes::tipoLocal" data-t="txt" data-r="1"><option value="">Elige…</option>${Object.entries(TIPOS_LOCAL).map(([k,v]) => `<option value="${k}" ${k === A.tipoLocal ? "selected" : ""}>${v.nombre}</option>`).join("")}</select></div>
+          ${tl ? `<button class="btn-sec btn-peq" type="button" data-accion="aplicar-tipo">Usar los objetivos recomendados</button>` : ""}</div>
         <div class="form-g" style="grid-template-columns:1fr 1fr">${UI.campo("Materia prima, máximo", "objetivos::food", O.food, {sufijo:"% de ventas"})}${UI.campo("Personal, máximo", "objetivos::personal", O.personal, {sufijo:"% de ventas"})}${UI.campo("Prime cost, máximo", "objetivos::prime", O.prime, {sufijo:"% de ventas"})}${UI.campo("Resultado, mínimo", "objetivos::ebitda", O.ebitda, {sufijo:"% de ventas"})}</div>`, {nota:`Referencias habituales en hostelería: materia prima 25–32 % (bar de tapas 22–28 %, asador 30–36 %), personal 30–35 %, prime cost por debajo del 65 %.${tl ? ` Para ${tl.nombre.toLowerCase()}, un buen punto de partida: materia prima ${tl.food} %, personal ${tl.personal} %, prime cost ${tl.prime} %.` : ""}`})
       + UI.caja("Tu local", `<div class="form-g" style="grid-template-columns:1fr 1fr">${UI.campo("Nombre del local", "ajustes::negocio", A.negocio, {tipo:"txt"})}${UI.campo("IVA que cobras", "ajustes::iva", A.iva, {sufijo:"%"})}${UI.campo("Comisión de tu TPV", "ajustes::comTarjeta", A.comTarjeta, {sufijo:"% de lo cobrado con tarjeta"})}${UI.campo("Comisión de las plataformas de delivery", "ajustes::comDelivery", A.comDelivery, {sufijo:"%"})}${UI.campo("Seguridad Social de la empresa", "ajustes::ss", A.ss, {sufijo:"% del bruto"})}${UI.campo("Día de pago de las nóminas", "ajustes::diaNominas", A.diaNominas)}${UI.campo("Aforo", "ajustes::aforo", A.aforo, {sufijo:"plazas"})}</div>
           <p class="caja-tit" style="margin-top:16px">Días que abres</p>${dias}`)
@@ -2392,7 +2398,11 @@ MOD.conectar = {
     const estadoTpv = !tpv ? "Elige tu TPV y te decimos cómo conectarlo."
       : tpv[2] === true ? `<strong>${esc(tpv[1])} permite conexión directa.</strong> En tu programa a medida la dejamos configurada nosotros con tu clave de acceso: las ventas por plato y los cierres de caja entran solos cada noche, sin que hagas nada. En la prueba gratis usa la importación o la foto del ticket de cierre.`
       : tpv[2] === null ? `<strong>Comprobamos con ${esc(tpv[1])} si permite conexión directa</strong> antes de ponerte tu programa. Mientras, cualquier TPV saca el informe de ventas por artículo y el de cierres: impórtalos aquí abajo, o haz una foto al ticket de cierre.`
-      : "<strong>Sin TPV no pasa nada:</strong> haz una foto al ticket de cierre de tu caja registradora cada noche y el programa lo lee.";
+      : `<strong>Tu caja solo guarda importes, no lo que se ha pedido.</strong> El programa funciona igual con lo que tienes:</p><ul class="texto-tpv">
+          <li>Cada noche, foto al ticket de cierre (o apunta el total): ventas, caja y tesorería al día.</li>
+          <li>El coste real de la materia prima sale de las compras y del recuento de inventario: no necesita saber qué platos se vendieron.</li>
+          <li>Para saber qué platos te dejan más dinero (ingeniería de menú), apunta una vez al mes cuántas raciones calculas de cada plato. Basta con una estimación.</li></ul>
+          <p class="texto-tpv">Si quieres el desglose sin esfuerzo, un TPV en tablet que marque cada plato cuesta poco o nada al mes, y el programa lo lee solo. Te ayudamos a elegirlo.`;
     if (!imp.mes) imp.mes = mesMas(mesActual(), -1);
     let paso = "";
     if (imp.tabla) {

@@ -17,7 +17,7 @@ const TIPOS_LOCAL = {
   rapida:{nombre:"Comida rápida o para llevar", food:32, personal:28, prime:60}
 };
 /* TPV más usados en España. api: true = tiene API documentada; null = hay que comprobarlo con el fabricante */
-const TPVS = [["revo","Cegid Revo XEF",true],["agora","Ágora",true],["square","Square",true],["glop","Glop",null],["lastapp","Last.app",null],["sumup","SumUp",null],["lightspeed","Lightspeed",null],["hiopos","Hiopos",null],["otro","Otro, o caja registradora sin TPV",false]];
+const TPVS = [["revo","Cegid Revo XEF",true],["agora","Ágora",true],["square","Square",true],["glop","Glop",null],["lastapp","Last.app",null],["sumup","SumUp",null],["lightspeed","Lightspeed",null],["hiopos","Hiopos",null],["otro","Otro TPV",null],["caja","Caja registradora (solo importes)",false],["datafono","Solo datáfono para cobrar con tarjeta",false]];
 /* Festivos que mueven las ventas: [mes-día, nombre, factor sobre un día normal (0 = cerrado)] */
 const FESTIVOS = [["01-01","Año Nuevo",0],["01-06","Reyes",1.15],["05-01","Día del Trabajo",1.1],["08-15","La Asunción",1.1],["10-12","El Pilar",1.3],["11-01","Todos los Santos",1.1],
   ["12-06","Día de la Constitución",1.15],["12-08","La Inmaculada",1.15],["12-24","Nochebuena (solo mediodía)",.6],["12-25","Navidad",0],["12-31","Nochevieja (solo mediodía)",.5]];

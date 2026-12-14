@@ -355,3 +355,8 @@ textarea.area{width:100%;min-height:120px;font:inherit;font-size:.85rem;font-fam
   .app{border:0;box-shadow:none}.app-cuerpo{display:block}.contenido{padding:0;background:#fff}
   .caja,.kpi{break-inside:avoid}
 }
+.tipo-local{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px 12px;margin-bottom:14px}
+.tipo-local .fcampo{flex:1 1 240px;max-width:340px}
+.tipo-local .btn-sec{white-space:normal;text-align:left;min-height:42px}
+ul.texto-tpv{margin:8px 0 0;padding-left:20px}
+ul.texto-tpv li{margin-bottom:6px}

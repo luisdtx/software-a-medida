@@ -54,7 +54,11 @@ MOD.conectar = {
     const estadoTpv = !tpv ? "Elige tu TPV y te decimos cómo conectarlo."
       : tpv[2] === true ? `<strong>${esc(tpv[1])} permite conexión directa.</strong> En tu programa a medida la dejamos configurada nosotros con tu clave de acceso: las ventas por plato y los cierres de caja entran solos cada noche, sin que hagas nada. En la prueba gratis usa la importación o la foto del ticket de cierre.`
       : tpv[2] === null ? `<strong>Comprobamos con ${esc(tpv[1])} si permite conexión directa</strong> antes de ponerte tu programa. Mientras, cualquier TPV saca el informe de ventas por artículo y el de cierres: impórtalos aquí abajo, o haz una foto al ticket de cierre.`
-      : "<strong>Sin TPV no pasa nada:</strong> haz una foto al ticket de cierre de tu caja registradora cada noche y el programa lo lee.";
+      : `<strong>Tu caja solo guarda importes, no lo que se ha pedido.</strong> El programa funciona igual con lo que tienes:</p><ul class="texto-tpv">
+          <li>Cada noche, foto al ticket de cierre (o apunta el total): ventas, caja y tesorería al día.</li>
+          <li>El coste real de la materia prima sale de las compras y del recuento de inventario: no necesita saber qué platos se vendieron.</li>
+          <li>Para saber qué platos te dejan más dinero (ingeniería de menú), apunta una vez al mes cuántas raciones calculas de cada plato. Basta con una estimación.</li></ul>
+          <p class="texto-tpv">Si quieres el desglose sin esfuerzo, un TPV en tablet que marque cada plato cuesta poco o nada al mes, y el programa lo lee solo. Te ayudamos a elegirlo.`;
     if (!imp.mes) imp.mes = mesMas(mesActual(), -1);
     let paso = "";
     if (imp.tabla) {
