@@ -24,7 +24,13 @@ const e = precios.empresas, t = precios.trabajadores, c = sitio.condiciones, pr 
       <tr><td>Programa para el puesto de un trabajador</td><td>{t.puesta.principal} {etiquetaIva(t.puesta)} ({t.puesta.detalle})</td><td>{t.cuota.principal} {etiquetaIva(t.cuota)} ({t.cuota.detalle})</td></tr>
     </tbody>
   </table>
-  <p>El IVA aplicado es el {sitio.precios.iva} %. Forma de pago: {c.forma_de_pago}. La cuota se paga [POR ADELANTADO O A MES VENCIDO], cada mes.</p>
+  <p>El IVA aplicado es el {sitio.precios.iva} %. Forma de pago: {c.forma_de_pago}. Al contratar firmas una orden de domiciliación (mandato SEPA) que nos autoriza a cobrar en tu cuenta bancaria:</p>
+  <ul>
+    <li><strong>La puesta en marcha</strong> se cobra una sola vez, al contratar.</li>
+    <li><strong>La cuota mensual</strong> se cobra por adelantado, a principio de cada mes (el día 1). La primera, el día 1 del mes siguiente a la contratación; si ese día todavía no se ha confirmado el cobro de la puesta en marcha, se cobra en cuanto se confirme.</li>
+    <li><strong>Los cambios a medida que nos pidas</strong> y no entren en la cuota (por ejemplo, un módulo o un programa nuevo) se presupuestan por escrito y, si aceptas el presupuesto, se cobran aparte.</li>
+  </ul>
+  <p>Un adeudo bancario tarda unos días en confirmarse. Si un cobro es devuelto, te avisamos por email y lo intentamos de nuevo a los 7 días. Si vuelve a fallar, el servicio queda pendiente de pago y podremos dejar tu programa en modo de solo lectura (puedes ver y descargar tus datos, pero no añadir nuevos) hasta que se pague.</p>
 
   <h3>Qué incluye la puesta en marcha</h3>
   <p>Entender tu idea, diseñar el programa{c.boceto_gratis ? ' (con un boceto previo gratuito)' : ''}, crearlo, cargar tus datos iniciales (si usas nuestras plantillas, los pasamos nosotros) y explicarte cómo se usa. El programa queda completo según lo acordado por escrito antes de empezar.</p>
@@ -33,7 +39,7 @@ const e = precios.empresas, t = precios.trabajadores, c = sitio.condiciones, pr 
   <ul>{sitio.precios.cuota_incluye.map((x) => <li>{x}</li>)}</ul>
 
   <h3>Ampliaciones</h3>
-  <p>{sitio.precios.ampliaciones} Las ampliaciones se presupuestan por escrito y solo se hacen si aceptas el presupuesto.</p>
+  <p>{sitio.precios.ampliaciones} Las ampliaciones se presupuestan por escrito, solo se hacen si aceptas el presupuesto y se cobran aparte de la cuota.</p>
 
   {pr.activa && (
     <>

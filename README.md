@@ -50,6 +50,12 @@ Y abre en el navegador la dirección que aparece (normalmente http://localhost:4
 
 Cada vez que se guarda un cambio en GitHub, Netlify publica la web de nuevo en uno o dos minutos.
 
+Las claves secretas (Brevo, Anthropic, Stripe y la contraseña del panel de cobros) van en **Site configuration → Environment variables**: la lista está en `PRUEBA.md`.
+
+## Cobros
+
+Contratación online y cobro por domiciliación bancaria con Stripe (puesta en marcha al contratar, cuota el día 1 de cada mes, reintentos, resumen para facturar y panel en `/admin/cobros/`). Cómo activarlo, paso a paso: **`COBROS.md`**. Para probarlo todo en local, sin claves: `npm run probar:cobros`.
+
 ## Conectar el programa de emails (cuando lo elijas)
 
 La web envía cada alta al programa de emails con **doble confirmación**: la persona recibe «confirma tu email» y, al confirmar, llega a `/gracias/<sector>/descargas/`, donde están sus enlaces.
@@ -76,7 +82,7 @@ En `sitio.yaml` → `analitica`:
 - **Umami** (plan gratuito): `proveedor: "umami"` e `id:` con el «Website ID» que te da Umami Cloud.
 - **Plausible** (de pago): `proveedor: "plausible"` e `id:` con tu dominio sin `https://`.
 
-La web cuenta sola las visitas, de qué red y de qué vídeo vienen (los enlaces `?utm_...`) y tres eventos: **Descarga**, **Alta con consentimiento** y **Contacto**. Los clientes que contratan los tienes que apuntar tú.
+La web cuenta sola las visitas, de qué red y de qué vídeo vienen (los enlaces `?utm_...`) y cuatro eventos: **Descarga**, **Alta con consentimiento**, **Contacto** y **Contratación** (al volver de Stripe tras domiciliar el pago).
 
 Enlace para cada vídeo: `https://tudominio.es/restauracion/?utm_source=tiktok&utm_campaign=restauracion&utm_content=v01` (cambia `tiktok` por `instagram` o `youtube`, y `v01` por el número del vídeo).
 

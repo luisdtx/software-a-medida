@@ -1,0 +1,34 @@
+---
+// Página a la que vuelve el cliente desde Stripe después de firmar la domiciliación.
+import Base from '../../layouts/Base.astro';
+import Boton from '../../components/ui/Boton.astro';
+import Marcado from '../../components/ui/Marcado.astro';
+import { sitio, enlaceWhatsApp } from '../../config';
+const pasos = [
+  'Stripe, nuestra plataforma de cobro, te envía por email el justificante de la orden de domiciliación.',
+  'La puesta en marcha se carga en tu cuenta en los próximos días: un adeudo bancario tarda unos días en confirmarse.',
+  `Te escribimos ${sitio.contacto.plazo_respuesta} para empezar con tu programa.`,
+  'La cuota se cobra el día 1 de cada mes, a partir del mes que viene.',
+];
+---
+<Base titulo="Contratación recibida" descripcion="Hemos recibido tu contratación y tu orden de domiciliación." noindex>
+  <section class="contenedor max-w-3xl py-16 sm:py-24">
+    <p class="mb-5 text-[0.95rem] font-semibold text-gris"><span class="corchete">[</span> Recibido <span class="corchete">]</span></p>
+    <h1 class="titular-xl"><Marcado texto="Gracias. Empezamos tu [programa]." /></h1>
+    <p class="entradilla mt-6">Hemos recibido tu contratación y tu orden de domiciliación. Esto es lo que pasa ahora:</p>
+    <ol class="mt-9 space-y-4">
+      {pasos.map((t, i) => (
+        <li class="flex gap-3"><span class="cifras font-extrabold"><span class="corchete">[</span>{i + 1}<span class="corchete">]</span></span><span>{t}</span></li>
+      ))}
+    </ol>
+    <div class="mt-10 flex flex-wrap gap-3">
+      <Boton href="/" variante="secundario" icono="arrow-right">Volver al inicio</Boton>
+      <Boton href={enlaceWhatsApp('Hola, acabo de contratar mi programa en la web y quería comentaros algo.')} variante="whatsapp">WhatsApp</Boton>
+    </div>
+  </section>
+</Base>
+
+<script>
+  import { medir } from '../../scripts/medir';
+  if (new URLSearchParams(location.search).has('s')) medir('Contratación');
+</script>
