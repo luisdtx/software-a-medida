@@ -31,6 +31,11 @@ export const sitio = datos as {
   };
   analitica: { proveedor: 'ninguna' | 'umami' | 'plausible'; id: string };
   testimonios: { mostrar: boolean; lista: { texto: string; nombre: string; cargo: string }[] };
+  ventaja: {
+    titular: string; entradilla: string;
+    razones: { icono: string; titulo: string; texto: string }[];
+    garantias_titulo: string; garantias_entradilla: string;
+  };
 };
 
 /** ¿Es un dato pendiente, del tipo "[EMAIL]"? */

@@ -1,0 +1,79 @@
+---
+// "Por qué cuesta menos": las razones del precio y cómo comprobar que no es peor.
+// Los textos salen de sitio.yaml → ventaja. La comparativa, del archivo de cada sector.
+import Encabezado from '../ui/Encabezado.astro';
+import Marcado from '../ui/Marcado.astro';
+import Icono from '../ui/Icono.astro';
+import { sitio, precios, etiquetaIva } from '../../config';
+
+interface Props {
+  id?: string;
+  comparativa?: { titular: string; filas: { que: string; precio: string }[]; total: string; nota: string };
+}
+const { id = 'por-que-cuesta-menos', comparativa } = Astro.props;
+const v = sitio.ventaja;
+const e = precios.empresas;
+
+const garantias = [
+  ...(sitio.prueba.activa ? [`Pruébalo ${sitio.prueba.dias} días gratis, sin tarjeta.`] : []),
+  ...(sitio.condiciones.boceto_gratis ? ['Antes de pagar nada te enseñamos un boceto de tu programa.'] : []),
+  ...(!sitio.condiciones.permanencia ? ['Sin permanencia: si no te convence, te vas cuando quieras.'] : []),
+  'Tus datos son tuyos: si te vas, te los llevas en Excel.',
+  'Nace de una empresa real: antes de hacer programas para otros, los hicimos para la nuestra.',
+];
+---
+<div>
+  <Encabezado etiqueta="Por qué cuesta menos" id={id}>
+    <Marcado texto={v.titular} />
+    <Fragment slot="entradilla">{v.entradilla}</Fragment>
+  </Encabezado>
+
+  {comparativa && (
+    <div class="mt-12 grid gap-4 lg:grid-cols-[1.3fr_1fr]">
+      <div class="rounded-tarjeta border border-linea bg-white p-7 sm:p-8">
+        <h3 class="text-2xl font-extrabold tracking-tight">{comparativa.titular}</h3>
+        <dl class="mt-5 divide-y divide-linea">
+          {comparativa.filas.map((f) => (
+            <div class="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 py-3">
+              <dt>{f.que}</dt>
+              <dd class="cifras font-semibold">{f.precio}</dd>
+            </div>
+          ))}
+          <div class="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 pt-4">
+            <dt class="font-bold">En total</dt>
+            <dd class="cifras text-xl font-extrabold">{comparativa.total}</dd>
+          </div>
+        </dl>
+        <p class="mt-5 text-[0.88rem] text-gris">{comparativa.nota}</p>
+      </div>
+      <div class="flex flex-col rounded-tarjeta bg-tinta p-7 text-crema sm:p-8">
+        <h3 class="text-2xl font-extrabold tracking-tight">Con tu programa</h3>
+        <p class="mt-5 flex flex-wrap items-baseline gap-x-2">
+          <span class="cifras text-5xl font-extrabold tracking-tighter">{e.cuota.principal}</span>
+          <span class="text-lg font-bold">/mes</span>
+          <span class="text-[#c9c0b3]">{etiquetaIva(e.cuota)}</span>
+        </p>
+        <p class="mt-4 text-[#d9d1c5]">Todo eso en un solo programa, conectado entre sí y hecho a tu medida. Más una puesta en marcha de {e.puesta.principal} {etiquetaIva(e.puesta)}, que pagas una sola vez.</p>
+      </div>
+    </div>
+  )}
+
+  <div class="mt-12 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+    {v.razones.map((r) => (
+      <article class="rounded-2xl border border-linea bg-white p-6">
+        <span class="grid size-10 place-items-center rounded-xl bg-naranja text-tinta"><Icono nombre={r.icono} class="size-5" /></span>
+        <h3 class="mt-5 text-xl font-bold leading-snug tracking-tight">{r.titulo}</h3>
+        <p class="mt-2 text-gris">{r.texto}</p>
+      </article>
+    ))}
+    <article class="rounded-2xl bg-tinta p-6 text-crema">
+      <h3 class="text-xl font-bold leading-snug tracking-tight">{v.garantias_titulo}</h3>
+      <p class="mt-2 text-[#d9d1c5]">{v.garantias_entradilla}</p>
+      <ul class="mt-4 space-y-2.5">
+        {garantias.map((g) => (
+          <li class="flex gap-3"><Icono nombre="check" class="mt-1 size-4 shrink-0 text-naranja" /><span>{g}</span></li>
+        ))}
+      </ul>
+    </article>
+  </div>
+</div>

@@ -11,6 +11,7 @@ import TarjetasPrecio from '../components/secciones/TarjetasPrecio.astro';
 import Faq from '../components/secciones/Faq.astro';
 import CtaFinal from '../components/secciones/CtaFinal.astro';
 import Testimonios from '../components/secciones/Testimonios.astro';
+import PorQueCuestaMenos from '../components/secciones/PorQueCuestaMenos.astro';
 import Marcado from '../components/ui/Marcado.astro';
 import HeroVisual from '../components/portada/HeroVisual.astro';
 import Sectores from '../components/portada/Sectores.astro';
@@ -52,7 +53,7 @@ const aMedida = [
         <h1 id="titular" class="titular-xl lg:text-[clamp(3.4rem,4.6vw,5rem)]"><Marcado texto={sitio.marca.titular} /></h1>
         <p class="entradilla mt-6 max-w-xl">
           Para cualquier negocio y cualquier puesto de trabajo. Nos cuentas qué quieres controlar o saber (costes, márgenes,
-          stock, turnos, flota o algo que no trae ningún programa) y lo creamos desde cero, solo para ti. ¿Mañana se te
+          stock, turnos, flota o algo que no trae ningún programa) y lo creamos solo para ti. ¿Mañana se te
           ocurre algo más? <strong class="font-semibold text-tinta">También lo añadimos.</strong>
         </p>
         <div class="mt-8 grid gap-3 sm:flex sm:flex-wrap">
@@ -89,7 +90,7 @@ const aMedida = [
       <!-- Todo a medida: lo de arriba son solo ejemplos -->
       <div class="mt-14 grid gap-10 rounded-tarjeta bg-tinta p-7 text-crema sm:p-10 lg:grid-cols-[1fr_1.15fr] lg:items-center lg:gap-14">
         <div>
-          <h3 class="titular-l">Esto son solo ejemplos. El tuyo se crea <Marcado texto="[desde cero]" />.</h3>
+          <h3 class="titular-l">Esto son solo ejemplos. El tuyo se hace <Marcado texto="[a tu medida]" />.</h3>
           <p class="mt-5 text-lg text-[#d9d1c5]">
             No te adaptamos el programa de otro. Diseñamos el tuyo con tus datos, tus pantallas y tu forma de trabajar.
             Si quieres controlarlo o entenderlo, se puede crear.
@@ -249,6 +250,13 @@ const aMedida = [
         <Fragment slot="entradilla">Un pago para poner en marcha tu programa y una cuota mensual para usarlo y mejorarlo. Nada más.</Fragment>
       </Encabezado>
       <div class="mt-12"><TarjetasPrecio /></div>
+    </div>
+  </section>
+
+  <!-- ============ POR QUÉ CUESTA MENOS ============ -->
+  <section class="bg-white" aria-labelledby="por-que-cuesta-menos">
+    <div class="contenedor py-20 lg:py-28">
+      <PorQueCuestaMenos />
     </div>
   </section>
 

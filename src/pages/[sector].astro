@@ -12,6 +12,7 @@ import AppDemo from '../components/app/AppDemo.astro';
 import FormDescarga from '../components/sector/FormDescarga.astro';
 import Faq from '../components/secciones/Faq.astro';
 import CtaFinal from '../components/secciones/CtaFinal.astro';
+import PorQueCuestaMenos from '../components/secciones/PorQueCuestaMenos.astro';
 import { sitio, precios, etiquetaIva, rellenar, enlaceWhatsApp } from '../config';
 import { demoPorId } from '../data/demo';
 import { faqPage, migas, servicio } from '../lib/schema';
@@ -183,6 +184,13 @@ const dias = sitio.prueba.dias;
         <Icono nombre="shield-check" class="mt-0.5 size-5 shrink-0 text-tinta sm:mt-0" />
         <span><strong class="font-semibold text-tinta">No es un programa oficial ni de contabilidad.</strong> No presenta impuestos, no hace trámites y no sustituye a tu gestoría, a tu programa de facturación ni a tu TPV. Es una herramienta interna para entender tus números y decidir mejor.</span>
       </p>
+    </div>
+  </section>
+
+  <!-- Por qué cuesta menos -->
+  <section class="bg-white" aria-labelledby="por-que-cuesta-menos">
+    <div class="contenedor py-20 lg:py-28">
+      <PorQueCuestaMenos comparativa={d.comparativa} />
     </div>
   </section>
 

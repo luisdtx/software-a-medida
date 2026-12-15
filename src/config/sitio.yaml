@@ -79,6 +79,36 @@ condiciones:
   proveedor_nube: "[PROVEEDOR DE NUBE]"
 
 # ---------------------------------------------------------------------
+#  POR QUÉ CUESTA MENOS
+#  Sale en la portada (debajo de los precios) y en cada página de sector.
+#  Explica por qué podemos cobrar tan poco sin ser peores. Puedes cambiar
+#  los textos. La palabra entre corchetes del titular sale en naranja.
+#  Iconos disponibles: los de src/components/ui/iconos.json.
+#  Ojo: di solo cosas que sean verdad y se puedan demostrar.
+# ---------------------------------------------------------------------
+ventaja:
+  titular: "Cuesta menos porque lo hacemos de otra manera, [no porque sea peor]."
+  entradilla: "Un buen programa de gestión no tiene por qué costar cientos de euros al mes. Estas son las razones por las que podemos cobrar menos sin recortar en lo que usas."
+  razones:
+    - icono: "sparkles"
+      titulo: "Programamos con inteligencia artificial"
+      texto: "Trabajamos con herramientas de IA que hacen en días lo que antes llevaba meses a un equipo de programadores. Tú no pagas esas horas."
+    - icono: "layout-grid"
+      titulo: "Lo que ya funciona no se cobra dos veces"
+      texto: "Las cuentas que se hacen igual en todos los negocios, como el margen de un producto o el coste de una hora de trabajo, ya están hechas y probadas. Lo que se hace para ti son tus pantallas, tus datos y tu forma de trabajar."
+    - icono: "user-round"
+      titulo: "Sin comerciales, oficinas ni inversores"
+      texto: "No hay una estructura grande que mantener ni comerciales que pagar. Hablas directamente con quien hace tu programa."
+    - icono: "gauge"
+      titulo: "Una nube que cuesta céntimos"
+      texto: "Tu programa funciona en servidores modernos que nos cuestan céntimos al mes por cliente. Ese ahorro va a tu cuota."
+    - icono: "boxes"
+      titulo: "Un programa en lugar de varios"
+      texto: "No pagas una suscripción distinta para cada cosa, cada una con su margen. Y como todo está junto, lo que apuntas en un sitio se actualiza solo en los demás."
+  garantias_titulo: "¿Y cómo sabes que no es peor?"
+  garantias_entradilla: "No te pedimos que te fíes. Compruébalo antes de pagar:"
+
+# ---------------------------------------------------------------------
 #  DATOS LEGALES (aviso legal, privacidad, condiciones de contratación)
 #  Los revisará tu gestoría. Si eres autónomo, pon tu nombre y NIF;
 #  si es una sociedad, la razón social, el CIF y el registro mercantil.
