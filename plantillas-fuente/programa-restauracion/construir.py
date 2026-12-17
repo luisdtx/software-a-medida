@@ -15,8 +15,8 @@ iconos = json.loads(re.search(r"const ICO = (\{.*?\});", (AQUI / "js" / "01-icon
 
 NAV = [
     ("Panel", [("panel", "layout-dashboard", "Cuadro de mando")]),
-    ("Sala y ventas", [("ventas", "chart-no-axes-column", "Ventas y caja"), ("reservas", "calendar-check", "Reservas"), ("carta", "chef-hat", "Carta y alérgenos")]),
-    ("Cocina y compras", [("compras", "shopping-cart", "Compras y proveedores"), ("inventario", "warehouse", "Inventario y pedidos"), ("mermas", "trash-2", "Mermas"), ("appcc", "shield-check", "Higiene y APPCC")]),
+    ("Sala y ventas", [("ventas", "chart-no-axes-column", "Ventas y caja"), ("reservas", "calendar-check", "Reservas"), ("grupos", "calendar-days", "Grupos y eventos"), ("carta", "chef-hat", "Carta, alérgenos y delivery")]),
+    ("Cocina y compras", [("compras", "shopping-cart", "Compras y proveedores"), ("inventario", "warehouse", "Inventario y pedidos"), ("produccion", "tags", "Producción y etiquetas"), ("mermas", "trash-2", "Mermas"), ("appcc", "shield-check", "Higiene y APPCC")]),
     ("Equipo", [("personal", "users", "Personal, turnos y fichaje")]),
     ("Finanzas", [("resultados", "chart-line", "Cuenta de resultados"), ("tesoreria", "wallet", "Tesorería")]),
     ("Configuración", [("conectar", "plug", "Conectar e importar"), ("ajustes", "sliders-horizontal", "Objetivos y ajustes")]),

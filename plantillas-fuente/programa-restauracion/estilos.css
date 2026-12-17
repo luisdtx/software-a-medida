@@ -360,3 +360,42 @@ textarea.area{width:100%;min-height:120px;font:inherit;font-size:.85rem;font-fam
 .tipo-local .btn-sec{white-space:normal;text-align:left;min-height:42px}
 ul.texto-tpv{margin:8px 0 0;padding-left:20px}
 ul.texto-tpv li{margin-bottom:6px}
+
+/* Grupos y eventos */
+.form-grupo{grid-template-columns:repeat(4,minmax(0,1fr))}
+.chk-alerg{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px 14px}
+.alerg{display:inline-block;padding:2px 8px;border-radius:999px;background:var(--arena,#F1ECE3);font-size:.8rem;margin:1px 0}
+.alerg-mal{background:#FBE3DA;color:#A3330A;font-weight:700}
+.aviso-linea{display:flex;gap:8px;align-items:flex-start;margin:14px 0 0;font-weight:600}
+.aviso-linea svg{width:18px;height:18px;flex:none;margin-top:2px}
+.resumen-g{display:grid;grid-template-columns:1fr;gap:0;margin:0}
+.resumen-g > div{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:9px 0;border-bottom:1px solid var(--linea,#E6DED2)}
+.resumen-g > div:last-child{border-bottom:0}
+.resumen-g dt{color:var(--gris,#6B6359)}
+.resumen-g dd{margin:0;text-align:right}
+.presu{max-width:620px;border:1px solid var(--linea,#E6DED2);border-radius:14px;padding:22px 26px;background:#fff}
+.presu-neg{margin:0;font-weight:700;color:var(--gris,#6B6359)}
+.presu-tit{margin:4px 0 14px;font-size:1.35rem}
+.presu h4{margin:16px 0 6px}
+.presu-menu{margin:0;padding-left:20px}
+.presu-menu li{margin-bottom:6px}
+.presu-menu small{display:block;color:var(--gris,#6B6359)}
+.presu-precio{font-size:1.1rem;margin-top:16px}
+.presu-nota{color:var(--gris,#6B6359);font-size:.9rem}
+.ficha-cab4{grid-template-columns:minmax(0,2fr) repeat(3,minmax(0,1fr))}
+/* Producción y etiquetas */
+.etiqueta{width:66mm;max-width:100%;border:1.5px solid #1E1B18;border-radius:6px;padding:10px 12px;background:#fff;color:#1E1B18;font-size:.82rem;line-height:1.35}
+.etiqueta p{margin:0;display:flex;justify-content:space-between;gap:10px}
+.etiqueta p span{color:#555}
+.etiqueta .et-nom{display:block;font-size:1.05rem;font-weight:800;margin-bottom:6px;border-bottom:1px solid #1E1B18;padding-bottom:5px}
+.etiqueta .et-al{display:block;margin-top:5px}
+.etiqueta .et-al strong{display:block}
+.etiqueta .et-cons,.etiqueta .et-quien{display:block;margin-top:5px;font-size:.75rem;color:#555}
+@media (max-width:620px){ .form-grupo{grid-template-columns:repeat(2,minmax(0,1fr))} .ficha-cab4{grid-template-columns:1fr 1fr} .ficha-cab4 > :first-child{grid-column:1/-1} }
+/* Imprimir solo una caja (presupuesto, etiqueta) */
+@media print{
+  body.imprime-solo #contenido > *:not(.bloques), body.imprime-solo .bloques > *:not(.se-imprime):not(:has(.se-imprime)){display:none !important}
+  body.imprime-solo .caja:has(.se-imprime) > .caja-cab, body.imprime-solo .caja:has(.se-imprime) > .caja-nota, body.imprime-solo .caja:has(.se-imprime) .fila-btns{display:none !important}
+  body.imprime-solo .caja:has(.se-imprime){border:0;padding:0;box-shadow:none}
+  body.imprime-solo .presu{border:0;padding:0}
+}
