@@ -30,7 +30,7 @@ function pintar(){
   // Si había un campo con el foco, se lo devolvemos tras repintar (para poder seguir tecleando con Tab)
   const a = document.activeElement, claves = ["b","cierre","alb","albl","mer","rec"];
   const k = a && a.closest?.("#contenido") ? claves.find(c => a.dataset?.[c] != null) : null, sel = k ? `[data-${k}="${CSS.escape(a.dataset[k])}"]` : null;
-  $("#contenido").innerHTML = ejemploAviso + MOD[actual].render();
+  $("#contenido").innerHTML = ejemploAviso + barraVolver() + MOD[actual].render();
   MOD[actual].despues?.();
   if (sel) { const n = $("#contenido " + sel); n?.focus({preventScroll:true}); }
 }
@@ -74,12 +74,13 @@ document.addEventListener("click", async e => {
   if (t.id === "ver-datos") return abrirPrograma();
   if (t.id === "campana") return ir("panel");
   const a = t.dataset.accion;
+  if (a === "nav-atras") { e.preventDefault(); return navAtras(); }
   if (a === "exportar") return MOD[actual].exportar?.();
   if (a === "imprimir") return window.print();
   if (soloLectura) return;
   if (a === "empezar") {
     if (!await confirmar("Se borrará el bar de ejemplo para que empieces con tus datos. ¿Seguimos?")) return;
-    D = vacio(); D.ajustes.negocio = estado?.negocio || ""; guardar();
+    D = vacio(); D.ajustes.negocio = estado?.negocio || ""; guardar(); HIST = [];
     cierre = null; albaran = null; recuento = null; platoSel = null; merma = {...merma, producto:"", cantidad:"", coste:""};
     lectura = null; pedidoBorr = null; reservaBorr = null; appccDia = null; reservasDia = null; grupoSel = null; prodDia = null; loteSel = null; prodCant = {}; plataformaSel = null; imp = {modo:"articulos", texto:"", tabla:null, cols:{}, mes:null, mapa:{}, hecho:""};
     return ir("ajustes");

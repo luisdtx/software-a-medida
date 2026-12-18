@@ -535,3 +535,11 @@ input.campo-tabla[type=date]{width:138px;padding-right:4px}
 .caja-frase{font-size:1.02rem;margin:0 0 10px}
 .chip-campo{display:inline-flex;gap:4px;align-items:center;margin:0 8px 6px 0}
 .carga-fila > span:first-child{white-space:nowrap}
+/* Volver atrás */
+.volver-barra{margin:0 0 14px}
+.btn-volver svg,.volver-flot svg{transform:rotate(180deg)}
+.btn-volver{font-weight:600}
+.volver-flot{position:fixed;left:20px;bottom:20px;z-index:60;display:inline-flex;align-items:center;gap:6px;padding:10px 16px;border-radius:999px;border:1px solid var(--linea);background:#fff;color:var(--tinta);font:inherit;font-size:.88rem;font-weight:600;cursor:pointer;box-shadow:0 10px 28px rgb(23 20 15 / .18)}
+.volver-flot:hover{border-color:var(--tinta)}
+.volver-flot svg{width:16px;height:16px}
+@media print{.volver-barra,.volver-flot{display:none !important}}

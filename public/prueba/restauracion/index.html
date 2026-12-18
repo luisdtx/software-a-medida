@@ -416,6 +416,14 @@ ul.texto-tpv li{margin-bottom:6px}
 .dlg-btns{display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap}
 
 .subnav{overflow-x:auto;scrollbar-width:thin}
+/* Volver atrás */
+.volver-barra{margin:0 0 14px}
+.btn-volver svg,.volver-flot svg{transform:rotate(180deg)}
+.btn-volver{font-weight:600}
+.volver-flot{position:fixed;left:20px;bottom:20px;z-index:60;display:inline-flex;align-items:center;gap:6px;padding:10px 16px;border-radius:999px;border:1px solid var(--linea);background:#fff;color:var(--tinta);font:inherit;font-size:.88rem;font-weight:600;cursor:pointer;box-shadow:0 10px 28px rgb(23 20 15 / .18)}
+.volver-flot:hover{border-color:var(--tinta)}
+.volver-flot svg{width:16px;height:16px}
+@media print{.volver-barra,.volver-flot{display:none !important}}
 
 </style>
 </head>
@@ -1392,7 +1400,7 @@ function pintar(){
   // Si había un campo con el foco, se lo devolvemos tras repintar (para poder seguir tecleando con Tab)
   const a = document.activeElement, claves = ["b","cierre","alb","albl","mer","rec"];
   const k = a && a.closest?.("#contenido") ? claves.find(c => a.dataset?.[c] != null) : null, sel = k ? `[data-${k}="${CSS.escape(a.dataset[k])}"]` : null;
-  $("#contenido").innerHTML = ejemploAviso + MOD[actual].render();
+  $("#contenido").innerHTML = ejemploAviso + barraVolver() + MOD[actual].render();
   MOD[actual].despues?.();
   if (sel) { const n = $("#contenido " + sel); n?.focus({preventScroll:true}); }
 }
@@ -1436,12 +1444,13 @@ document.addEventListener("click", async e => {
   if (t.id === "ver-datos") return abrirPrograma();
   if (t.id === "campana") return ir("panel");
   const a = t.dataset.accion;
+  if (a === "nav-atras") { e.preventDefault(); return navAtras(); }
   if (a === "exportar") return MOD[actual].exportar?.();
   if (a === "imprimir") return window.print();
   if (soloLectura) return;
   if (a === "empezar") {
     if (!await confirmar("Se borrará el bar de ejemplo para que empieces con tus datos. ¿Seguimos?")) return;
-    D = vacio(); D.ajustes.negocio = estado?.negocio || ""; guardar();
+    D = vacio(); D.ajustes.negocio = estado?.negocio || ""; guardar(); HIST = [];
     cierre = null; albaran = null; recuento = null; platoSel = null; merma = {...merma, producto:"", cantidad:"", coste:""};
     lectura = null; pedidoBorr = null; reservaBorr = null; appccDia = null; reservasDia = null; grupoSel = null; prodDia = null; loteSel = null; prodCant = {}; plataformaSel = null; imp = {modo:"articulos", texto:"", tabla:null, cols:{}, mes:null, mapa:{}, hecho:""};
     return ir("ajustes");
@@ -1591,6 +1600,57 @@ function imagenDemo(tipo){
   }
   return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
 }
+
+const NAV_ESTADO = {
+  leer:() => ({actual, cartaVista, platoSel, comprasVista, grupoSel, personalVista}),
+  poner:s => { cartaVista = s.cartaVista; platoSel = s.platoSel; comprasVista = s.comprasVista; grupoSel = s.grupoSel; personalVista = s.personalVista; },
+  clave:s => [s.actual, s.actual === "carta" ? s.platoSel || "" : "", s.actual === "grupos" ? s.grupoSel || "" : ""].join("|"),
+  nombre:s => s.actual === "carta" && s.platoSel ? ((D.platos || []).find(p => p.id === s.platoSel)?.nombre || "") : ""
+};
+const corto = (t, n = 40) => { t = String(t ?? ""); return t.length > n ? t.slice(0, n - 1).trimEnd() + "…" : t; };
+const REINICIAR = [];
+/* ===== Volver atrás: cuando un enlace te lleva a otra pantalla, puedes volver a donde estabas ===== */
+let HIST = [];
+REINICIAR.push(() => { HIST = []; });
+const claveNav = s => NAV_ESTADO.clave(s);
+function fotoNav(){ return {...NAV_ESTADO.leer(), scroll:window.scrollY}; }
+function nombrePantalla(s){
+  const propio = NAV_ESTADO.nombre?.(s); if (propio) return propio;
+  const b = $(`#nav .pestana[data-ir="${s.actual}"]`); return (b?.textContent || "la pantalla anterior").trim();
+}
+function barraVolver(){
+  if (!HIST.length) return "";
+  const s = HIST.at(-1);
+  return `<div class="volver-barra"><button class="btn-sec btn-peq btn-volver" type="button" data-accion="nav-atras">${ico("chevron-right")}Volver a ${esc(corto(nombrePantalla(s), 48))}</button></div>`;
+}
+function navAtras(){
+  const s = HIST.pop(); if (!s) return;
+  NAV_ESTADO.poner(s); actual = MOD[s.actual] ? s.actual : "panel";
+  $$("#nav .pestana").forEach(b => b.setAttribute("aria-selected", b.dataset.ir === actual ? "true" : "false"));
+  pintar(); try { history.replaceState(null, "", "#" + actual); } catch(e) {}
+  requestAnimationFrame(() => window.scrollTo({top:s.scroll || 0}));
+}
+/* Antes de cada clic guardamos dónde estabas; si el clic te ha llevado a otra pantalla, lo apuntamos */
+const VOLVER_NO = ["nav-atras"];
+document.addEventListener("click", e => {
+  if (!D || $("#app-shell")?.classList.contains("oculto")) return;
+  if (e.target.closest("#nav")) { if (e.target.closest("[data-ir]")) HIST = []; return; }
+  const t = e.target.closest("[data-ir], [data-accion], [data-ficha], [data-busc]"); if (!t || VOLVER_NO.includes(t.dataset.accion)) return;
+  if (!t.closest("#contenido, #pop-avisos, #busc-res, .topbar")) return;
+  const antes = fotoNav(), k = claveNav(antes);
+  setTimeout(() => { const ahora = claveNav(NAV_ESTADO.leer()); if (ahora === k) return;
+    if (HIST.length && claveNav(HIST.at(-1)) === ahora) HIST.pop(); else { HIST.push(antes); if (HIST.length > 20) HIST.shift(); }
+    if (actual === NAV_ESTADO.leer().actual) { const c = $("#contenido"), v = c.querySelector(".volver-barra"); if (v) v.outerHTML = barraVolver(); else if (HIST.length) c.insertAdjacentHTML("afterbegin", barraVolver()); else {} }
+    flotanteVolver(); }, 0);
+}, true);
+/* Botón flotante: aparece al bajar por la página, para no tener que subir a buscar el de arriba */
+function flotanteVolver(){
+  let f = $("#volver-flot"); if (!f) { document.body.insertAdjacentHTML("beforeend", `<button id="volver-flot" class="volver-flot oculto" type="button" data-accion="nav-atras"></button>`); f = $("#volver-flot"); }
+  const ver = HIST.length && window.scrollY > 260 && !$("#app-shell")?.classList.contains("oculto");
+  if (HIST.length) f.innerHTML = `${ico("chevron-right")}Volver a ${esc(corto(nombrePantalla(HIST.at(-1)), 32))}`;
+  f.classList.toggle("oculto", !ver);
+}
+window.addEventListener("scroll", flotanteVolver, {passive:true});
 
 /* ===== Cuadro de mando ===== */
 function comparable(m){

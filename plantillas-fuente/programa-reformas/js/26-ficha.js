@@ -66,7 +66,7 @@ MOD.ficha = {
       + `</div>`;
   },
   acciones:{
-    "ficha-volver"(){ fichaTipo = fichaId = null; cartaVer = false; ir(fichaVolver && fichaVolver !== "ficha" ? fichaVolver : "panel"); },
+    "ficha-volver"(){ if (HIST.length) return navAtras(); fichaTipo = fichaId = null; cartaVer = false; ir(fichaVolver && fichaVolver !== "ficha" ? fichaVolver : "panel"); },
     "ficha-presu"(el){ presuSel = el.dataset.id; ir("presupuestos"); },
     "carta-ver"(){ cartaVer = true; pintar(); requestAnimationFrame(() => $("#carta-caja")?.scrollIntoView({behavior:"smooth", block:"start"})); },
     "carta-cerrar"(){ cartaVer = false; pintar(); },

@@ -38,7 +38,7 @@ function pintar(){
   // Si había un campo con el foco, se lo devolvemos tras repintar (para poder seguir tecleando con Tab)
   const a = document.activeElement, claves = ["b","pt","cs","pp","f"];
   const k = a && a.closest?.("#contenido") ? claves.find(c => a.dataset?.[c] != null) : null, sel = k ? `[data-${k}="${CSS.escape(a.dataset[k])}"]` : null;
-  $("#contenido").innerHTML = ejemploAviso + MOD[actual].render();
+  $("#contenido").innerHTML = ejemploAviso + barraVolver() + MOD[actual].render();
   MOD[actual].despues?.();
   if (sel) { const n = $("#contenido " + sel); n?.focus({preventScroll:true}); }
 }
@@ -82,6 +82,7 @@ document.addEventListener("click", async e => {
   if (t.id === "ver-datos") return abrirPrograma();
   if (t.id === "campana") return verAvisos();
   const a = t.dataset.accion;
+  if (a === "nav-atras") { e.preventDefault(); return navAtras(); }
   if (a === "exportar") return MOD[actual].exportar?.();
   if (a === "imprimir") return window.print();
   if (a === "abrir-obra") { e.preventDefault(); obraSel = t.dataset.id; obraTab = "resumen"; return ir("obras"); }
