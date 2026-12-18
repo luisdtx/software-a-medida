@@ -13,7 +13,7 @@ import FormDescarga from '../components/sector/FormDescarga.astro';
 import Faq from '../components/secciones/Faq.astro';
 import CtaFinal from '../components/secciones/CtaFinal.astro';
 import PorQueCuestaMenos from '../components/secciones/PorQueCuestaMenos.astro';
-import { sitio, precios, etiquetaIva, rellenar, enlaceWhatsApp } from '../config';
+import { sitio, precios, etiquetaIva, rellenar, enlaceWhatsApp, tienePrueba } from '../config';
 import { demoPorId } from '../data/demo';
 import { faqPage, migas, servicio } from '../lib/schema';
 
@@ -29,6 +29,8 @@ const faq = d.faq!.map((p, i) => ({ id: `faq-${i + 1}`, grupo: d.nombre, pregunt
 const demo = demoPorId(s.id);
 const e = precios.empresas;
 const dias = sitio.prueba.dias;
+// Sin programa de prueba todavía: se ofrecen solo las plantillas y se avisa de que el programa está en preparación
+const conPrueba = tienePrueba(d);
 ---
 <Base titulo={d.seo!.titulo} descripcion={d.seo!.descripcion} tituloCompleto imagen={`/og/${s.id}.png`}
   ctaMovil={{ texto: 'Plantillas gratis', href: '#descarga' }}
@@ -71,7 +73,7 @@ const dias = sitio.prueba.dias;
             </li>
           ))}
         </ul>
-        {sitio.prueba.activa && (
+        {conPrueba && (
           <p class="mt-5 flex items-center gap-2.5 rounded-xl bg-crema px-4 py-3 text-[0.9rem]">
             <Icono nombre="gift" class="size-5 shrink-0 text-naranja-tinta" />
             <span><strong class="font-semibold">Y además:</strong> prueba gratis del programa durante {dias} días.</span>
@@ -117,12 +119,12 @@ const dias = sitio.prueba.dias;
         </Encabezado>
         <ul class="mt-10 space-y-4 text-[#d9d1c5]">
           <li class="flex gap-3"><Icono nombre="check" class="mt-1 size-5 shrink-0 text-naranja" /><span>Las 4 plantillas de {d.nombre.toLowerCase()}, o solo la que te interese.</span></li>
-          {sitio.prueba.activa && <li class="flex gap-3"><Icono nombre="check" class="mt-1 size-5 shrink-0 text-naranja" /><span>Si lo prefieres, la prueba gratis del programa durante {dias} días.</span></li>}
+          {conPrueba && <li class="flex gap-3"><Icono nombre="check" class="mt-1 size-5 shrink-0 text-naranja" /><span>Si lo prefieres, la prueba gratis del programa durante {dias} días.</span></li>}
           <li class="flex gap-3"><Icono nombre="check" class="mt-1 size-5 shrink-0 text-naranja" /><span>Y cuando quieras el programa, nos mandas tu plantilla rellena: <strong class="font-semibold text-crema">en pocos días lo tienes funcionando con todos tus datos.</strong></span></li>
         </ul>
       </div>
       <div class="rounded-tarjeta bg-crema p-6 text-tinta sm:p-9">
-        <FormDescarga sector={s.id} nombreSector={d.nombre} plantillas={d.plantillas} />
+        <FormDescarga sector={s.id} nombreSector={d.nombre} plantillas={d.plantillas} conPrueba={conPrueba} />
       </div>
     </div>
   </section>
@@ -148,10 +150,22 @@ const dias = sitio.prueba.dias;
       )}
 
       <div class="mt-16 grid grid-cols-1 gap-4 lg:grid-cols-3">
+        {conPrueba ? (
         <div class="lg:col-span-1">
           <Video url={auto.video} titulo={`Así funciona el programa para ${d.nombre.toLowerCase()}`} class="lg:aspect-auto lg:h-full lg:min-h-80" />
         </div>
-        {sitio.prueba.activa && (
+        ) : (
+          <div class="flex flex-col rounded-tarjeta border border-linea bg-white p-7 sm:p-8 lg:col-span-2">
+            <span class="grid size-12 place-items-center rounded-xl bg-arena"><Icono nombre="timer" class="size-6" /></span>
+            <h3 class="mt-6 text-2xl font-extrabold tracking-tight">El programa de {d.nombre.toLowerCase()}, en preparación</h3>
+            <p class="mt-3 max-w-2xl text-gris">Estamos terminando la versión de prueba del programa para {d.para_quien.toLowerCase()}. Pide ahora tus plantillas gratis y te avisamos por email en cuanto puedas probarlo {dias} días sin pagar nada.</p>
+            <p class="mt-3 max-w-2xl text-gris">¿No quieres esperar? Te hacemos tu programa a medida desde ya: cuéntanos qué necesitas controlar y te enseñamos un boceto gratis antes de pagar nada.</p>
+            <div class="mt-auto flex flex-wrap gap-3 pt-7">
+              <Boton href="#descarga" icono="arrow-right">Quiero las plantillas gratis</Boton>
+            </div>
+          </div>
+        )}
+        {conPrueba && (
           <div class="flex flex-col rounded-tarjeta border border-linea bg-white p-7 sm:p-8">
             <span class="grid size-12 place-items-center rounded-xl bg-arena"><Icono nombre="timer" class="size-6" /></span>
             <h3 class="mt-6 text-2xl font-extrabold tracking-tight">Pruébalo gratis {dias} días</h3>

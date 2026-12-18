@@ -5,8 +5,8 @@
 // Guarda: sector, qué pide, fecha, consentimiento comercial y parámetros UTM.
 import Icono from '../ui/Icono.astro';
 import { sitio } from '../../config';
-interface Props { sector: string; nombreSector: string; plantillas: { id?: string; nombre: string }[] }
-const { sector, nombreSector, plantillas } = Astro.props;
+interface Props { sector: string; nombreSector: string; plantillas: { id?: string; nombre: string }[]; conPrueba?: boolean }
+const { sector, nombreSector, plantillas, conPrueba = sitio.prueba.activa } = Astro.props;
 const campo = 'block min-h-12 w-full rounded-xl border-2 border-linea bg-white px-4 text-base text-tinta transition-colors placeholder:text-gris-suave hover:border-tinta/30 focus:border-tinta focus:outline-none';
 ---
 <form name="descarga" method="POST" action={`/gracias/${sector}/`} data-netlify="true" netlify-honeypot="bot-field"
@@ -22,7 +22,7 @@ const campo = 'block min-h-12 w-full rounded-xl border-2 border-linea bg-white p
       <select id={`recurso-${sector}`} name="recurso" class:list={[campo, 'appearance-none pr-11']}>
         <option value="todas">Las 4 plantillas de {nombreSector.toLowerCase()}</option>
         {plantillas.map((p) => <option value={p.id}>Plantilla: {p.nombre}</option>)}
-        {sitio.prueba.activa && <option value="prueba">Prueba gratis del programa ({sitio.prueba.dias} días)</option>}
+        {conPrueba && <option value="prueba">Prueba gratis del programa ({sitio.prueba.dias} días)</option>}
       </select>
       <Icono nombre="chevron-down" class="pointer-events-none absolute right-4 top-1/2 size-5 -translate-y-1/2 text-gris" />
     </div>

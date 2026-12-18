@@ -4,13 +4,13 @@
 import type { CollectionEntry } from 'astro:content';
 import Boton from '../ui/Boton.astro';
 import Icono from '../ui/Icono.astro';
-import { sitio, pendiente } from '../../config';
+import { sitio, pendiente, tienePrueba } from '../../config';
 
 interface Props { s: CollectionEntry<'sectores'> }
 const d = Astro.props.s.data;
 const recursos = [
   ...d.plantillas.map((p) => ({ id: p.id!, nombre: p.nombre, texto: p.resumen!, icono: p.icono ?? 'file-text', enlace: p.enlace! })),
-  ...(sitio.prueba.activa
+  ...(tienePrueba(d)
     ? [{ id: 'prueba', nombre: `Prueba gratis del programa (${sitio.prueba.dias} días)`, texto: `Una versión básica del programa de ${d.nombre.toLowerCase()} para que veas cómo funciona.`, icono: 'timer', enlace: d.automatica!.prueba }]
     : []),
 ];
@@ -29,4 +29,4 @@ const recursos = [
     </li>
   ))}
 </ul>
-{sitio.prueba.activa && <p class="mt-4 text-[0.92rem] text-gris">{sitio.prueba.al_terminar}</p>}
+{tienePrueba(d) && <p class="mt-4 text-[0.92rem] text-gris">{sitio.prueba.al_terminar}</p>}

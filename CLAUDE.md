@@ -8,4 +8,5 @@ Plan de captación y estructura: ver BRIEF-captacion-plantillas.md
 - Cada plantilla enlaza a `/<sector>/#programa`: no quites ese `id` de la página de sector.
 
 ## Sectores
-- **Reformas sigue en estado `"proximamente"`**: sus plantillas están en `public/plantillas/reformas/`, pero la página `/reformas` no se publica hasta que Luis lo diga.
+- **Publicados:** restauración (con programa de prueba), construcción y reformas, talleres y transporte (solo con plantillas). Peluquería, tiendas y gimnasios siguen en `"proximamente"`.
+- Un sector ofrece la prueba gratis solo si su `automatica.prueba` es una ruta de la web (`/prueba/<sector>/`). Si está vacía, la página dice que el programa está en preparación.

@@ -1,15 +1,13 @@
 # =====================================================================
 #  SECTOR: TRANSPORTE  ·  página /transporte
-#  Textos y plantillas listos. Sigue en "proximamente" hasta que Luis
-#  decida lanzarlo (va en el primer grupo: restauración, reformas,
-#  talleres y transporte).
-#  Para publicarlo: cambia estado a "publicado", rellena el vídeo y la
-#  prueba, ejecuta `node scripts/generar-og.cjs` y prepara emails/transporte.md.
+#  Publicado en diciembre de 2026 solo con las plantillas gratis.
+#  Cuando su programa de prueba esté hecho, pon en `prueba` su ruta
+#  (/prueba/<sector>/) y el vídeo: la web ofrecerá la prueba sola.
 #  · La palabra entre corchetes de los titulares sale en naranja.
 #  · {puesta}, {cuota} y {dias} se cambian solos por los datos de sitio.yaml.
 # =====================================================================
 orden: 4
-estado: "proximamente"
+estado: "publicado"
 nombre: "Transporte"
 para_quien: "Autónomos y empresas de transporte con su flota"
 icono: "truck"
@@ -61,7 +59,7 @@ automatica:
   # Enlace de YouTube del vídeo de demostración
   video: "[VÍDEO DEMO TRANSPORTE]"
   # Enlace a la prueba gratis del programa de este sector
-  prueba: "[ENLACE PRUEBA TRANSPORTE]"
+  prueba: ""
 
 faq:
   - pregunta: "¿Las plantillas son gratis de verdad?"
@@ -72,5 +70,5 @@ faq:
     respuesta: "No. No emite facturas oficiales, no sustituye la descarga ni el análisis legal del tacógrafo y no hace trámites. Es una herramienta interna para saber lo que te cuesta cada camión y lo que te deja cada cliente, y decidir mejor."
   - pregunta: "Ya uso las plantillas. ¿Puedo pasar al programa sin empezar de cero?"
     respuesta: "Sí. Nos mandas la copia que guardas desde cada plantilla y cargamos tus vehículos, tus clientes y tus repostajes en tu programa: en pocos días lo tienes funcionando con tus datos."
-  - pregunta: "¿Qué pasa cuando acaban los {dias} días de prueba?"
-    respuesta: "Nada que no quieras: no se cobra ni se renueva solo. Si te ha convencido, te hacemos tu programa a medida por {puesta} de puesta en marcha y {cuota} al mes, sin permanencia."
+  - pregunta: "¿Puedo probar el programa antes de pagar?"
+    respuesta: "Sí. Estamos terminando la versión de prueba de este sector: si pides las plantillas, te avisamos por email cuando puedas probarla {dias} días gratis. Y si no quieres esperar, te enseñamos un boceto de tu programa gratis antes de pagar nada. Después son {puesta} de puesta en marcha y {cuota} al mes, sin permanencia."

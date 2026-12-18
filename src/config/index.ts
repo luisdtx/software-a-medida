@@ -38,6 +38,10 @@ export const sitio = datos as {
   };
 };
 
+/** ¿El sector tiene ya su programa de prueba? (automatica.prueba es una ruta de la web, como "/prueba/restauracion/") */
+export const tienePrueba = (d: { automatica?: { prueba?: string } }) =>
+  !!sitio.prueba.activa && typeof d.automatica?.prueba === 'string' && d.automatica.prueba.trim().startsWith('/');
+
 /** ¿Es un dato pendiente, del tipo "[EMAIL]"? */
 export const pendiente = (v: unknown) => typeof v === 'string' && /^\[[^\]]+\]$/.test(v.trim());
 
