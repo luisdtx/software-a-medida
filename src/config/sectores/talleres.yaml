@@ -1,12 +1,76 @@
-# SECTOR: Talleres · Próximamente. Cuando esté listo, Claude completa este
-# archivo (textos, plantillas, preguntas) y cambia el estado a "publicado".
+# =====================================================================
+#  SECTOR: TALLERES  ·  página /talleres
+#  Textos y plantillas listos. Sigue en "proximamente" hasta que Luis
+#  decida lanzarlo (va en el primer grupo: restauración, reformas,
+#  talleres y transporte).
+#  Para publicarlo: cambia estado a "publicado", rellena el vídeo y la
+#  prueba, ejecuta `node scripts/generar-og.cjs` y prepara emails/talleres.md.
+#  · La palabra entre corchetes de los titulares sale en naranja.
+#  · {puesta}, {cuota} y {dias} se cambian solos por los datos de sitio.yaml.
+# =====================================================================
 orden: 3
 estado: "proximamente"
 nombre: "Talleres"
 para_quien: "Talleres mecánicos, de chapa y de neumáticos"
 icono: "wrench"
+
+seo:
+  titulo: "Plantillas gratis para talleres: coste de la hora, rentabilidad, recambios y revisiones"
+  descripcion: "Calcula lo que te cuesta de verdad la hora de taller, qué reparaciones te dejan dinero, qué recambios pedir y a qué clientes avisar de su revisión. 4 plantillas interactivas gratis."
+
+titular: "¿Sabes cuánto te cuesta de verdad cada [hora de taller]?"
+entradilla: "Cuatro plantillas gratis para que tu taller deje de trabajar a ojo: lo que te cuesta cada hora que facturas, qué reparaciones te dejan dinero, qué tienes parado en la estantería y qué clientes tienen que volver."
+
 plantillas:
-  - nombre: "Coste real de la hora de taller"
-  - nombre: "Rentabilidad por reparación"
-  - nombre: "Stock de recambios y neumáticos"
-  - nombre: "Aviso de próximas revisiones"
+  - id: "coste-hora-taller"
+    nombre: "Coste real de la hora de taller"
+    resumen: "Lo que te cuesta cada hora que facturas, con todos tus gastos."
+    para_que: "Sabrás a cuánto tienes que cobrar la hora para ganar dinero."
+    icono: "gauge"
+    enlace: "/plantillas/talleres/coste-hora-taller/"
+  - id: "rentabilidad-reparacion"
+    nombre: "Rentabilidad por reparación"
+    resumen: "Lo que te deja cada reparación y las horas que regalas."
+    para_que: "Sabrás qué trabajos te dejan dinero y cuáles no."
+    icono: "scale"
+    enlace: "/plantillas/talleres/rentabilidad-reparacion/"
+  - id: "stock-recambios"
+    nombre: "Stock de recambios y neumáticos"
+    resumen: "Qué tienes, qué pedir a cada proveedor y qué no se mueve."
+    para_que: "Sabrás cuánto dinero tienes parado en la estantería."
+    icono: "boxes"
+    enlace: "/plantillas/talleres/stock-recambios/"
+  - id: "proximas-revisiones"
+    nombre: "Aviso de próximas revisiones"
+    resumen: "A qué clientes les toca revisión o ITV, con aviso por WhatsApp."
+    para_que: "Sabrás a quién llamar para que vuelva a tu taller y no al de la marca."
+    icono: "calendar-check"
+    enlace: "/plantillas/talleres/proximas-revisiones/"
+
+# Bloque "Versión automática": tu programa a medida para este sector
+automatica:
+  titular: "Lo que haces a mano en la plantilla, [hecho solo]."
+  entradilla: "Tu programa hace lo mismo que las plantillas, pero con las órdenes de trabajo, los fichajes y los albaranes entrando solos, y adaptado a tu forma de trabajar."
+  puntos:
+    - "Órdenes de trabajo digitales: cada mecánico ficha al empezar y al terminar."
+    - "El margen de cada coche antes de entregarlo, con sus horas y sus recambios."
+    - "Los recambios se descuentan del almacén al cerrar la orden y los albaranes se cargan con una foto."
+    - "Presupuestos con fotos que el cliente acepta por WhatsApp."
+    - "Avisos automáticos de revisión e ITV para que tus clientes vuelvan."
+    - "Y todos los módulos que quieras añadir: citas, neumáticos en depósito, garantías…"
+  # Enlace de YouTube del vídeo de demostración
+  video: "[VÍDEO DEMO TALLERES]"
+  # Enlace a la prueba gratis del programa de este sector
+  prueba: "[ENLACE PRUEBA TALLERES]"
+
+faq:
+  - pregunta: "¿Las plantillas son gratis de verdad?"
+    respuesta: "Sí. Solo te pedimos un email para enviártelas. No te pediremos tarjeta ni te cobraremos nada."
+  - pregunta: "¿Tengo que instalar algo?"
+    respuesta: "No. Las plantillas y el programa se abren desde el navegador, en el ordenador, en la tablet del taller o en el móvil."
+  - pregunta: "¿Sustituye a mi programa de facturación o a mi gestoría?"
+    respuesta: "No. No emite facturas oficiales, no presenta impuestos y no hace trámites. Es una herramienta interna para saber cuánto ganas con cada reparación y decidir mejor."
+  - pregunta: "Ya uso las plantillas. ¿Puedo pasar al programa sin empezar de cero?"
+    respuesta: "Sí. Nos mandas la copia que guardas desde cada plantilla y cargamos tus gastos, tus recambios y tus clientes en tu programa: en pocos días lo tienes funcionando con tus datos."
+  - pregunta: "¿Qué pasa cuando acaban los {dias} días de prueba?"
+    respuesta: "Nada que no quieras: no se cobra ni se renueva solo. Si te ha convencido, te hacemos tu programa a medida por {puesta} de puesta en marcha y {cuota} al mes, sin permanencia."
