@@ -9,6 +9,9 @@ Las plantillas son páginas web interactivas (un solo `index.html` cada una, sin
 | `comun.py` | Generador: cabecera, franja de "plantilla de prueba", pestaña de venta, guardar/abrir copia, Excel, imprimir |
 | `rest_*.py` | Una plantilla de restauración cada uno |
 | `ref_*.py` | Una plantilla de construcción y reformas cada uno |
+| `tal_*.py` | Una plantilla de talleres cada uno |
+| `tra_*.py` | Una plantilla de transporte cada uno |
+| `estilos_comunes.py` | Estilos que comparten las plantillas de talleres y transporte (tarjetas, cifras, selectores) |
 | `escandallo.html` | El escandallo, hecho a mano antes del generador (es el modelo de diseño) |
 
 Para regenerar una plantilla, desde esta carpeta: `python3 rest_mermas.py` (escribe directamente en `public/plantillas/...`). El escandallo se copia a mano: `cp escandallo.html ../public/plantillas/restauracion/escandallo/index.html`.

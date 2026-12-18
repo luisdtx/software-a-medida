@@ -1,12 +1,76 @@
-# SECTOR: Transporte · Próximamente. Cuando esté listo, Claude completa este
-# archivo (textos, plantillas, preguntas) y cambia el estado a "publicado".
-orden: 6
+# =====================================================================
+#  SECTOR: TRANSPORTE  ·  página /transporte
+#  Textos y plantillas listos. Sigue en "proximamente" hasta que Luis
+#  decida lanzarlo (va en el primer grupo: restauración, reformas,
+#  talleres y transporte).
+#  Para publicarlo: cambia estado a "publicado", rellena el vídeo y la
+#  prueba, ejecuta `node scripts/generar-og.cjs` y prepara emails/transporte.md.
+#  · La palabra entre corchetes de los titulares sale en naranja.
+#  · {puesta}, {cuota} y {dias} se cambian solos por los datos de sitio.yaml.
+# =====================================================================
+orden: 4
 estado: "proximamente"
 nombre: "Transporte"
-para_quien: "Autónomos y pequeñas flotas"
+para_quien: "Autónomos y empresas de transporte con su flota"
 icono: "truck"
+
+seo:
+  titulo: "Plantillas gratis para transportistas: coste por km, rentabilidad por cliente, ITV y gasoil"
+  descripcion: "Calcula tu coste real por kilómetro y por hora, qué clientes y rutas te dejan dinero, qué vence en tus camiones y cuánto gasta cada uno de gasoil. 4 plantillas interactivas gratis."
+
+titular: "¿Sabes cuánto te cuesta de verdad cada [kilómetro]?"
+entradilla: "Cuatro plantillas gratis para que tu empresa de transporte deje de trabajar a ojo: tu coste real por kilómetro, los clientes y rutas que te dejan dinero, todo lo que vence en camiones y conductores, y el gasoil de cada vehículo."
+
 plantillas:
-  - nombre: "Coste real por km y por hora"
-  - nombre: "Rentabilidad por cliente o ruta"
-  - nombre: "Mantenimientos, ITV y tacógrafo"
-  - nombre: "Control de gasoil"
+  - id: "coste-km"
+    nombre: "Coste real por km y por hora"
+    resumen: "Lo que te cuesta cada kilómetro, cada hora y cada día de cada camión."
+    para_que: "Sabrás el precio mínimo por debajo del que pierdes dinero."
+    icono: "calculator"
+    enlace: "/plantillas/transporte/coste-km/"
+  - id: "rentabilidad-cliente-ruta"
+    nombre: "Rentabilidad por cliente o ruta"
+    resumen: "Lo que te deja cada viaje, cada cliente y cada ruta."
+    para_que: "Sabrás qué clientes tienes que subir de precio y cuántos km haces en vacío."
+    icono: "route"
+    enlace: "/plantillas/transporte/rentabilidad-cliente-ruta/"
+  - id: "mantenimientos-itv-tacografo"
+    nombre: "Mantenimientos, ITV y tacógrafo"
+    resumen: "Todo lo que vence en tus vehículos y conductores, en una lista."
+    para_que: "Sabrás qué tienes que renovar antes de que te paren un camión."
+    icono: "shield-check"
+    enlace: "/plantillas/transporte/mantenimientos-itv-tacografo/"
+  - id: "control-gasoil"
+    nombre: "Control de gasoil"
+    resumen: "El consumo real de cada vehículo y los tramos que gastan de más."
+    para_que: "Sabrás si algún camión consume de más y dónde te sale más barato repostar."
+    icono: "fuel"
+    enlace: "/plantillas/transporte/control-gasoil/"
+
+# Bloque "Versión automática": tu programa a medida para este sector
+automatica:
+  titular: "Lo que haces a mano en la plantilla, [hecho solo]."
+  entradilla: "Tu programa hace lo mismo que las plantillas, pero con los repostajes, los viajes y las facturas del taller entrando solos, y adaptado a tu flota."
+  puntos:
+    - "Coste por km de cada camión recalculado cada mes con tus datos reales."
+    - "El margen de cada viaje y de cada cliente antes de facturar."
+    - "Repostajes cargados de la tarjeta de combustible y facturas del taller con una foto."
+    - "Aviso al móvil antes de cada ITV, seguro, CAP o descarga del tacógrafo."
+    - "Los conductores apuntan servicios y albaranes desde el móvil."
+    - "Y todos los módulos que quieras añadir: tarifas por cliente, retornos, CMR digital…"
+  # Enlace de YouTube del vídeo de demostración
+  video: "[VÍDEO DEMO TRANSPORTE]"
+  # Enlace a la prueba gratis del programa de este sector
+  prueba: "[ENLACE PRUEBA TRANSPORTE]"
+
+faq:
+  - pregunta: "¿Las plantillas son gratis de verdad?"
+    respuesta: "Sí. Solo te pedimos un email para enviártelas. No te pediremos tarjeta ni te cobraremos nada."
+  - pregunta: "¿Tengo que instalar algo?"
+    respuesta: "No. Las plantillas y el programa se abren desde el navegador, en el ordenador o en el móvil, también desde la cabina."
+  - pregunta: "¿Sustituye a mi programa de facturación, al tacógrafo o a mi gestoría?"
+    respuesta: "No. No emite facturas oficiales, no sustituye la descarga ni el análisis legal del tacógrafo y no hace trámites. Es una herramienta interna para saber lo que te cuesta cada camión y lo que te deja cada cliente, y decidir mejor."
+  - pregunta: "Ya uso las plantillas. ¿Puedo pasar al programa sin empezar de cero?"
+    respuesta: "Sí. Nos mandas la copia que guardas desde cada plantilla y cargamos tus vehículos, tus clientes y tus repostajes en tu programa: en pocos días lo tienes funcionando con tus datos."
+  - pregunta: "¿Qué pasa cuando acaban los {dias} días de prueba?"
+    respuesta: "Nada que no quieras: no se cobra ni se renueva solo. Si te ha convencido, te hacemos tu programa a medida por {puesta} de puesta en marcha y {cuota} al mes, sin permanencia."

@@ -1,6 +1,6 @@
 # SECTOR: Peluquería y estética · Próximamente. Cuando esté listo, Claude completa este
 # archivo (textos, plantillas, preguntas) y cambia el estado a "publicado".
-orden: 4
+orden: 5
 estado: "proximamente"
 nombre: "Peluquería y estética"
 para_quien: "Peluquerías, barberías y centros de estética"
