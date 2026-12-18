@@ -93,12 +93,12 @@ MOD.compras = {
   },
   acciones:{
     "compras-vista"(el){ comprasVista = el.dataset.v; pintar(); },
-    "alb-linea"(){ const i = D.ingredientes.find(x => x.proveedor === albaran.proveedor) || D.ingredientes[0]; if (!i) return alert("Primero añade productos en “Productos y precios”."); albaran.lineas.push({ing:i.id, paquetes:"", precio:num(i.precio)}); pintar(); },
+    "alb-linea"(){ const i = D.ingredientes.find(x => x.proveedor === albaran.proveedor) || D.ingredientes[0]; if (!i) return avisar("Primero añade productos en “Productos y precios”."); albaran.lineas.push({ing:i.id, paquetes:"", precio:num(i.precio)}); pintar(); },
     "alb-quitar"(el){ albaran.lineas.splice(+el.dataset.k, 1); pintar(); },
     "alb-pedido"(el){ const pd = porId(D.pedidos, el.dataset.id); if (!pd) return; albaran.pedido = pd.id; albaran.lineas = pd.lineas.map(l => ({ing:l.ing, paquetes:l.paquetes, precio:num(ing(l.ing)?.precio), esperado:l.paquetes})); pintar(); },
     "alb-guardar"(){
       const ls = albaran.lineas.filter(l => num(l.paquetes) > 0);
-      if (!albaran.proveedor || !ls.length) return alert("Elige el proveedor y añade al menos un producto con cantidad.");
+      if (!albaran.proveedor || !ls.length) return avisar("Elige el proveedor y añade al menos un producto con cantidad.");
       if (albaran.proveedor === "__nuevo") { const np = {id:uid(), nombre:albaran.provNuevo || "Proveedor nuevo", categoria:"", plazo:30, telefono:""}; D.proveedores.push(np); albaran.proveedor = np.id; }
       ls.forEach(l => { if (l.ing === "__nuevo" && l.nuevo) { const ni = {id:uid(), nombre:l.nuevo.nombre, unidad:l.nuevo.unidad, cantidad:l.nuevo.cantidad, precio:num(l.precio), merma:0, proveedor:albaran.proveedor, min:"", iva:l.nuevo.iva || 10, alergenos:[], historial:[{fecha:albaran.fecha || hoy(), precio:num(l.precio)}]}; D.ingredientes.push(ni); l.ing = ni.id; } });
       const pv = prov(albaran.proveedor), c = {id:uid(), fecha:albaran.fecha || hoy(), proveedor:albaran.proveedor, numero:albaran.numero || `A-${albaran.fecha.replace(/-/g,"").slice(2)}`, lineas:ls.filter(l => ing(l.ing)).map(l => ({id:uid(), ing:l.ing, paquetes:num(l.paquetes), precio:num(l.precio)})), pagada:!!albaran.pagada,
@@ -113,9 +113,9 @@ MOD.compras = {
     "pagar"(el){ const c = porId(D.compras, el.dataset.id); c.pagada = true; guardar(); pintar(); },
     "borrar-compra"(el){ borrarDe("compras", el.dataset.id, "¿Borrar este albarán? No cambia los precios ya actualizados."); },
     "nuevo-ing"(){ D.ingredientes.push({id:uid(), nombre:"", unidad:"kg", cantidad:1, precio:"", merma:0, proveedor:D.proveedores[0]?.id || "", min:"", iva:10, alergenos:[], historial:[]}); guardar(); pintar(); },
-    "borrar-ing"(el){ const u = [...D.platos, ...(D.elaboraciones || [])].filter(p => p.lineas.some(l => l.ing === el.dataset.id)).length; if (u) return alert(`Este producto se usa en ${u} ${u === 1 ? "plato" : "platos"}. Quítalo antes de sus recetas.`); borrarDe("ingredientes", el.dataset.id, "¿Quitar este producto?"); },
+    "borrar-ing"(el){ const u = [...D.platos, ...(D.elaboraciones || [])].filter(p => p.lineas.some(l => l.ing === el.dataset.id)).length; if (u) return avisar(`Este producto se usa en ${u} ${u === 1 ? "plato" : "platos"}. Quítalo antes de sus recetas.`); borrarDe("ingredientes", el.dataset.id, "¿Quitar este producto?"); },
     "nuevo-prov"(){ D.proveedores.push({id:uid(), nombre:"", categoria:"", plazo:30, telefono:""}); guardar(); pintar(); },
-    "borrar-prov"(el){ if (D.ingredientes.some(i => i.proveedor === el.dataset.id) || D.compras.some(c => c.proveedor === el.dataset.id)) return alert("Este proveedor tiene productos o albaranes. Cámbialos de proveedor antes de borrarlo."); borrarDe("proveedores", el.dataset.id, "¿Quitar este proveedor?"); }
+    "borrar-prov"(el){ if (D.ingredientes.some(i => i.proveedor === el.dataset.id) || D.compras.some(c => c.proveedor === el.dataset.id)) return avisar("Este proveedor tiene productos o albaranes. Cámbialos de proveedor antes de borrarlo."); borrarDe("proveedores", el.dataset.id, "¿Quitar este proveedor?"); }
   },
   exportar(){
     csv([["Fecha","Proveedor","Número","Producto","Paquetes","Precio paquete","Importe","Pagada"], ...[...D.compras].sort((a,b) => a.fecha.localeCompare(b.fecha)).flatMap(c => c.lineas.map(l => [fFecha(c.fecha), prov(c.proveedor)?.nombre || "", c.numero, ing(l.ing)?.nombre || "", String(num(l.paquetes)), num(l.precio), num(l.paquetes) * num(l.precio), c.pagada ? "Sí" : "No"]))], "compras");

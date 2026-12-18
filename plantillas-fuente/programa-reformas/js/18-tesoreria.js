@@ -29,14 +29,15 @@ MOD.resultados = {
     const h = hoy(); resAnio ||= h.slice(0, 4);
     const obs = D.obras.filter(o => o.partidas.length).map(o => ({o, c:calcObra(o)}));
     const fin = obs.filter(x => !ACTIVAS.includes(x.o.estado));
-    const meses = Array.from({length:12}, (_, i) => `${resAnio}-${String(i + 1).padStart(2, "0")}`).filter(m => m <= mesActual());
+    const primero = [...D.partes, ...D.costes, ...D.facturas].map(x => x.fecha).filter(Boolean).sort()[0]?.slice(0, 7) || mesActual();
+    const meses = Array.from({length:12}, (_, i) => `${resAnio}-${String(i + 1).padStart(2, "0")}`).filter(m => m <= mesActual() && m >= primero);
     const fac = sum(meses, facturadoMes), cst = sum(meses, costeMes), estr = estructuraMes() * meses.length, res = fac - cst - estr;
     const mb = fac > 0 ? (fac - cst) / fac : NaN, equil = isFinite(mb) && mb > 0 ? estructuraMes() / mb : NaN;
     const agrupa = f => { const g = {}; obs.forEach(x => { const k = f(x.o); (g[k] ||= {v:0, m:0, n:0}); g[k].v += x.c.ventaTot; g[k].m += x.c.margenFin; g[k].n++; });
       return Object.entries(g).sort((a, b) => b[1].m - a[1].m).map(([k, x]) => ({k, ...x, p:x.v > 0 ? x.m / x.v : NaN})); };
     const porTipo = agrupa(o => o.tipo), porCli = agrupa(o => nomCli(o.cliente)), obj = num(D.ajustes.objetivoMargen) / 100;
     const filasO = obs.sort((a, b) => b.c.margenFin - a.c.margenFin).map(({o, c}) => [`<a href="#" data-accion="abrir-obra" data-id="${o.id}" class="enlace-fila">${esc(corto(o.nombre, 48))}</a><span class="sub">${estadoObra(o.estado)}</span>`, fEur0(c.ventaTot), fEur0(c.eac), fEur0(c.margenFin), `<span class="${c.margenFinPct < obj ? "t-baja" : "t-sube"}">${fPct(c.margenFinPct)}</span>`, fPct(c.margenIniPct)]);
-    const resp = fac > 0 ? `En ${resAnio} llevas <strong>${fEur0(fac)}</strong> facturados. Después de lo gastado en obra (${fEur0(cst)}) y de la estructura (${fEur0(estr)}), el resultado es <strong class="${res < 0 ? "t-baja" : ""}">${fEur0(res)}</strong>. ${isFinite(equil) ? `Para cubrir tu estructura necesitas facturar unos <strong>${fEur0(equil)}</strong> al mes.` : ""}` : "Cuando tengas cobros y costes apuntados, aquí verás el resultado de la empresa.";
+    const resp = fac > 0 ? `En ${resAnio}${meses[0] && meses[0] > resAnio + "-01" ? ` (desde ${nombreMes(meses[0]).toLowerCase()}, cuando empiezan tus datos)` : ""} llevas <strong>${fEur0(fac)}</strong> facturados. Después de lo gastado en obra (${fEur0(cst)}) y de la estructura (${fEur0(estr)}), el resultado es <strong class="${res < 0 ? "t-baja" : ""}">${fEur0(res)}</strong>. ${isFinite(equil) ? `Para cubrir tu estructura necesitas facturar unos <strong>${fEur0(equil)}</strong> al mes.` : ""}` : "Cuando tengas cobros y costes apuntados, aquí verás el resultado de la empresa.";
     const peorTipo = porTipo.filter(x => x.v > 0).sort((a, b) => a.p - b.p)[0];
     return UI.cabecera("Resultados", "Resultados", "Lo que te deja cada obra, cada tipo de obra y cada cliente, y lo que gana la empresa después de pagar su estructura.", `<select class="campo campo-mes" data-ui="anio">${[...new Set([h.slice(0, 4), String(+h.slice(0, 4) - 1)])].map(a => `<option ${a === resAnio ? "selected" : ""}>${a}</option>`).join("")}</select>`)
       + UI.pregunta("¿Cuánto gana de verdad mi empresa?", resp + (peorTipo && peorTipo.p < obj ? ` El tipo de obra que menos te deja: <strong>${esc(peorTipo.k.toLowerCase())}</strong> (${fPct(peorTipo.p)}).` : ""))

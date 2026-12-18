@@ -245,7 +245,7 @@ footer{padding:16px 4px 0;font-size:.8rem;color:var(--gris)}
 footer p{margin:0;max-width:110ch}
 
 /* Solo lectura (prueba terminada) */
-.solo-lectura .contenido input,.solo-lectura .contenido select,.solo-lectura .contenido [data-accion]:not([data-accion="exportar"]):not([data-accion="imprimir"]):not([data-accion="abrir-obra"]):not([data-accion="presu-vista"]):not([data-accion="ir-cobros-obra"]):not([data-accion="obras-filtro"]):not([data-accion="semana"]):not([data-accion="obra-tab"]):not([data-accion="aj-tab"]):not([data-accion="plan-obra"]):not([data-accion="presu-abrir"]):not([data-accion="presu-volver"]):not([data-accion="obra-volver"]):not([data-accion="extra-imprimir"]):not([data-accion="presu-imprimir"]):not([data-accion="res-tab"]):not([data-accion="pers-tab"]):not([data-accion="sub-tab"]){pointer-events:none;opacity:.6}
+.solo-lectura .contenido input,.solo-lectura .contenido select,.solo-lectura .contenido [data-accion]:not([data-accion="exportar"]):not([data-accion="imprimir"]):not([data-accion="abrir-obra"]):not([data-accion="presu-vista"]):not([data-accion="ir-cobros-obra"]):not([data-accion="obras-filtro"]):not([data-accion="semana"]):not([data-accion="obra-tab"]):not([data-accion="aj-tab"]):not([data-accion="plan-obra"]):not([data-accion="plan-cerrar"]):not([data-accion="pend-todos"]):not([data-accion="extra-imprimir-ya"]):not([data-accion="presu-abrir"]):not([data-accion="presu-volver"]):not([data-accion="obra-volver"]):not([data-accion="extra-imprimir"]):not([data-accion="presu-imprimir"]):not([data-accion="res-tab"]):not([data-accion="pers-tab"]):not([data-accion="sub-tab"]){pointer-events:none;opacity:.6}
 
 /* Responsive */
 
@@ -411,7 +411,7 @@ ul.texto-tpv li{margin-bottom:6px}
 .form-obra{grid-template-columns:repeat(3,minmax(0,1fr))}
 .form-parte,.form-compra{grid-template-columns:repeat(4,minmax(0,1fr));align-items:end}
 .chk-lista{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px 14px;margin:6px 0 4px}
-.tabla-partidas{min-width:980px}
+.tabla-partidas{min-width:900px}
 .tabla-partidas td{vertical-align:middle}
 .fila-cap td{background:var(--arena);font-weight:600}
 .campo-cap{font-weight:700;background:transparent;border-color:transparent}
@@ -479,3 +479,13 @@ ul.texto-tpv li{margin-bottom:6px}
 .dlg-in{margin-bottom:14px}
 .dlg-btns{display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap}
 select.campo-tabla{min-width:140px}
+.celda-sub{display:flex;align-items:center;gap:4px;margin-bottom:6px}
+.th-grupo th{font-size:.72rem;color:var(--gris-s);border-bottom:0;padding-bottom:0}
+.col-coste{border-left:1px solid var(--linea)}
+input.campo-tabla[type=date]{width:138px;padding-right:4px}
+.tabla-demo td .estado + br + .btn-peq{margin-top:4px}
+.nota-ok:empty,.nota-mal:empty{display:none}
+.completo-envoltorio{grid-column:1/-1;scroll-margin-top:16px}
+.g-pista[data-accion]{cursor:pointer}
+.g-obra .g-editar{display:block;font-style:normal;font-size:.72rem;font-weight:600;color:var(--naranja-t);margin-top:2px}
+.g-obra.sel{box-shadow:inset 3px 0 0 var(--naranja)}

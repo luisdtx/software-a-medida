@@ -98,7 +98,7 @@ MOD.conectar = {
     if (u === "imp-map") { imp.mapa[el.dataset.k] = el.value; repintar(); }
   },
   acciones:{
-    "imp-leer"(){ const t = parseTabla(imp.texto); if (!t) return alert("No encuentro una tabla. Copia desde Excel varias filas con sus columnas (o un CSV separado por punto y coma)."); imp.tabla = t; imp.mapa = {}; imp.hecho = ""; adivinarCols(); pintar(); },
+    "imp-leer"(){ const t = parseTabla(imp.texto); if (!t) return avisar("No encuentro una tabla. Copia desde Excel varias filas con sus columnas (o un CSV separado por punto y coma)."); imp.tabla = t; imp.mapa = {}; imp.hecho = ""; adivinarCols(); pintar(); },
     "imp-ejemplo"(){ imp.texto = ejemploInforme(imp.modo); MOD.conectar.acciones["imp-leer"](); },
     "imp-guardar"(){
       if (imp.modo === "articulos") {

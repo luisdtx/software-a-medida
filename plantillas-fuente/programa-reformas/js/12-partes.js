@@ -11,14 +11,14 @@ MOD.partes = {
     parte ||= parteNuevo(); semanaPartes ||= lunesDe(hoy());
     const o = obraP(parte.obra), ini = semanaPartes, dias = [0,1,2,3,4,5].map(i => sumaDias(ini, i)), finS = dias[5];
     const ps = D.partes.filter(p => p.fecha >= ini && p.fecha <= finS), h = hoy();
-    const filas = D.trabajadores.filter(t => t.activo !== false).map(t => {
+    const filas = D.trabajadores.filter(t => t.activo !== false && t.enObra !== false).map(t => {
       const celdas = dias.map(d => { const xs = ps.filter(p => p.trabajador === t.id && p.fecha === d), hh = sum(xs, p => num(p.horas));
         if (!xs.length) return d < h && diaSem(d) < 5 ? `<span class="hueco" title="Sin parte">—</span>` : "";
         return `<span class="celda-parte${hh > 9 ? " mucho" : ""}" title="${esc([...new Set(xs.map(p => nomObra(p.obra)))].join(", "))}">${fNum(hh, 1)} h<small>${esc([...new Set(xs.map(p => obraP(p.obra)?.codigo || "?"))].join(" · "))}</small></span>`; });
       const tot = sum(ps.filter(p => p.trabajador === t.id), p => num(p.horas));
       return [`<strong>${esc(t.nombre)}</strong><span class="sub">${esc(t.puesto)}</span>`, ...celdas, `<strong class="num">${fNum(tot, 1)} h</strong>`];
     });
-    const huecos = D.trabajadores.filter(t => t.activo !== false).reduce((n, t) => n + dias.filter(d => d < h && diaSem(d) < 5 && !ps.some(p => p.trabajador === t.id && p.fecha === d)).length, 0);
+    const huecos = D.trabajadores.filter(t => t.activo !== false && t.enObra !== false).reduce((n, t) => n + dias.filter(d => d < h && diaSem(d) < 5 && !ps.some(p => p.trabajador === t.id && p.fecha === d)).length, 0);
     const m = mesActual(), pm = D.partes.filter(p => mesDe(p.fecha) === m), horasM = sum(pm, p => num(p.horas));
     const porObra = {}; pm.forEach(p => { porObra[p.obra] = (porObra[p.obra] || 0) + num(p.horas); });
     const top = Object.entries(porObra).sort((a, b) => b[1] - a[1]);
@@ -39,7 +39,7 @@ MOD.partes = {
       + UI.caja("Apuntar un parte", form, {completo:true, nota:"Un parte por obra y día: marca a los que han estado y sus horas. Si alguien ha estado en dos obras, apunta un parte en cada una."})
       + UI.caja(`Semana del ${fFecha(ini)}`, UI.tabla([{t:"Trabajador"}, ...dias.map(d => ({t:`${DIAS_C[diaSem(d)]} ${d.slice(8)}`})), {t:"Total", num:true}], filas, {vacio:"Añade a tu equipo en Personal."}),
           {completo:true, derecha:`<span class="fila-btns"><button class="btn-sec btn-peq" type="button" data-accion="semana" data-n="-7">Anterior</button><button class="btn-sec btn-peq" type="button" data-accion="semana" data-n="7">Siguiente</button></span>`,
-           nota:huecos ? `<strong class="t-baja">${huecos} días sin parte</strong> esta semana: horas que se pagan y no se cargan a ninguna obra.` : "Todos los días laborables tienen su parte."})
+           nota:huecos ? `<strong class="t-baja">${pl(huecos, "día")} sin parte</strong> esta semana: horas que se pagan y no se cargan a ninguna obra.` : "Todos los días laborables tienen su parte."})
       + UI.caja("Últimos partes", UI.tabla([{t:"Día"},{t:"Trabajador"},{t:"Obra"},{t:"Capítulo"},{t:"Horas", num:true},{t:"Coste", num:true},{t:""}],
           ult.map(p => [fFecha(p.fecha), esc(trab(p.trabajador)?.nombre || "—"), esc(corto(nomObra(p.obra), 40)), esc(obraP(p.obra) ? capNombre(obraP(p.obra), p.cap) : ""), fNum(num(p.horas), 1), fEur0(num(p.horas) * costeH(p.trabajador)), UI.quitar("parte-quitar", p.id)]), {vacio:"Sin partes todavía."}), {completo:true})
       + `</div>`;

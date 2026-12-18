@@ -46,3 +46,5 @@ function csv(filas, nombre){
 }
 /* Generador pseudoaleatorio con semilla (datos de ejemplo repetibles) */
 function azarCon(semilla){ let s = semilla; return () => (s = (s * 9301 + 49297) % 233280) / 233280; }
+
+const pl = (n, s, p = s + "s") => `${typeof n === "number" ? n.toLocaleString("es-ES") : n} ${n === 1 ? s : p}`;

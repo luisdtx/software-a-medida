@@ -9,7 +9,7 @@ function abrirPrograma(){
   document.body.classList.toggle("solo-lectura", soloLectura);
   MES = mesActual();
   const n = estado.diasRestantes;
-  $("#dias").textContent = soloLectura ? "Prueba terminada" : (n <= 1 ? "Prueba gratis · último día" : `Prueba gratis · quedan ${n} días`);
+  $("#dias").textContent = soloLectura ? "Prueba terminada" : (n <= 1 ? "Prueba gratis · último día" : `Prueba gratis · quedan ${pl(n, "día")}`);
   $("#franja-texto").innerHTML = soloLectura ? `<strong>Tu prueba ha terminado.</strong> Puedes ver tus datos, pero ya no se guardan cambios.`
     : `<strong>Prueba gratis hasta el ${fFechaLarga(String(estado.fin).slice(0,10))}.</strong>${MODO === "local" ? " (Vista previa: los datos se guardan solo en este navegador.)" : ""}`;
   ir(location.hash.slice(1) && MOD[location.hash.slice(1)] ? location.hash.slice(1) : "panel");
@@ -85,7 +85,8 @@ document.addEventListener("click", async e => {
   if (a === "exportar") return MOD[actual].exportar?.();
   if (a === "imprimir") return window.print();
   if (a === "abrir-obra") { e.preventDefault(); obraSel = t.dataset.id; obraTab = "resumen"; return ir("obras"); }
-  if (soloLectura) return;
+  const NAVEGAR = ["presu-vista","ir-cobros-obra","obras-filtro","semana","obra-tab","aj-tab","plan-obra","plan-cerrar","presu-abrir","presu-volver","obra-volver","extra-imprimir","extra-imprimir-ya","presu-imprimir","pend-todos"];
+  if (soloLectura && !NAVEGAR.includes(a)) return;
   if (a === "empezar") {
     if (!await confirmar("Se borrará la empresa de ejemplo para que empieces con tus datos. ¿Seguimos?")) return;
     D = vacio(); D.ajustes.negocio = estado?.negocio || ""; guardar();

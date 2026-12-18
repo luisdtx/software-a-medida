@@ -66,7 +66,7 @@ MOD.medida = {
       + `<div class="bloques">`
       + UI.caja("Lo que normalmente se paga por separado", UI.tabla([{t:"Para qué"},{t:"Con qué se suele hacer"}], SUELTOS) + `<p class="ahorro num">Tu programa a medida lo junta todo por <strong>25 € al mes</strong>.</p>`, {completo:true, nota:"Cada uno de esos programas tiene su cuota, sus usuarios y sus datos por separado. Aquí, un parte de horas o un albarán actualizan solos el coste de la obra, la tesorería y los resultados."})
       + UI.caja("Qué cambia frente a la prueba", `<div class="comparar comparar-v"><div><h3>Prueba gratis</h3><ul>
-          <li>${DIAS_PRUEBA} días y luego se cierra.</li><li>Los partes y los albaranes se apuntan desde aquí.</li><li>Pantallas iguales para todas las empresas.</li><li>Una sola persona entra.</li></ul></div>
+          <li>${pl(DIAS_PRUEBA, "día")} y luego se cierra.</li><li>Los partes y los albaranes se apuntan desde aquí.</li><li>Pantallas iguales para todas las empresas.</li><li>Una sola persona entra.</li></ul></div>
         <div><h3>Tu programa de Software a Medida</h3><ul>
           <li>Para siempre, con tus datos de la prueba ya cargados.</li><li>Cada trabajador apunta sus horas desde el móvil y los albaranes se leen con una foto.</li>
           <li>Tus capítulos, tus tipos de obra, tus formatos de presupuesto y de certificación.</li><li>Accesos para encargados, oficina y dirección, cada uno con lo suyo.</li>

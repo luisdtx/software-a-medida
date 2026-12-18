@@ -43,7 +43,7 @@ MOD.obras = {
       + `<div class="kpis">${UI.kpi({etq:"Importe de la obra", val:fEur0(c.ventaTot), per:c.vEx ? `Con ${fEur0(c.vEx)} de extras` : "Sin IVA"})}${UI.kpi({etq:"Hecho", val:fPct(c.avance, 0), per:`${fEur0(c.produccion)} de producción`})}${UI.kpi({etq:"Gastado hasta hoy", val:fEur0(c.costeReal), per:c.costeEj > 0 ? `${c.desvio >= 0 ? "+" : ""}${fEur0(c.desvio)} sobre lo previsto` : "Sin coste previsto ejecutado", mal:c.desvio > 0 && c.desvioPct * 100 > num(D.ajustes.avisoDesvio)})}${UI.kpi({etq:"Te dejará al terminar", val:fEur0(c.margenFin), per:`${fPct(c.margenFinPct)} · presupuestado ${fPct(c.margenIniPct)}`, mal:c.margenFinPct < obj})}</div>`
       + `<div class="bloques">`
       + UI.caja("Por capítulo", UI.tabla([{t:"Capítulo"},{t:"Importe", num:true},{t:"Hecho"},{t:"Debería costar lo hecho", num:true},{t:"Ha costado", num:true},{t:"Diferencia"}], filasCap, {vacio:"Sin partidas."}), {completo:true, nota:"«Debería costar lo hecho» sale del coste previsto de cada partida por su avance. Las horas y los gastos que no se cargan a un capítulo salen aparte."})
-      + UI.caja("Por tipo de coste", UI.tabla([{t:"Tipo"},{t:"Previsto total", num:true},{t:"Previsto de lo hecho", num:true},{t:"Real", num:true},{t:"Diferencia", num:true}], filasNat), {nota:`${fNum(c.horas, 0)} horas de mano de obra imputadas. Las horas se valoran al coste de cada trabajador.`})
+      + UI.caja("Por tipo de coste", UI.tabla([{t:"Tipo"},{t:"Previsto total", num:true},{t:"Previsto de lo hecho", num:true},{t:"Real", num:true},{t:"Diferencia", num:true}], filasNat), {completo:true, nota:`${fNum(c.horas, 0)} horas de mano de obra imputadas. Las horas se valoran al coste de cada trabajador.`})
       + UI.caja("Dinero de la obra", `<dl class="resumen-g">
           <div><dt>Facturado (sin IVA)</dt><dd class="num">${fEur0(c.facturado)}</dd></div>
           <div><dt>Hecho sin facturar</dt><dd class="num">${fEur0(c.sinFacturar)}</dd></div>
@@ -58,20 +58,21 @@ MOD.obras = {
     const grupos = o.capitulos.map(cap => { const ps = o.partidas.filter(p => p.cap === cap.id);
       const filas = ps.map(p => { const cu = num(p.mo) + num(p.mat) + num(p.maq) + num(p.sub), r = `obras:${o.id}:partidas:${p.id}`;
         return `<tr><td><input class="campo campo-tabla" style="width:64px" data-b="${r}:codigo" data-t="txt" value="${esc(p.codigo)}"${ro}></td>
-          <td>${UI.txtT(`${r}:desc`, p.desc, {ancho:"240px"})}</td><td><input class="campo campo-tabla" style="width:48px" data-b="${r}:ud" data-t="txt" value="${esc(p.ud)}"${ro}></td>
+          <td>${UI.txtT(`${r}:desc`, p.desc, {ancho:"220px"})}</td><td><input class="campo campo-tabla" style="width:48px" data-b="${r}:ud" data-t="txt" value="${esc(p.ud)}"${ro}></td>
           <td class="dcha">${UI.numT(`${r}:med`, p.med, {ancho:"74px", re:true})}</td><td class="dcha">${UI.numT(`${r}:pv`, p.pv, {ancho:"80px", re:true})}</td>
-          <td class="dcha">${UI.numT(`${r}:mo`, p.mo, {ancho:"66px", re:true})}</td><td class="dcha">${UI.numT(`${r}:mat`, p.mat, {ancho:"66px", re:true})}</td>
+          <td class="dcha num">${fEur0(num(p.med) * num(p.pv))}</td>
+          <td class="dcha"><span class="av-in">${UI.numT(`${r}:av`, p.av, {ancho:"56px", re:true})}<span>%</span></span></td>
+          <td class="dcha col-coste">${UI.numT(`${r}:mo`, p.mo, {ancho:"66px", re:true})}</td><td class="dcha">${UI.numT(`${r}:mat`, p.mat, {ancho:"66px", re:true})}</td>
           <td class="dcha">${UI.numT(`${r}:maq`, p.maq, {ancho:"60px", re:true})}</td><td class="dcha">${UI.numT(`${r}:sub`, p.sub, {ancho:"66px", re:true})}</td>
           <td class="dcha num">${num(p.pv) > 0 ? `<span class="${(num(p.pv) - cu) / num(p.pv) < num(D.ajustes.objetivoMargen) / 100 ? "t-baja" : ""}">${fPct((num(p.pv) - cu) / num(p.pv), 0)}</span>` : "—"}</td>
-          <td class="dcha"><span class="av-in">${UI.numT(`${r}:av`, p.av, {ancho:"56px", re:true})}<span>%</span></span></td>
-          <td class="dcha num">${fEur0(num(p.med) * num(p.pv))}</td><td>${UI.quitar("partida-quitar", p.id, "Quitar partida")}</td></tr>`; }).join("");
+          <td>${UI.quitar("partida-quitar", p.id, "Quitar partida")}</td></tr>`; }).join("");
       const v = sum(ps, p => num(p.med) * num(p.pv));
-      return `<tbody><tr class="fila-cap"><td colspan="11"><input class="campo campo-tabla campo-cap" data-b="obras:${o.id}:capitulos:${cap.id}:nombre" data-t="txt" value="${esc(cap.nombre)}"${ro}></td><td class="dcha num"><strong>${fEur0(v)}</strong></td><td>${UI.quitar("cap-quitar", cap.id, "Quitar capítulo")}</td></tr>${filas}
-        <tr><td colspan="13"><button class="btn-sec btn-peq" type="button" data-accion="partida-nueva" data-id="${cap.id}">${ico("plus")}Partida en ${esc(corto(cap.nombre, 30))}</button></td></tr></tbody>`; }).join("");
-    return `<div class="bloques">` + UI.caja("Partidas del presupuesto y su avance", `<div class="scroll"><table class="tabla-demo tabla-partidas"><thead><tr><th>Código</th><th>Descripción</th><th>Ud.</th><th class="dcha">Medición</th><th class="dcha">Precio</th><th class="dcha">Mano de obra</th><th class="dcha">Material</th><th class="dcha">Máquinas</th><th class="dcha">Subcontrata</th><th class="dcha">Margen</th><th class="dcha">Hecho</th><th class="dcha">Importe</th><th></th></tr></thead>${grupos}
-        <tfoot><tr><td colspan="11"><strong>Total presupuesto (sin extras)</strong></td><td class="dcha num"><strong>${fEur0(c.venta)}</strong></td><td></td></tr></tfoot></table></div>
-        <div class="fila-btns" style="margin-top:12px"><select class="campo" data-ui="cap-nuevo"><option value="">Añadir capítulo…</option>${CAPITULOS_BASE.filter(n => !o.capitulos.some(c => c.nombre === n)).map(n => `<option>${n}</option>`).join("")}<option value="__otro">Otro nombre…</option></select>
-        ${UI.btn("Poner todo el capítulo al 100 %", "cap-100", {sec:true})}</div>`,
+      return `<tbody><tr class="fila-cap"><td colspan="5"><input class="campo campo-tabla campo-cap" data-b="obras:${o.id}:capitulos:${cap.id}:nombre" data-t="txt" value="${esc(cap.nombre)}"${ro}></td><td class="dcha num"><strong>${fEur0(v)}</strong></td><td class="dcha num">${v > 0 ? fPct(sum(ps, p => num(p.med) * num(p.pv) * num(p.av) / 100) / v, 0) : ""}</td><td colspan="5"></td><td>${UI.quitar("cap-quitar", cap.id, "Quitar capítulo")}</td></tr>${filas}
+        <tr><td colspan="13"><span class="fila-btns" style="justify-content:flex-start;margin:0"><button class="btn-sec btn-peq" type="button" data-accion="partida-nueva" data-id="${cap.id}">${ico("plus")}Partida en ${esc(corto(cap.nombre, 30))}</button>${ps.length && ps.some(p => num(p.av) < 100) ? `<button class="btn-sec btn-peq" type="button" data-accion="cap-100" data-id="${cap.id}">${ico("check")}Capítulo terminado (todo al 100 %)</button>` : ""}</span></td></tr></tbody>`; }).join("");
+    return `<div class="bloques">` + UI.caja("Partidas del presupuesto y su avance", `<div class="scroll"><table class="tabla-demo tabla-partidas"><thead><tr class="th-grupo"><th colspan="7">Presupuesto y avance</th><th colspan="5" class="col-coste">Coste por unidad</th><th></th></tr><tr><th>Código</th><th>Descripción</th><th>Ud.</th><th class="dcha">Medición</th><th class="dcha">Precio</th><th class="dcha">Importe</th><th class="dcha">Hecho</th><th class="dcha col-coste">Mano de obra</th><th class="dcha">Material</th><th class="dcha">Máquinas</th><th class="dcha">Subcontrata</th><th class="dcha">Margen</th><th></th></tr></thead>${grupos}
+        <tfoot><tr><td colspan="5"><strong>Total presupuesto (sin extras)</strong></td><td class="dcha num"><strong>${fEur0(c.venta)}</strong></td><td class="dcha num"><strong>${fPct(c.avance, 0)}</strong></td><td colspan="6"></td></tr></tfoot></table></div>
+        <div class="fila-btns" style="margin-top:12px"><select class="campo" style="max-width:320px" data-ui="cap-nuevo"><option value="">Añadir capítulo…</option>${CAPITULOS_BASE.filter(n => !o.capitulos.some(c => c.nombre === n)).map(n => `<option>${n}</option>`).join("")}<option value="__otro">Otro nombre…</option></select>
+</div>`,
       {completo:true, nota:"Precio y costes son por unidad (sin IVA). «Hecho» es el porcentaje ejecutado de cada partida: actualízalo cada semana o cada certificación y el programa calcula lo que debería haber costado. Las partidas importadas de Presto o Arquímedes traen su coste descompuesto."}) + `</div>`;
   },
   costes(o, c){
@@ -90,7 +91,7 @@ MOD.obras = {
   },
   extras(o, c){
     const ex = D.extras.filter(e => e.obra === o.id).sort((a, b) => b.fecha.localeCompare(a.fecha));
-    const filas = ex.map(e => { const r = `extras:${e.id}`; return [UI.fechaT(`${r}:fecha`, e.fecha), UI.txtT(`${r}:desc`, e.desc, {ancho:"280px"}), UI.numT(`${r}:venta`, e.venta, {re:true}), UI.numT(`${r}:coste`, e.coste, {re:true}),
+    const filas = ex.map(e => { const r = `extras:${e.id}`; return [UI.fechaT(`${r}:fecha`, e.fecha), UI.txtT(`${r}:desc`, e.desc, {ancho:"170px"}), UI.numT(`${r}:venta`, e.venta, {re:true}), UI.numT(`${r}:coste`, e.coste, {re:true}),
       UI.sel(`${r}:estado`, e.estado, ESTADOS_EXTRA, {clase:"campo campo-tabla"}), UI.chk(`${r}:firmado`, e.firmado, "Firmado"),
       `<span class="fila-btns"><button class="btn-sec btn-peq" type="button" data-accion="extra-imprimir" data-id="${e.id}">${ico("printer")}Para firmar</button>${UI.quitar("extra-quitar", e.id)}</span>`]; });
     const sel = extraImp && porId(D.extras, extraImp), cl = cli(o.cliente);
@@ -106,12 +107,12 @@ MOD.obras = {
   },
   cobros(o, c){
     const fs = D.facturas.filter(f => f.obra === o.id).sort((a, b) => a.fecha.localeCompare(b.fecha)), h = hoy();
-    const filas = fs.map(f => { const t = tFac(f), r = `facturas:${f.id}`; return [UI.fechaT(`${r}:fecha`, f.fecha), UI.txtT(`${r}:concepto`, f.concepto, {ancho:"230px"}), UI.numT(`${r}:importe`, f.importe, {re:true}), fEur(t.iva), t.ret ? fEur(t.ret) : "—", `<strong>${fEur(t.total)}</strong>`,
-      UI.fechaT(`${r}:vence`, f.vence), f.cobrado ? `${UI.estado("ok", "Cobrado")} ${UI.fechaT(`${r}:cobrado`, f.cobrado)}` : `${f.vence < h ? UI.estado("alto", "Vencido") : UI.estado("medio", "Pendiente")} <button class="btn-sec btn-peq" type="button" data-accion="fac-cobrar" data-id="${f.id}">Cobrado hoy</button>`,
+    const filas = fs.map(f => { const t = tFac(f), r = `facturas:${f.id}`; return [UI.fechaT(`${r}:fecha`, f.fecha), UI.txtT(`${r}:concepto`, f.concepto, {ancho:"150px"}), UI.numT(`${r}:importe`, f.importe, {re:true}), `+${fEur(t.iva)}${t.ret ? `<span class="sub">−${fEur(t.ret)} retenido</span>` : ""}`, `<strong>${fEur(t.total)}</strong>`,
+      UI.fechaT(`${r}:vence`, f.vence), f.cobrado ? `${UI.estado("ok", "Cobrado el")}<br>${UI.fechaT(`${r}:cobrado`, f.cobrado)}` : `${f.vence < h ? UI.estado("alto", "Vencido") : UI.estado("medio", "Pendiente")}<br><button class="btn-sec btn-peq" type="button" data-accion="fac-cobrar" data-id="${f.id}">Cobrado hoy</button>`,
       UI.quitar("fac-quitar", f.id)]; });
     const cert = o.cobro === "certificaciones";
     return UI.pregunta("¿Qué me falta por facturar y cobrar?", `Has hecho <strong>${fEur0(c.produccion)}</strong> y facturado <strong>${fEur0(c.facturado)}</strong>${c.sinFacturar > 1 ? `: te faltan <strong>${fEur0(c.sinFacturar)}</strong> por facturar` : ""}. Te deben <strong>${fEur0(c.pendienteCobro)}</strong>${c.retPend ? ` y tienes <strong>${fEur0(c.retPend)}</strong> retenidos como garantía` : ""}.`)
-      + `<div class="bloques">` + UI.caja(cert ? "Certificaciones y cobros" : "Hitos de cobro", UI.tabla([{t:"Fecha"},{t:"Concepto"},{t:"Base", num:true},{t:"IVA", num:true},{t:"Retención", num:true},{t:"A cobrar", num:true},{t:"Vence"},{t:"Estado"},{t:""}], filas, {vacio:"Sin cobros todavía."})
+      + `<div class="bloques">` + UI.caja(cert ? "Certificaciones y cobros" : "Hitos de cobro", UI.tabla([{t:"Fecha"},{t:"Concepto"},{t:"Base", num:true},{t:"IVA y retención", num:true},{t:"A cobrar", num:true},{t:"Vence"},{t:"Estado"},{t:""}], filas, {vacio:"Sin cobros todavía."})
           + `<div class="fila-btns" style="margin-top:12px">${cert ? UI.btn(`Preparar certificación de lo hecho (${fEur0(c.sinFacturar)})`, "fac-certificar", {icono:"file-text"}) : ""}${UI.btn("Añadir hito o cobro", "fac-nueva", {icono:"plus", sec:true})}</div>`,
           {completo:true, nota:`${cert ? `Cada certificación recoge lo hecho desde la anterior y retiene un ${fNum(num(o.retencion), 1)} % como garantía. ` : ""}Es el seguimiento interno de tus cobros: las facturas oficiales las sigues haciendo con tu programa de facturación.`}) + `</div>`;
   },
@@ -147,10 +148,9 @@ MOD.obras = {
     "partida-nueva"(el){ const o = obraP(obraSel); o.partidas.push({id:uid(), cap:el.dataset.id, codigo:"", desc:"", ud:"ud", med:1, pv:"", mo:"", mat:"", maq:"", sub:"", av:0}); guardar(); pintar(); },
     "partida-quitar"(el){ const o = obraP(obraSel); o.partidas = o.partidas.filter(p => p.id !== el.dataset.id); guardar(); pintar(); },
     async "cap-quitar"(el){ const o = obraP(obraSel), n = o.partidas.filter(p => p.cap === el.dataset.id).length;
-      if (n && !await confirmar(`El capítulo tiene ${n} partidas. ¿Lo quitamos con ellas?`)) return;
+      if (n && !await confirmar(`El capítulo tiene ${n === 1 ? "1 partida" : `${n} partidas`}. ¿Lo quitamos con ${n === 1 ? "ella" : "ellas"}?`)) return;
       o.capitulos = o.capitulos.filter(c => c.id !== el.dataset.id); o.partidas = o.partidas.filter(p => p.cap !== el.dataset.id); guardar(); pintar(); },
-    async "cap-100"(){ const o = obraP(obraSel), n = await pedir(`¿Qué capítulo está terminado? Escribe su nombre:\n${o.capitulos.map(c => "· " + c.nombre).join("\n")}`); if (!n) return;
-      const cap = o.capitulos.find(c => c.nombre.toLowerCase().startsWith(n.trim().toLowerCase())); if (!cap) return avisar("No encuentro ese capítulo.");
+    "cap-100"(el){ const o = obraP(obraSel), cap = o.capitulos.find(c => c.id === el.dataset.id); if (!cap) return;
       o.partidas.filter(p => p.cap === cap.id).forEach(p => p.av = 100); guardar(); pintar(); },
     "extra-nuevo"(){ D.extras.push({id:uid(), obra:obraSel, fecha:hoy(), desc:"", venta:"", coste:"", estado:"pendiente", firmado:false}); guardar(); pintar(); },
     "extra-quitar"(el){ D.extras = D.extras.filter(e => e.id !== el.dataset.id); if (extraImp === el.dataset.id) extraImp = null; guardar(); pintar(); },

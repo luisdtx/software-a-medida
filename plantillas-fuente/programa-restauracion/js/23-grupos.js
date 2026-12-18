@@ -92,7 +92,7 @@ MOD.grupos = {
       (D.grupos ||= []).push(g); grupoSel = g.id; guardar(); pintar();
     },
     "grupo-sel"(el){ grupoSel = grupoSel === el.dataset.id ? null : el.dataset.id; pintar(); },
-    "grupo-borrar"(el){ if (borrarDe("grupos", el.dataset.id, "¿Borrar este grupo?")) { grupoSel = null; pintar(); } },
+    async "grupo-borrar"(el){ if (await borrarDe("grupos", el.dataset.id, "¿Borrar este grupo?")) { grupoSel = null; pintar(); } },
     "grupo-anadir-plato"(){ const g = porId(D.grupos, grupoSel); if (!g) return; g.menu.push({id:uid(), plato:"", raciones:1}); guardar(); pintar(); },
     "grupo-quitar-plato"(el){ const g = porId(D.grupos, grupoSel); if (!g) return; g.menu = g.menu.filter(x => x.id !== el.dataset.id); guardar(); pintar(); },
     "grupo-imprimir"(){ imprimirSolo("#presupuesto .presu"); }

@@ -67,7 +67,7 @@ document.addEventListener("change", e => {
   if (el.tagName === "SELECT" || el.type === "checkbox") { setRuta(el.dataset.b, valorDe(el)); guardar(); }
   if (el.dataset.r || el.tagName === "SELECT" || el.type === "checkbox") repintar(); else if (MOD[actual].refrescar) MOD[actual].refrescar(el);
 });
-document.addEventListener("click", e => {
+document.addEventListener("click", async e => {
   const t = e.target.closest("[data-ir], [data-accion], #descargar, #descargar-fin, #ver-datos, #campana"); if (!t) return;
   if (t.dataset.ir) { e.preventDefault(); return ir(t.dataset.ir); }
   if (t.id === "descargar" || t.id === "descargar-fin") return descargarDatos();
@@ -78,7 +78,7 @@ document.addEventListener("click", e => {
   if (a === "imprimir") return window.print();
   if (soloLectura) return;
   if (a === "empezar") {
-    if (!confirm("Se borrará el bar de ejemplo para que empieces con tus datos. ¿Seguimos?")) return;
+    if (!await confirmar("Se borrará el bar de ejemplo para que empieces con tus datos. ¿Seguimos?")) return;
     D = vacio(); D.ajustes.negocio = estado?.negocio || ""; guardar();
     cierre = null; albaran = null; recuento = null; platoSel = null; merma = {...merma, producto:"", cantidad:"", coste:""};
     lectura = null; pedidoBorr = null; reservaBorr = null; appccDia = null; reservasDia = null; grupoSel = null; prodDia = null; loteSel = null; prodCant = {}; plataformaSel = null; imp = {modo:"articulos", texto:"", tabla:null, cols:{}, mes:null, mapa:{}, hecho:""};
@@ -86,7 +86,7 @@ document.addEventListener("click", e => {
   }
   const f = MOD[actual].acciones?.[a]; if (f) { e.preventDefault(); f(t); }
 });
-function borrarDe(col, id, pregunta){
-  if (pregunta && !confirm(pregunta)) return false;
+async function borrarDe(col, id, pregunta){
+  if (pregunta && !await confirmar(pregunta)) return false;
   D[col] = D[col].filter(x => x.id !== id); guardar(); pintar(); return true;
 }

@@ -36,7 +36,7 @@ MOD.reservas = {
   acciones:{
     "res-dia"(el){ reservasDia = el.dataset.f; reservaBorr = nuevaReserva(reservasDia); pintar(); },
     "res-guardar"(){
-      const b = reservaBorr; if (!String(b.nombre).trim() || !(num(b.personas) > 0)) return alert("Pon al menos el nombre y cuántas personas.");
+      const b = reservaBorr; if (!String(b.nombre).trim() || !(num(b.personas) > 0)) return avisar("Pon al menos el nombre y cuántas personas.");
       (D.reservas ||= []).push({id:uid(), fecha:b.fecha, turno:b.turno, hora:b.hora, nombre:String(b.nombre).trim(), personas:num(b.personas), telefono:b.telefono, nota:b.nota});
       reservasDia = b.fecha; reservaBorr = nuevaReserva(b.fecha); guardar(); pintar();
     },

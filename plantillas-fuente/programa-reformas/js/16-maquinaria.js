@@ -7,14 +7,14 @@ MOD.maquinaria = {
     const est = f => !f ? "—" : f < h ? UI.estado("alto", `Caducada ${fFecha(f)}`) : f <= sumaDias(h, 30) ? UI.estado("medio", fFecha(f)) : UI.estado("ok", fFecha(f));
     const desde = sumaDias(h, -90);
     const filas = D.maquinas.map(m => { const r = `maquinas:${m.id}`, us = D.usos.filter(u => u.maquina === m.id && u.fecha >= desde), hh = sum(us, u => num(u.horas));
-      return [UI.txtT(`${r}:nombre`, m.nombre, {ancho:"220px"}), UI.sel(`${r}:tipo`, m.tipo, [["propia","Máquina propia"],["vehiculo","Vehículo"],["alquilada","Alquilada"]], {clase:"campo campo-tabla"}), UI.numT(`${r}:costeHora`, m.costeHora, {ancho:"70px", re:true}),
+      return [`${UI.txtT(`${r}:nombre`, m.nombre, {ancho:"180px"})}<div style="margin-top:4px">${UI.sel(`${r}:tipo`, m.tipo, [["propia","Máquina propia"],["vehiculo","Vehículo"],["alquilada","Alquilada"]], {clase:"campo campo-tabla"})}</div>`, UI.numT(`${r}:costeHora`, m.costeHora, {ancho:"70px", re:true}),
         `${est(m.itv)}<br>${UI.fechaT(`${r}:itv`, m.itv)}`, `${est(m.revision)}<br>${UI.fechaT(`${r}:revision`, m.revision)}`, `${est(m.seguro)}<br>${UI.fechaT(`${r}:seguro`, m.seguro)}`, `${fNum(hh, 0)} h · ${fEur0(hh * num(m.costeHora))}`, UI.quitar("maq-quitar", m.id)]; });
     const ult = [...D.usos].sort((a, b) => b.fecha.localeCompare(a.fecha)).slice(0, 10);
     const ro = soloLectura ? " disabled" : "";
     return UI.cabecera("Maquinaria y vehículos", "Maquinaria y vehículos", "Lo que cuesta cada máquina en cada obra y todo lo que les vence: ITV, revisiones y seguros.", UI.btn("Nueva máquina o vehículo", "maq-nueva", {icono:"plus"}))
       + UI.pregunta("¿Qué máquinas tienen algo pendiente?", (() => { const p = D.maquinas.filter(m => [m.itv, m.revision, m.seguro].some(f => f && f <= sumaDias(h, 30))); return p.length ? `<strong>${p.map(m => esc(m.nombre)).join(", ")}</strong> ${p.length === 1 ? "tiene" : "tienen"} la ITV, la revisión o el seguro caducado o a punto de caducar.` : "Ninguna: todas tienen la ITV, la revisión y el seguro al día."; })())
       + `<div class="bloques">`
-      + UI.caja("Tus máquinas y vehículos", UI.tabla([{t:"Nombre"},{t:"Tipo"},{t:"Coste por hora (€)", num:true},{t:"ITV"},{t:"Revisión"},{t:"Seguro"},{t:"Uso en 90 días", num:true},{t:""}], filas, {vacio:"Sin máquinas todavía."}),
+      + UI.caja("Tus máquinas y vehículos", UI.tabla([{t:"Máquina o vehículo"},{t:"Coste por hora (€)", num:true},{t:"ITV"},{t:"Revisión"},{t:"Seguro"},{t:"Uso en 90 días", num:true},{t:""}], filas, {vacio:"Sin máquinas todavía."}),
           {completo:true, nota:"El coste por hora de una máquina propia incluye su amortización, su seguro y su mantenimiento: es lo que se carga a la obra cuando la usas. Los alquileres se apuntan en Compras."})
       + UI.caja("Apuntar uso en obra", `<div class="form-g form-parte">
           <div class="fcampo"><label>Día</label><div class="fcampo-in"><input class="campo" type="date" data-uso="fecha" value="${uso.fecha}"${ro}></div></div>

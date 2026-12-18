@@ -124,16 +124,16 @@ MOD.carta = {
     "carta-vista"(el){ cartaVista = el.dataset.v; pintar(); if (cartaVista === "escandallos") MOD.carta.calcFicha(); },
     "ver-plato"(el){ platoSel = el.dataset.id; pintar(); MOD.carta.calcFicha(); },
     "nuevo-plato"(){ const p = {id:uid(), nombre:"", categoria:"Raciones", precio:"", lineas: D.ingredientes[0] ? [{id:uid(), ing:D.ingredientes[0].id, cantidad:""}] : [], vendidas:{}}; D.platos.push(p); platoSel = p.id; guardar(); pintar(); MOD.carta.calcFicha(); },
-    "nueva-linea"(){ const p = porId(D.platos, platoSel) || elab(platoSel); if (!D.ingredientes.length) return alert("Primero añade ingredientes en “Compras y proveedores”."); p.lineas.push({id:uid(), ing:D.ingredientes[0].id, cantidad:""}); guardar(); pintar(); MOD.carta.calcFicha(); },
+    "nueva-linea"(){ const p = porId(D.platos, platoSel) || elab(platoSel); if (!D.ingredientes.length) return avisar("Primero añade ingredientes en “Compras y proveedores”."); p.lineas.push({id:uid(), ing:D.ingredientes[0].id, cantidad:""}); guardar(); pintar(); MOD.carta.calcFicha(); },
     "quitar-linea"(el){ const p = porId(D.platos, platoSel) || elab(platoSel); p.lineas = p.lineas.filter(l => l.id !== el.dataset.id); guardar(); pintar(); MOD.carta.calcFicha(); },
     "nueva-elab"(){ const e = {id:uid(), nombre:"", unidad:"kg", rinde:1, lineas: D.ingredientes[0] ? [{id:uid(), ing:D.ingredientes[0].id, cantidad:""}] : []}; (D.elaboraciones ||= []).push(e); platoSel = e.id; guardar(); pintar(); MOD.carta.calcFicha(); },
-    "borrar-plato"(){
+    async "borrar-plato"(){
       const p = porId(D.platos, platoSel);
-      if (p) { if (borrarDe("platos", p.id, `¿Borrar “${p.nombre || "este plato"}”?`)) { platoSel = null; MOD.carta.calcFicha(); } return; }
+      if (p) { if (await borrarDe("platos", p.id, `¿Borrar “${p.nombre || "este plato"}”?`)) { platoSel = null; MOD.carta.calcFicha(); } return; }
       const e = elab(platoSel); if (!e) return;
       const u = [...D.platos, ...D.elaboraciones].filter(x => x.lineas.some(l => l.ing === e.id)).length;
-      if (u) return alert(`Esta elaboración se usa en ${u} ${u === 1 ? "receta" : "recetas"}. Quítala antes de ellas.`);
-      if (borrarDe("elaboraciones", e.id, `¿Borrar “${e.nombre || "esta elaboración"}”?`)) platoSel = null;
+      if (u) return avisar(`Esta elaboración se usa en ${u} ${u === 1 ? "receta" : "recetas"}. Quítala antes de ellas.`);
+      if (await borrarDe("elaboraciones", e.id, `¿Borrar “${e.nombre || "esta elaboración"}”?`)) platoSel = null;
     }
   },
   exportar(){

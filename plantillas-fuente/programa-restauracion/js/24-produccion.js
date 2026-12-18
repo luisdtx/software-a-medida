@@ -65,7 +65,7 @@ MOD.produccion = {
     "prod-lote"(el){
       const e = elab(el.dataset.id); if (!e) return;
       const q = num(prodCant[e.id] ?? $(`[data-prodq="${e.id}"]`)?.value);
-      if (!(q > 0)) return alert("Pon cuánto has preparado.");
+      if (!(q > 0)) return avisar("Pon cuánto has preparado.");
       const f = hoy(), lote = {id:uid(), elab:e.id, fecha:f, cantidad:q, quien:"", estado:"activo", codigo:codigoLote(e, f)};
       (D.lotes ||= []).push(lote); delete prodCant[e.id]; loteSel = lote.id; guardar(); pintar();
       $("#etiquetas")?.scrollIntoView({behavior:"smooth", block:"center"});
@@ -73,9 +73,9 @@ MOD.produccion = {
     "lote-ver"(el){ loteSel = el.dataset.id; pintar(); $("#etiquetas")?.scrollIntoView({behavior:"smooth", block:"center"}); },
     "lote-imprimir"(){ imprimirSolo("#etiquetas"); },
     "lote-gastado"(el){ const l = porId(D.lotes, el.dataset.id); if (!l) return; l.estado = "gastado"; if (loteSel === l.id) loteSel = null; guardar(); pintar(); },
-    "lote-tirar"(el){
+    async "lote-tirar"(el){
       const l = porId(D.lotes, el.dataset.id), e = l && elab(l.elab); if (!e) return;
-      if (!confirm(`Se apuntará como merma: ${fCant(num(l.cantidad), e)} de ${e.nombre}. ¿Seguimos?`)) return;
+      if (!await confirmar(`Se apuntará como merma: ${fCant(num(l.cantidad), e)} de ${e.nombre}. ¿Seguimos?`)) return;
       const c = caducaLote(l);
       D.mermas.push({id:uid(), fecha:hoy(), producto:e.nombre, cantidad:num(l.cantidad), unidad:e.unidad, coste:Math.round(costeBase(e.id) * 100) / 100, motivo:c && c < hoy() ? "Caducado" : "Otros"});
       l.estado = "tirado"; if (loteSel === l.id) loteSel = null; guardar(); pintar();

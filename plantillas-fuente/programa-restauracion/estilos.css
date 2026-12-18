@@ -399,3 +399,8 @@ ul.texto-tpv li{margin-bottom:6px}
   body.imprime-solo .caja:has(.se-imprime){border:0;padding:0;box-shadow:none}
   body.imprime-solo .presu{border:0;padding:0}
 }
+.dlg-fondo{position:fixed;inset:0;background:rgb(23 20 15 / .45);display:grid;place-items:center;z-index:100;padding:16px}
+.dlg{background:#fff;border-radius:14px;padding:22px;max-width:440px;width:100%;box-shadow:0 20px 50px rgb(0 0 0 / .25)}
+.dlg-txt{margin:0 0 14px;white-space:pre-line;line-height:1.45}
+.dlg-in{margin-bottom:14px}
+.dlg-btns{display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap}

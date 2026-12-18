@@ -60,10 +60,10 @@ MOD.appcc = {
   ui(el){ if (el.dataset.ui === "appcc-dia") { appccDia = el.value && el.value < hoy() ? el.value : null; pintar(); } },
   acciones:{
     "eq-nuevo"(){ D.appcc.equipos.push({id:uid(), nombre:"", tipo:"frio", min:0, max:4}); guardar(); pintar(); },
-    "eq-borrar"(el){ if (!confirm("¿Quitar este equipo? Sus registros anteriores se conservan.")) return; D.appcc.equipos = D.appcc.equipos.filter(x => x.id !== el.dataset.id); guardar(); pintar(); },
+    async "eq-borrar"(el){ if (!await confirmar("¿Quitar este equipo? Sus registros anteriores se conservan.")) return; D.appcc.equipos = D.appcc.equipos.filter(x => x.id !== el.dataset.id); guardar(); pintar(); },
     "ta-nuevo"(){ D.appcc.tareas.push({id:uid(), nombre:"", frecuencia:"diaria", dia:""}); guardar(); pintar(); },
     "doc-nuevo"(){ (D.appcc.documentos ||= []).push({id:uid(), nombre:"", cada:12, ultima:"", nota:""}); guardar(); pintar(); },
-    "doc-borrar"(el){ if (!confirm("¿Quitar esta revisión?")) return; D.appcc.documentos = D.appcc.documentos.filter(x => x.id !== el.dataset.id); guardar(); pintar(); },
+    async "doc-borrar"(el){ if (!await confirmar("¿Quitar esta revisión?")) return; D.appcc.documentos = D.appcc.documentos.filter(x => x.id !== el.dataset.id); guardar(); pintar(); },
     "ta-borrar"(el){ D.appcc.tareas = D.appcc.tareas.filter(x => x.id !== el.dataset.id); guardar(); pintar(); }
   }
 };

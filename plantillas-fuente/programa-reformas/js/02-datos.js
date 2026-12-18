@@ -64,11 +64,10 @@ const valido = d => !!normalizar(d);
 function ejemplo(){
   const az = azarCon(20261218), h = hoy(), hace = n => sumaDias(h, -n), en = n => sumaDias(h, n);
   const W = (nombre, puesto, costeHora, prl, rec, epi) => ({id:uid(), nombre, puesto, costeHora, activo:true, prl:sumaDias(h, prl), reconocimiento:sumaDias(h, rec), epis:hace(epi), telefono:""});
-  const trab = [W("Javier Gracia","Encargado de obra",29,600,120,40), W("Miguel Lahoz","Oficial 1ª albañil",24,300,200,40), W("Raúl Bernal","Oficial 1ª albañil",24,-20,90,200),
-    W("Óscar Pina","Oficial 1ª albañil",24,500,40,40), W("David Ruiz","Oficial 2ª albañil",22,700,300,40), W("Sergio Marco","Fontanero",25,400,-10,90),
-    W("Pablo Asín","Electricista",25,800,150,90), W("Iván Gil","Alicatador",24,350,250,120), W("Hugo Sanz","Pintor",22,200,180,60),
-    W("Adrián Lázaro","Peón",19,650,30,40), W("Marcos Royo","Peón",19,900,330,40), W("Jorge Esteban","Peón",19,120,210,250)];
-  const T = n => trab.find(t => t.nombre.startsWith(n)).id;
+  const trab = [{...W("Javier Gracia","Encargado de obra",29,600,120,40), enObra:false}, W("Miguel Lahoz","Oficial 1ª albañil",24,300,200,40), W("Raúl Bernal","Oficial 1ª albañil",24,-20,90,200),
+    W("David Ruiz","Oficial 2ª albañil",22,700,300,40), W("Sergio Marco","Fontanero",25,400,-10,90), W("Pablo Asín","Electricista",25,800,150,90), W("Adrián Lázaro","Peón",19,650,30,40)];
+  const ALIAS = {"Óscar":"Raúl", "Iván":"David", "Hugo":"Adrián", "Marcos":"Adrián", "Jorge":"Raúl"};
+  const T = n => trab.find(t => t.nombre.startsWith(ALIAS[n] || n)).id;
   const C = (nombre, tipo, diasPago, nif = "") => ({id:uid(), nombre, tipo, diasPago, nif, telefono:"", email:""});
   const cli = [C("Laura y Daniel (c/ Delicias 32)","particular",0), C("Farmacia Romareda, S.L.","empresa",30), C("Comunidad de Propietarios Pza. San Francisco 7","comunidad",30),
     C("Ayuntamiento de La Almunia de Doña Godina","publica",60), C("Familia Navarro Pérez","particular",0), C("Carmen Ibáñez","particular",0), C("Inmobiliaria Moncayo","empresa",45)];
@@ -84,7 +83,7 @@ function ejemplo(){
     return o;
   };
   const O = (codigo, nombre, cliente, direccion, tipo, estado, inicio, fin, cobro, jefe, equipo) => ({id:uid(), codigo, nombre, cliente:cli[cliente].id, direccion, tipo, estado,
-    inicio:hace(inicio), fin:fin == null ? "" : en(fin), finReal:"", cobro, retencion:cobro === "certificaciones" ? 5 : 0, jefe:T(jefe), equipo:equipo.map(T), fases:[], docs:{}, nota:""});
+    inicio:hace(inicio), fin:fin == null ? "" : en(fin), finReal:"", cobro, retencion:cobro === "certificaciones" ? 5 : 0, jefe:T(jefe), equipo:[...new Set(equipo.map(T))], fases:[], docs:{}, nota:""});
   const obras = [
     obraDe(O("O-26-014","Reforma integral de vivienda en c/ Delicias 32, 3º B",0,"C/ Delicias 32, 3º B, Zaragoza","Reforma integral","curso",48,26,"hitos","Javier",["Miguel","David","Sergio","Pablo","Iván","Adrián"]), [
       ["Actuaciones previas y demoliciones","01.01","Demolición de tabiquería y retirada de alicatados","m²",86,18,11,0,1.5,0,100],
@@ -160,7 +159,7 @@ function ejemplo(){
       // Mano de obra: partes de 8 h repartidos entre el equipo, sin pasar de 8 h por persona y día
       let horas = Math.round(ej("mo") * fac[i].mo / 23.5);
       let intentos = 0;
-      while (horas > 0 && intentos++ < 4000 && dias.length) {
+      while (horas > 0 && intentos++ < 30000 && dias.length) {
         const f = dias[Math.floor(az() * dias.length)], t = o.equipo[Math.floor(az() * o.equipo.length)], k = t + f, libre = 8 - (ocupado[k] || 0);
         if (libre <= 0) continue;
         const hh = Math.min(libre, horas, 8); ocupado[k] = (ocupado[k] || 0) + hh; horas -= hh;

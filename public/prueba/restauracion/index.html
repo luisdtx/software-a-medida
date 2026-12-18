@@ -407,6 +407,11 @@ ul.texto-tpv li{margin-bottom:6px}
   body.imprime-solo .caja:has(.se-imprime){border:0;padding:0;box-shadow:none}
   body.imprime-solo .presu{border:0;padding:0}
 }
+.dlg-fondo{position:fixed;inset:0;background:rgb(23 20 15 / .45);display:grid;place-items:center;z-index:100;padding:16px}
+.dlg{background:#fff;border-radius:14px;padding:22px;max-width:440px;width:100%;box-shadow:0 20px 50px rgb(0 0 0 / .25)}
+.dlg-txt{margin:0 0 14px;white-space:pre-line;line-height:1.45}
+.dlg-in{margin-bottom:14px}
+.dlg-btns{display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap}
 
 </style>
 </head>
@@ -1278,6 +1283,24 @@ const G = {
   }
 };
 
+/* ===== Avisos y preguntas propios (no usan las ventanas del navegador, que algunos visores bloquean) ===== */
+function dialogo({texto, campo = false, valor = "", si = "Aceptar", no = "Cancelar"}){
+  return new Promise(res => {
+    const fondo = document.createElement("div"); fondo.className = "dlg-fondo";
+    fondo.innerHTML = `<div class="dlg" role="dialog" aria-modal="true"><p class="dlg-txt"></p>${campo ? `<input class="campo dlg-in">` : ""}<div class="dlg-btns">${no ? `<button type="button" class="btn-sec" data-dlg="no">${no}</button>` : ""}<button type="button" class="btn" data-dlg="si">${si}</button></div></div>`;
+    fondo.querySelector(".dlg-txt").textContent = texto;
+    const inp = fondo.querySelector(".dlg-in"); if (inp) inp.value = valor;
+    const fin = v => { fondo.remove(); document.removeEventListener("keydown", tecla, true); res(v); };
+    const tecla = e => { if (e.key === "Escape") { e.preventDefault(); fin(campo ? null : false); } if (e.key === "Enter") { e.preventDefault(); fin(campo ? inp.value : true); } };
+    fondo.addEventListener("click", e => { const b = e.target.closest("[data-dlg]"); if (!b) return; e.stopPropagation(); fin(b.dataset.dlg === "si" ? (campo ? inp.value : true) : (campo ? null : false)); });
+    document.addEventListener("keydown", tecla, true);
+    document.body.appendChild(fondo); (inp || fondo.querySelector('[data-dlg="si"]')).focus();
+  });
+}
+const confirmar = texto => dialogo({texto, si:"Sí, seguir"});
+const pedir = (texto, valor = "") => dialogo({texto, campo:true, valor, si:"Aceptar"});
+const avisar = texto => dialogo({texto, no:"", si:"Entendido"});
+
 /* ===== Acceso y guardado: en la web manda el servidor ===== */
 let token = null, estado = null, soloLectura = false;
 const CLAVE_ENLACE = "sam-prueba-" + SECTOR, CLAVE_LOCAL = "sam-prueba-local-" + SECTOR + "-v" + VERSION;
@@ -1402,7 +1425,7 @@ document.addEventListener("change", e => {
   if (el.tagName === "SELECT" || el.type === "checkbox") { setRuta(el.dataset.b, valorDe(el)); guardar(); }
   if (el.dataset.r || el.tagName === "SELECT" || el.type === "checkbox") repintar(); else if (MOD[actual].refrescar) MOD[actual].refrescar(el);
 });
-document.addEventListener("click", e => {
+document.addEventListener("click", async e => {
   const t = e.target.closest("[data-ir], [data-accion], #descargar, #descargar-fin, #ver-datos, #campana"); if (!t) return;
   if (t.dataset.ir) { e.preventDefault(); return ir(t.dataset.ir); }
   if (t.id === "descargar" || t.id === "descargar-fin") return descargarDatos();
@@ -1413,7 +1436,7 @@ document.addEventListener("click", e => {
   if (a === "imprimir") return window.print();
   if (soloLectura) return;
   if (a === "empezar") {
-    if (!confirm("Se borrará el bar de ejemplo para que empieces con tus datos. ¿Seguimos?")) return;
+    if (!await confirmar("Se borrará el bar de ejemplo para que empieces con tus datos. ¿Seguimos?")) return;
     D = vacio(); D.ajustes.negocio = estado?.negocio || ""; guardar();
     cierre = null; albaran = null; recuento = null; platoSel = null; merma = {...merma, producto:"", cantidad:"", coste:""};
     lectura = null; pedidoBorr = null; reservaBorr = null; appccDia = null; reservasDia = null; grupoSel = null; prodDia = null; loteSel = null; prodCant = {}; plataformaSel = null; imp = {modo:"articulos", texto:"", tabla:null, cols:{}, mes:null, mapa:{}, hecho:""};
@@ -1421,8 +1444,8 @@ document.addEventListener("click", e => {
   }
   const f = MOD[actual].acciones?.[a]; if (f) { e.preventDefault(); f(t); }
 });
-function borrarDe(col, id, pregunta){
-  if (pregunta && !confirm(pregunta)) return false;
+async function borrarDe(col, id, pregunta){
+  if (pregunta && !await confirmar(pregunta)) return false;
   D[col] = D[col].filter(x => x.id !== id); guardar(); pintar(); return true;
 }
 
@@ -1701,7 +1724,7 @@ MOD.ventas = {
     "cierre-turnos"(){ cierre.turnoUnico = !cierre.turnoUnico; D.ajustes.turnoUnico = cierre.turnoUnico; if (cierre.turnoUnico) { cierre.comida = num(cierre.comida) + num(cierre.cena) || ""; cierre.cena = ""; } guardar(); pintar(); },
     "ev-nuevo"(){ (D.eventos ||= []).push({id:uid(), fecha:sumaDias(hoy(), 7), nombre:"", factor:1.3}); guardar(); pintar(); },
     "ev-borrar"(el){ D.eventos = D.eventos.filter(x => x.id !== el.dataset.id); guardar(); pintar(); },
-    "ev-festivos"(){ let n = 0; for (let k = 0; k < 366; k++) { const f = sumaDias(hoy(), k), fs = FESTIVOS.find(x => x[0] === f.slice(5)); if (fs && !(D.eventos ||= []).some(e => e.fecha === f)) { D.eventos.push({id:uid(), fecha:f, nombre:fs[1], factor:fs[2]}); n++; } } guardar(); pintar(); if (!n) alert("Ya tenías todos los festivos nacionales. Añade los de tu comunidad y tu pueblo con «Añadir día»."); },
+    "ev-festivos"(){ let n = 0; for (let k = 0; k < 366; k++) { const f = sumaDias(hoy(), k), fs = FESTIVOS.find(x => x[0] === f.slice(5)); if (fs && !(D.eventos ||= []).some(e => e.fecha === f)) { D.eventos.push({id:uid(), fecha:f, nombre:fs[1], factor:fs[2]}); n++; } } guardar(); pintar(); if (!n) avisar("Ya tenías todos los festivos nacionales. Añade los de tu comunidad y tu pueblo con «Añadir día»."); },
     "editar-cierre"(el){ cierre = nuevoCierre(el.dataset.f); pintar(); $("#contenido").scrollIntoView({behavior:"smooth"}); },
     "nuevo-cierre"(){ cierre = nuevoCierre(); pintar(); }
   },
@@ -1847,16 +1870,16 @@ MOD.carta = {
     "carta-vista"(el){ cartaVista = el.dataset.v; pintar(); if (cartaVista === "escandallos") MOD.carta.calcFicha(); },
     "ver-plato"(el){ platoSel = el.dataset.id; pintar(); MOD.carta.calcFicha(); },
     "nuevo-plato"(){ const p = {id:uid(), nombre:"", categoria:"Raciones", precio:"", lineas: D.ingredientes[0] ? [{id:uid(), ing:D.ingredientes[0].id, cantidad:""}] : [], vendidas:{}}; D.platos.push(p); platoSel = p.id; guardar(); pintar(); MOD.carta.calcFicha(); },
-    "nueva-linea"(){ const p = porId(D.platos, platoSel) || elab(platoSel); if (!D.ingredientes.length) return alert("Primero añade ingredientes en “Compras y proveedores”."); p.lineas.push({id:uid(), ing:D.ingredientes[0].id, cantidad:""}); guardar(); pintar(); MOD.carta.calcFicha(); },
+    "nueva-linea"(){ const p = porId(D.platos, platoSel) || elab(platoSel); if (!D.ingredientes.length) return avisar("Primero añade ingredientes en “Compras y proveedores”."); p.lineas.push({id:uid(), ing:D.ingredientes[0].id, cantidad:""}); guardar(); pintar(); MOD.carta.calcFicha(); },
     "quitar-linea"(el){ const p = porId(D.platos, platoSel) || elab(platoSel); p.lineas = p.lineas.filter(l => l.id !== el.dataset.id); guardar(); pintar(); MOD.carta.calcFicha(); },
     "nueva-elab"(){ const e = {id:uid(), nombre:"", unidad:"kg", rinde:1, lineas: D.ingredientes[0] ? [{id:uid(), ing:D.ingredientes[0].id, cantidad:""}] : []}; (D.elaboraciones ||= []).push(e); platoSel = e.id; guardar(); pintar(); MOD.carta.calcFicha(); },
-    "borrar-plato"(){
+    async "borrar-plato"(){
       const p = porId(D.platos, platoSel);
-      if (p) { if (borrarDe("platos", p.id, `¿Borrar “${p.nombre || "este plato"}”?`)) { platoSel = null; MOD.carta.calcFicha(); } return; }
+      if (p) { if (await borrarDe("platos", p.id, `¿Borrar “${p.nombre || "este plato"}”?`)) { platoSel = null; MOD.carta.calcFicha(); } return; }
       const e = elab(platoSel); if (!e) return;
       const u = [...D.platos, ...D.elaboraciones].filter(x => x.lineas.some(l => l.ing === e.id)).length;
-      if (u) return alert(`Esta elaboración se usa en ${u} ${u === 1 ? "receta" : "recetas"}. Quítala antes de ellas.`);
-      if (borrarDe("elaboraciones", e.id, `¿Borrar “${e.nombre || "esta elaboración"}”?`)) platoSel = null;
+      if (u) return avisar(`Esta elaboración se usa en ${u} ${u === 1 ? "receta" : "recetas"}. Quítala antes de ellas.`);
+      if (await borrarDe("elaboraciones", e.id, `¿Borrar “${e.nombre || "esta elaboración"}”?`)) platoSel = null;
     }
   },
   exportar(){
@@ -1967,12 +1990,12 @@ MOD.compras = {
   },
   acciones:{
     "compras-vista"(el){ comprasVista = el.dataset.v; pintar(); },
-    "alb-linea"(){ const i = D.ingredientes.find(x => x.proveedor === albaran.proveedor) || D.ingredientes[0]; if (!i) return alert("Primero añade productos en “Productos y precios”."); albaran.lineas.push({ing:i.id, paquetes:"", precio:num(i.precio)}); pintar(); },
+    "alb-linea"(){ const i = D.ingredientes.find(x => x.proveedor === albaran.proveedor) || D.ingredientes[0]; if (!i) return avisar("Primero añade productos en “Productos y precios”."); albaran.lineas.push({ing:i.id, paquetes:"", precio:num(i.precio)}); pintar(); },
     "alb-quitar"(el){ albaran.lineas.splice(+el.dataset.k, 1); pintar(); },
     "alb-pedido"(el){ const pd = porId(D.pedidos, el.dataset.id); if (!pd) return; albaran.pedido = pd.id; albaran.lineas = pd.lineas.map(l => ({ing:l.ing, paquetes:l.paquetes, precio:num(ing(l.ing)?.precio), esperado:l.paquetes})); pintar(); },
     "alb-guardar"(){
       const ls = albaran.lineas.filter(l => num(l.paquetes) > 0);
-      if (!albaran.proveedor || !ls.length) return alert("Elige el proveedor y añade al menos un producto con cantidad.");
+      if (!albaran.proveedor || !ls.length) return avisar("Elige el proveedor y añade al menos un producto con cantidad.");
       if (albaran.proveedor === "__nuevo") { const np = {id:uid(), nombre:albaran.provNuevo || "Proveedor nuevo", categoria:"", plazo:30, telefono:""}; D.proveedores.push(np); albaran.proveedor = np.id; }
       ls.forEach(l => { if (l.ing === "__nuevo" && l.nuevo) { const ni = {id:uid(), nombre:l.nuevo.nombre, unidad:l.nuevo.unidad, cantidad:l.nuevo.cantidad, precio:num(l.precio), merma:0, proveedor:albaran.proveedor, min:"", iva:l.nuevo.iva || 10, alergenos:[], historial:[{fecha:albaran.fecha || hoy(), precio:num(l.precio)}]}; D.ingredientes.push(ni); l.ing = ni.id; } });
       const pv = prov(albaran.proveedor), c = {id:uid(), fecha:albaran.fecha || hoy(), proveedor:albaran.proveedor, numero:albaran.numero || `A-${albaran.fecha.replace(/-/g,"").slice(2)}`, lineas:ls.filter(l => ing(l.ing)).map(l => ({id:uid(), ing:l.ing, paquetes:num(l.paquetes), precio:num(l.precio)})), pagada:!!albaran.pagada,
@@ -1987,9 +2010,9 @@ MOD.compras = {
     "pagar"(el){ const c = porId(D.compras, el.dataset.id); c.pagada = true; guardar(); pintar(); },
     "borrar-compra"(el){ borrarDe("compras", el.dataset.id, "¿Borrar este albarán? No cambia los precios ya actualizados."); },
     "nuevo-ing"(){ D.ingredientes.push({id:uid(), nombre:"", unidad:"kg", cantidad:1, precio:"", merma:0, proveedor:D.proveedores[0]?.id || "", min:"", iva:10, alergenos:[], historial:[]}); guardar(); pintar(); },
-    "borrar-ing"(el){ const u = [...D.platos, ...(D.elaboraciones || [])].filter(p => p.lineas.some(l => l.ing === el.dataset.id)).length; if (u) return alert(`Este producto se usa en ${u} ${u === 1 ? "plato" : "platos"}. Quítalo antes de sus recetas.`); borrarDe("ingredientes", el.dataset.id, "¿Quitar este producto?"); },
+    "borrar-ing"(el){ const u = [...D.platos, ...(D.elaboraciones || [])].filter(p => p.lineas.some(l => l.ing === el.dataset.id)).length; if (u) return avisar(`Este producto se usa en ${u} ${u === 1 ? "plato" : "platos"}. Quítalo antes de sus recetas.`); borrarDe("ingredientes", el.dataset.id, "¿Quitar este producto?"); },
     "nuevo-prov"(){ D.proveedores.push({id:uid(), nombre:"", categoria:"", plazo:30, telefono:""}); guardar(); pintar(); },
-    "borrar-prov"(el){ if (D.ingredientes.some(i => i.proveedor === el.dataset.id) || D.compras.some(c => c.proveedor === el.dataset.id)) return alert("Este proveedor tiene productos o albaranes. Cámbialos de proveedor antes de borrarlo."); borrarDe("proveedores", el.dataset.id, "¿Quitar este proveedor?"); }
+    "borrar-prov"(el){ if (D.ingredientes.some(i => i.proveedor === el.dataset.id) || D.compras.some(c => c.proveedor === el.dataset.id)) return avisar("Este proveedor tiene productos o albaranes. Cámbialos de proveedor antes de borrarlo."); borrarDe("proveedores", el.dataset.id, "¿Quitar este proveedor?"); }
   },
   exportar(){
     csv([["Fecha","Proveedor","Número","Producto","Paquetes","Precio paquete","Importe","Pagada"], ...[...D.compras].sort((a,b) => a.fecha.localeCompare(b.fecha)).flatMap(c => c.lineas.map(l => [fFecha(c.fecha), prov(c.proveedor)?.nombre || "", c.numero, ing(l.ing)?.nombre || "", String(num(l.paquetes)), num(l.precio), num(l.paquetes) * num(l.precio), c.pagada ? "Sí" : "No"]))], "compras");
@@ -2081,20 +2104,20 @@ MOD.inventario = {
       pedidoBorr = {proveedor:pid, lineas:stock.filter(({i, s}) => isFinite(s) && num(i.min) > 0 && s < num(i.min)).map(({i, s}) => ({ing:i.id, paquetes:Math.ceil((num(i.min) * 2 - s) / (num(i.cantidad) || 1))}))}; pintar(); },
     "ped-quitar"(el){ pedidoBorr.lineas.splice(+el.dataset.k, 1); pintar(); },
     "ped-cancelar"(){ pedidoBorr = null; pintar(); },
-    "ped-copiar"(){ const t = textoPedido(pedidoBorr); navigator.clipboard?.writeText(t).then(() => alert("Pedido copiado. Pégalo en un mensaje o un email a tu proveedor."), () => prompt("Copia el pedido:", t)); },
+    async "ped-copiar"(){ const t = textoPedido(pedidoBorr); navigator.clipboard?.writeText(t).then(() => avisar("Pedido copiado. Pégalo en un mensaje o un email a tu proveedor."), () => prompt("Copia el pedido:", t)); },
     "ped-enviar"(){
-      const ls = pedidoBorr.lineas.filter(l => num(l.paquetes) > 0); if (!ls.length) return alert("El pedido está vacío.");
+      const ls = pedidoBorr.lineas.filter(l => num(l.paquetes) > 0); if (!ls.length) return avisar("El pedido está vacío.");
       const pv = prov(pedidoBorr.proveedor), tel = String(pv?.telefono || "").replace(/\D/g, ""), t = textoPedido(pedidoBorr);
       window.open(`https://wa.me/${tel ? (tel.length === 9 ? "34" + tel : tel) : ""}?text=${encodeURIComponent(t)}`, "_blank", "noopener");
       (D.pedidos ||= []).push({id:uid(), fecha:hoy(), proveedor:pedidoBorr.proveedor, estado:"enviado", lineas:ls.map(l => ({ing:l.ing, paquetes:num(l.paquetes)}))});
       pedidoBorr = null; guardar(); pintar();
     },
     "rec-cancelar"(){ recuento = null; pintar(); },
-    "rec-guardar"(){
+    async "rec-guardar"(){
       const ex = D.recuentos.find(r => r.fecha === recuento.fecha), lineas = Object.fromEntries(Object.entries(recuento.lineas).map(([k,v]) => [k, num(v)]));
       if (recuento.parcial && ex) Object.assign(ex.lineas, lineas);
       else {
-        if (ex && !confirm(`Ya hay un recuento del ${fFecha(recuento.fecha)}. ¿Lo sustituimos?`)) return;
+        if (ex && !await confirmar(`Ya hay un recuento del ${fFecha(recuento.fecha)}. ¿Lo sustituimos?`)) return;
         D.recuentos = D.recuentos.filter(r => r.fecha !== recuento.fecha);
         D.recuentos.push({id:uid(), fecha:recuento.fecha, lineas, parcial:!!recuento.parcial});
       }
@@ -2451,10 +2474,10 @@ MOD.appcc = {
   ui(el){ if (el.dataset.ui === "appcc-dia") { appccDia = el.value && el.value < hoy() ? el.value : null; pintar(); } },
   acciones:{
     "eq-nuevo"(){ D.appcc.equipos.push({id:uid(), nombre:"", tipo:"frio", min:0, max:4}); guardar(); pintar(); },
-    "eq-borrar"(el){ if (!confirm("¿Quitar este equipo? Sus registros anteriores se conservan.")) return; D.appcc.equipos = D.appcc.equipos.filter(x => x.id !== el.dataset.id); guardar(); pintar(); },
+    async "eq-borrar"(el){ if (!await confirmar("¿Quitar este equipo? Sus registros anteriores se conservan.")) return; D.appcc.equipos = D.appcc.equipos.filter(x => x.id !== el.dataset.id); guardar(); pintar(); },
     "ta-nuevo"(){ D.appcc.tareas.push({id:uid(), nombre:"", frecuencia:"diaria", dia:""}); guardar(); pintar(); },
     "doc-nuevo"(){ (D.appcc.documentos ||= []).push({id:uid(), nombre:"", cada:12, ultima:"", nota:""}); guardar(); pintar(); },
-    "doc-borrar"(el){ if (!confirm("¿Quitar esta revisión?")) return; D.appcc.documentos = D.appcc.documentos.filter(x => x.id !== el.dataset.id); guardar(); pintar(); },
+    async "doc-borrar"(el){ if (!await confirmar("¿Quitar esta revisión?")) return; D.appcc.documentos = D.appcc.documentos.filter(x => x.id !== el.dataset.id); guardar(); pintar(); },
     "ta-borrar"(el){ D.appcc.tareas = D.appcc.tareas.filter(x => x.id !== el.dataset.id); guardar(); pintar(); }
   }
 };
@@ -2515,7 +2538,7 @@ MOD.reservas = {
   acciones:{
     "res-dia"(el){ reservasDia = el.dataset.f; reservaBorr = nuevaReserva(reservasDia); pintar(); },
     "res-guardar"(){
-      const b = reservaBorr; if (!String(b.nombre).trim() || !(num(b.personas) > 0)) return alert("Pon al menos el nombre y cuántas personas.");
+      const b = reservaBorr; if (!String(b.nombre).trim() || !(num(b.personas) > 0)) return avisar("Pon al menos el nombre y cuántas personas.");
       (D.reservas ||= []).push({id:uid(), fecha:b.fecha, turno:b.turno, hora:b.hora, nombre:String(b.nombre).trim(), personas:num(b.personas), telefono:b.telefono, nota:b.nota});
       reservasDia = b.fecha; reservaBorr = nuevaReserva(b.fecha); guardar(); pintar();
     },
@@ -2626,7 +2649,7 @@ MOD.conectar = {
     if (u === "imp-map") { imp.mapa[el.dataset.k] = el.value; repintar(); }
   },
   acciones:{
-    "imp-leer"(){ const t = parseTabla(imp.texto); if (!t) return alert("No encuentro una tabla. Copia desde Excel varias filas con sus columnas (o un CSV separado por punto y coma)."); imp.tabla = t; imp.mapa = {}; imp.hecho = ""; adivinarCols(); pintar(); },
+    "imp-leer"(){ const t = parseTabla(imp.texto); if (!t) return avisar("No encuentro una tabla. Copia desde Excel varias filas con sus columnas (o un CSV separado por punto y coma)."); imp.tabla = t; imp.mapa = {}; imp.hecho = ""; adivinarCols(); pintar(); },
     "imp-ejemplo"(){ imp.texto = ejemploInforme(imp.modo); MOD.conectar.acciones["imp-leer"](); },
     "imp-guardar"(){
       if (imp.modo === "articulos") {
@@ -2753,7 +2776,7 @@ MOD.grupos = {
       (D.grupos ||= []).push(g); grupoSel = g.id; guardar(); pintar();
     },
     "grupo-sel"(el){ grupoSel = grupoSel === el.dataset.id ? null : el.dataset.id; pintar(); },
-    "grupo-borrar"(el){ if (borrarDe("grupos", el.dataset.id, "¿Borrar este grupo?")) { grupoSel = null; pintar(); } },
+    async "grupo-borrar"(el){ if (await borrarDe("grupos", el.dataset.id, "¿Borrar este grupo?")) { grupoSel = null; pintar(); } },
     "grupo-anadir-plato"(){ const g = porId(D.grupos, grupoSel); if (!g) return; g.menu.push({id:uid(), plato:"", raciones:1}); guardar(); pintar(); },
     "grupo-quitar-plato"(el){ const g = porId(D.grupos, grupoSel); if (!g) return; g.menu = g.menu.filter(x => x.id !== el.dataset.id); guardar(); pintar(); },
     "grupo-imprimir"(){ imprimirSolo("#presupuesto .presu"); }
@@ -2840,7 +2863,7 @@ MOD.produccion = {
     "prod-lote"(el){
       const e = elab(el.dataset.id); if (!e) return;
       const q = num(prodCant[e.id] ?? $(`[data-prodq="${e.id}"]`)?.value);
-      if (!(q > 0)) return alert("Pon cuánto has preparado.");
+      if (!(q > 0)) return avisar("Pon cuánto has preparado.");
       const f = hoy(), lote = {id:uid(), elab:e.id, fecha:f, cantidad:q, quien:"", estado:"activo", codigo:codigoLote(e, f)};
       (D.lotes ||= []).push(lote); delete prodCant[e.id]; loteSel = lote.id; guardar(); pintar();
       $("#etiquetas")?.scrollIntoView({behavior:"smooth", block:"center"});
@@ -2848,9 +2871,9 @@ MOD.produccion = {
     "lote-ver"(el){ loteSel = el.dataset.id; pintar(); $("#etiquetas")?.scrollIntoView({behavior:"smooth", block:"center"}); },
     "lote-imprimir"(){ imprimirSolo("#etiquetas"); },
     "lote-gastado"(el){ const l = porId(D.lotes, el.dataset.id); if (!l) return; l.estado = "gastado"; if (loteSel === l.id) loteSel = null; guardar(); pintar(); },
-    "lote-tirar"(el){
+    async "lote-tirar"(el){
       const l = porId(D.lotes, el.dataset.id), e = l && elab(l.elab); if (!e) return;
-      if (!confirm(`Se apuntará como merma: ${fCant(num(l.cantidad), e)} de ${e.nombre}. ¿Seguimos?`)) return;
+      if (!await confirmar(`Se apuntará como merma: ${fCant(num(l.cantidad), e)} de ${e.nombre}. ¿Seguimos?`)) return;
       const c = caducaLote(l);
       D.mermas.push({id:uid(), fecha:hoy(), producto:e.nombre, cantidad:num(l.cantidad), unidad:e.unidad, coste:Math.round(costeBase(e.id) * 100) / 100, motivo:c && c < hoy() ? "Caducado" : "Otros"});
       l.estado = "tirado"; if (loteSel === l.id) loteSel = null; guardar(); pintar();

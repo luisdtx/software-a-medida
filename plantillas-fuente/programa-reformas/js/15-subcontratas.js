@@ -10,15 +10,15 @@ MOD.subcontratas = {
       return {s, cert, pag, ret:cert * num(s.retencion) / 100, docs, tcOk, mal, pct: num(s.importe) > 0 ? cert / num(s.importe) : 0}; });
     const estD = (st, f) => st === "ok" ? UI.estado("ok", fFecha(f)) : st === "pronto" ? UI.estado("medio", fFecha(f)) : st === "caducado" ? UI.estado("alto", `Caducado ${fFecha(f)}`) : UI.estado("alto", "Falta");
     const filas = xs.map(({s, cert, pag, ret, docs, tcOk, pct}) => { const r = `subcontratos:${s.id}`;
-      return [`<strong>${esc(nomProv(s.proveedor))}</strong><br>${UI.sel(`${r}:obra`, s.obra, opObras(false), {clase:"campo campo-tabla", ancho:"200px"})}`, UI.txtT(`${r}:trabajo`, s.trabajo, {ancho:"200px"}), UI.numT(`${r}:importe`, s.importe, {re:true, ancho:"90px"}),
+      return [`<span class="celda-sub">${UI.sel(`${r}:proveedor`, s.proveedor, opProv("sub"), {clase:"campo campo-tabla", ancho:"200px", vacio:"Elige la subcontrata…"})}<button class="enlace-btn" type="button" data-accion="sub-prov-nuevo" data-id="${s.id}">Nueva</button></span>${UI.sel(`${r}:obra`, s.obra, opObras(false), {clase:"campo campo-tabla", ancho:"200px"})}`, UI.txtT(`${r}:trabajo`, s.trabajo, {ancho:"200px"}), UI.numT(`${r}:importe`, s.importe, {re:true, ancho:"90px"}),
         `${fEur0(cert)} ${UI.barra(pct, {mal:pct > 1})}`, fEur0(pag), ret ? fEur0(ret) : "—"]; });
     const filasDoc = xs.map(({s, docs, tcOk}) => { const r = `subcontratos:${s.id}`;
-      return [`<strong>${esc(nomProv(s.proveedor))}</strong><span class="sub">${esc(corto(nomObra(s.obra), 36))}</span>`, `${estD(docs[0], s.rea)}<br>${UI.fechaT(`${r}:rea`, s.rea)}`, `${estD(docs[1], s.seguro)}<br>${UI.fechaT(`${r}:seguro`, s.seguro)}`,
+      return [`<strong>${esc(s.proveedor ? nomProv(s.proveedor) : "Sin elegir")}</strong><span class="sub">${esc(corto(nomObra(s.obra), 36))}</span>`, `${estD(docs[0], s.rea)}<br>${UI.fechaT(`${r}:rea`, s.rea)}`, `${estD(docs[1], s.seguro)}<br>${UI.fechaT(`${r}:seguro`, s.seguro)}`,
         `${tcOk ? UI.estado("ok", s.tc ? mesAnio(s.tc) : "") : UI.estado("alto", s.tc ? `Último: ${mesAnio(s.tc)}` : "Falta")}<br><input class="campo campo-tabla" type="month" data-b="${r}:tc" data-t="txt" data-r="1" value="${esc(s.tc || "")}">`,
         `${UI.chk(`${r}:prl`, s.prl, "Entregada")}`, UI.quitar("sub-quitar", s.id)]; });
     const mal = xs.filter(x => x.mal);
     return UI.cabecera("Subcontratas", "Subcontratas", "Lo que has contratado con cada subcontrata, lo que te ha certificado, lo que le has pagado y si tiene los papeles en regla.", UI.btn("Nueva subcontrata", "sub-nueva", {icono:"plus"}))
-      + UI.pregunta("¿Alguna subcontrata trabaja sin los papeles en regla?", !xs.length ? "Apunta aquí cada subcontrata con su obra y su documentación." : mal.length ? `Sí: <strong>${mal.map(x => esc(nomProv(x.s.proveedor))).join(", ")}</strong>. Si hay un accidente o una inspección, la responsabilidad también puede ser tuya: pídeles los documentos antes de que sigan.` : "No: todas tienen la documentación al día.")
+      + UI.pregunta("¿Alguna subcontrata trabaja sin los papeles en regla?", !xs.length ? "Apunta aquí cada subcontrata con su obra y su documentación." : mal.length ? `Sí: <strong>${[...new Set(mal.map(x => nomProv(x.s.proveedor)))].map(esc).join(", ")}</strong>. Si hay un accidente o una inspección, la responsabilidad también puede ser tuya: pídeles los documentos antes de que sigan.` : "No: todas tienen la documentación al día.")
       + `<div class="kpis">${UI.kpi({etq:"Contratado", val:fEur0(sum(xs, x => num(x.s.importe))), per:`${xs.length} subcontratas`})}${UI.kpi({etq:"Certificado", val:fEur0(sum(xs, x => x.cert)), per:"Lo que te han facturado"})}${UI.kpi({etq:"Pendiente de pagar", val:fEur0(sum(xs, x => x.cert - x.pag)), per:"Sin IVA"})}${UI.kpi({etq:"Con papeles por revisar", val:String(mal.length), per:"REA, seguro, seguros sociales o PRL", mal:mal.length > 0})}</div>`
       + `<div class="bloques">`
       + UI.caja("Contratos", UI.tabla([{t:"Subcontrata"},{t:"Trabajo"},{t:"Contratado", num:true},{t:"Certificado"},{t:"Pagado", num:true},{t:"Retención", num:true}], filas, {vacio:"Sin subcontratas."}), {completo:true, nota:"Certificado y pagado salen de las compras de tipo «Subcontrata» de esa obra y esa empresa. Una barra roja: te ha certificado más de lo contratado."})
@@ -27,10 +27,9 @@ MOD.subcontratas = {
       + `</div>`;
   },
   acciones:{
-    async "sub-nueva"(){ const o = obrasActivas()[0]; if (!o) return avisar("Primero crea una obra.");
-      let p = D.proveedores.find(x => x.tipo === "sub"); const q = await pedir(`¿Qué subcontrata? Escribe su nombre${p ? ` (por ejemplo: ${p.nombre})` : ""}:`); if (!q) return;
-      p = D.proveedores.find(x => x.nombre.toLowerCase() === q.trim().toLowerCase()) || (() => { const n = {id:uid(), nombre:q.trim(), tipo:"sub", telefono:"", diasPago:60}; D.proveedores.push(n); return n; })();
-      D.subcontratos.push({id:uid(), obra:o.id, proveedor:p.id, trabajo:"", importe:"", retencion:5, rea:"", seguro:"", tc:"", prl:false, nota:""}); guardar(); pintar(); },
+    "sub-nueva"(){ const o = obrasActivas()[0] || D.obras[0]; if (!o) return avisar("Primero crea una obra.");
+      D.subcontratos.unshift({id:uid(), obra:o.id, proveedor:"", trabajo:"", importe:"", retencion:num(D.ajustes.retencion) || 5, rea:"", seguro:"", tc:"", prl:false, nota:""}); guardar(); pintar(); },
+    async "sub-prov-nuevo"(el){ const p = await nuevoProveedor("sub"); if (!p) return; porId(D.subcontratos, el.dataset.id).proveedor = p.id; guardar(); pintar(); },
     async "sub-quitar"(el){ if (!await confirmar("¿Quitar esta subcontrata de la lista?")) return; D.subcontratos = D.subcontratos.filter(s => s.id !== el.dataset.id); guardar(); pintar(); }
   }
 };
