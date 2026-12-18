@@ -75,7 +75,7 @@ document.addEventListener("change", e => {
   if (el.tagName === "SELECT" || el.type === "checkbox") { setRuta(el.dataset.b, valorDe(el)); guardar(); }
   if (el.dataset.r || el.tagName === "SELECT" || el.type === "checkbox") repintar(); else if (MOD[actual].refrescar) MOD[actual].refrescar(el);
 });
-document.addEventListener("click", e => {
+document.addEventListener("click", async e => {
   const t = e.target.closest("[data-ir], [data-accion], #descargar, #descargar-fin, #ver-datos, #campana"); if (!t) return;
   if (t.dataset.ir) { e.preventDefault(); return ir(t.dataset.ir); }
   if (t.id === "descargar" || t.id === "descargar-fin") return descargarDatos();
@@ -87,14 +87,14 @@ document.addEventListener("click", e => {
   if (a === "abrir-obra") { e.preventDefault(); obraSel = t.dataset.id; obraTab = "resumen"; return ir("obras"); }
   if (soloLectura) return;
   if (a === "empezar") {
-    if (!confirm("Se borrará la empresa de ejemplo para que empieces con tus datos. ¿Seguimos?")) return;
+    if (!await confirmar("Se borrará la empresa de ejemplo para que empieces con tus datos. ¿Seguimos?")) return;
     D = vacio(); D.ajustes.negocio = estado?.negocio || ""; guardar();
     REINICIAR.forEach(f => f());
     return ir("ajustes");
   }
   const f = MOD[actual].acciones?.[a]; if (f) { e.preventDefault(); f(t); }
 });
-function borrarDe(col, id, pregunta){
-  if (pregunta && !confirm(pregunta)) return false;
+async function borrarDe(col, id, pregunta){
+  if (pregunta && !await confirmar(pregunta)) return false;
   D[col] = D[col].filter(x => x.id !== id); guardar(); pintar(); return true;
 }

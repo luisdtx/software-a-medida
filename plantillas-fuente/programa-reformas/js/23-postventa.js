@@ -16,7 +16,7 @@ MOD.postventa = {
       + `</div>`;
   },
   acciones:{
-    "inc-nueva"(){ const o = D.obras.find(x => ["terminada","cerrada"].includes(x.estado)) || D.obras[0]; if (!o) return alert("Primero crea una obra.");
+    "inc-nueva"(){ const o = D.obras.find(x => ["terminada","cerrada"].includes(x.estado)) || D.obras[0]; if (!o) return avisar("Primero crea una obra.");
       D.incidencias.push({id:uid(), obra:o.id, fecha:hoy(), desc:"", estado:"abierta", coste:"", nota:""}); guardar(); pintar(); },
     "inc-quitar"(el){ D.incidencias = D.incidencias.filter(i => i.id !== el.dataset.id); guardar(); pintar(); }
   }

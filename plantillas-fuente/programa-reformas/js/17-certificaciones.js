@@ -27,7 +27,7 @@ MOD.certificaciones = {
   acciones:{
     "cobrar"(el){ porId(D.facturas, el.dataset.id).cobrado = hoy(); guardar(); pintar(); },
     "ir-cobros-obra"(el){ obraSel = el.dataset.id; obraTab = "cobros"; ir("obras"); },
-    "ret-devuelta"(el){ if (!confirm("¿Te han devuelto ya la retención de esta obra?")) return; D.facturas.filter(f => f.obra === el.dataset.id).forEach(f => f.devuelta = hoy()); guardar(); pintar(); }
+    async "ret-devuelta"(el){ if (!await confirmar("¿Te han devuelto ya la retención de esta obra?")) return; D.facturas.filter(f => f.obra === el.dataset.id).forEach(f => f.devuelta = hoy()); guardar(); pintar(); }
   },
   exportar(){ csv([["Fecha","Cliente","Obra","Concepto","Base","IVA","Retención","A cobrar","Vence","Cobrado"], ...[...D.facturas].sort((a, b) => a.fecha.localeCompare(b.fecha)).map(f => { const t = tFac(f), o = obraP(f.obra); return [fFecha(f.fecha), nomCli(o?.cliente), o?.nombre || "", f.concepto, t.base, t.iva, t.ret, t.total, fFecha(f.vence), f.cobrado ? fFecha(f.cobrado) : ""]; })], "cobros"); }
 };

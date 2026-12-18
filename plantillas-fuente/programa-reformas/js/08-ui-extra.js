@@ -51,5 +51,23 @@ function imprimirSolo(sel){
   window.addEventListener("afterprint", fin); window.print(); setTimeout(fin, 1000);
 }
 /* Añadir un cliente o un proveedor desde cualquier pantalla */
-function nuevoCliente(){ const n = prompt("Nombre del cliente:"); if (!n || !n.trim()) return null; const c = {id:uid(), nombre:n.trim(), tipo:"particular", diasPago:30, nif:"", telefono:"", email:""}; D.clientes.push(c); return c; }
-function nuevoProveedor(tipo = "mat"){ const n = prompt("Nombre del proveedor o subcontrata:"); if (!n || !n.trim()) return null; const p = {id:uid(), nombre:n.trim(), tipo, telefono:"", diasPago:60}; D.proveedores.push(p); return p; }
+async function nuevoCliente(){ const n = await pedir("Nombre del cliente:"); if (!n || !n.trim()) return null; const c = {id:uid(), nombre:n.trim(), tipo:"particular", diasPago:30, nif:"", telefono:"", email:""}; D.clientes.push(c); return c; }
+async function nuevoProveedor(tipo = "mat"){ const n = await pedir("Nombre del proveedor o subcontrata:"); if (!n || !n.trim()) return null; const p = {id:uid(), nombre:n.trim(), tipo, telefono:"", diasPago:60}; D.proveedores.push(p); return p; }
+
+/* ===== Avisos y preguntas propios (no usan las ventanas del navegador, que algunos visores bloquean) ===== */
+function dialogo({texto, campo = false, valor = "", si = "Aceptar", no = "Cancelar"}){
+  return new Promise(res => {
+    const fondo = document.createElement("div"); fondo.className = "dlg-fondo";
+    fondo.innerHTML = `<div class="dlg" role="dialog" aria-modal="true"><p class="dlg-txt"></p>${campo ? `<input class="campo dlg-in">` : ""}<div class="dlg-btns">${no ? `<button type="button" class="btn-sec" data-dlg="no">${no}</button>` : ""}<button type="button" class="btn" data-dlg="si">${si}</button></div></div>`;
+    fondo.querySelector(".dlg-txt").textContent = texto;
+    const inp = fondo.querySelector(".dlg-in"); if (inp) inp.value = valor;
+    const fin = v => { fondo.remove(); document.removeEventListener("keydown", tecla, true); res(v); };
+    const tecla = e => { if (e.key === "Escape") { e.preventDefault(); fin(campo ? null : false); } if (e.key === "Enter") { e.preventDefault(); fin(campo ? inp.value : true); } };
+    fondo.addEventListener("click", e => { const b = e.target.closest("[data-dlg]"); if (!b) return; e.stopPropagation(); fin(b.dataset.dlg === "si" ? (campo ? inp.value : true) : (campo ? null : false)); });
+    document.addEventListener("keydown", tecla, true);
+    document.body.appendChild(fondo); (inp || fondo.querySelector('[data-dlg="si"]')).focus();
+  });
+}
+const confirmar = texto => dialogo({texto, si:"Sí, seguir"});
+const pedir = (texto, valor = "") => dialogo({texto, campo:true, valor, si:"Aceptar"});
+const avisar = texto => dialogo({texto, no:"", si:"Entendido"});

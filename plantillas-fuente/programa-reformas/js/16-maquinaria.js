@@ -27,8 +27,8 @@ MOD.maquinaria = {
   },
   acciones:{
     "maq-nueva"(){ D.maquinas.push({id:uid(), nombre:"", tipo:"propia", costeHora:"", itv:"", revision:"", seguro:"", nota:""}); guardar(); pintar(); },
-    "maq-quitar"(el){ if (D.usos.some(u => u.maquina === el.dataset.id) && !confirm("Esta máquina tiene usos apuntados en obras. ¿Quitarla igualmente?")) return; D.maquinas = D.maquinas.filter(m => m.id !== el.dataset.id); D.usos = D.usos.filter(u => u.maquina !== el.dataset.id); guardar(); pintar(); },
-    "uso-guardar"(){ if (!uso.maquina || !uso.obra || !(num(uso.horas) > 0)) return alert("Elige máquina y obra y pon las horas."); D.usos.push({id:uid(), fecha:uso.fecha, maquina:uso.maquina, obra:uso.obra, horas:num(uso.horas)}); uso.horas = ""; guardar(); pintar(); },
+    async "maq-quitar"(el){ if (D.usos.some(u => u.maquina === el.dataset.id) && !await confirmar("Esta máquina tiene usos apuntados en obras. ¿Quitarla igualmente?")) return; D.maquinas = D.maquinas.filter(m => m.id !== el.dataset.id); D.usos = D.usos.filter(u => u.maquina !== el.dataset.id); guardar(); pintar(); },
+    "uso-guardar"(){ if (!uso.maquina || !uso.obra || !(num(uso.horas) > 0)) return avisar("Elige máquina y obra y pon las horas."); D.usos.push({id:uid(), fecha:uso.fecha, maquina:uso.maquina, obra:uso.obra, horas:num(uso.horas)}); uso.horas = ""; guardar(); pintar(); },
     "uso-quitar"(el){ D.usos = D.usos.filter(u => u.id !== el.dataset.id); guardar(); pintar(); }
   }
 };

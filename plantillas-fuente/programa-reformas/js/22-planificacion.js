@@ -35,7 +35,7 @@ MOD.planificacion = {
     "fase-quitar"(el){ const o = obraP(planObra); o.fases = o.fases.filter(f => f.id !== el.dataset.id); guardar(); pintar(); },
     "cuad-partes"(){ const h = hoy(), i = diaSem(h); let n = 0;
       Object.entries(D.cuadrante).forEach(([t, ds]) => { const ob = ds?.[i]; if (!ob || !trab(t) || D.partes.some(p => p.fecha === h && p.trabajador === t)) return; D.partes.push({id:uid(), fecha:h, trabajador:t, obra:ob, cap:"", horas:8, nota:"Desde el cuadrante"}); n++; });
-      guardar(); alert(n ? `Creados ${n} partes de hoy.` : "No había nada que crear: o ya tienen parte o no están asignados."); pintar(); }
+      guardar(); avisar(n ? `Creados ${n} partes de hoy.` : "No había nada que crear: o ya tienen parte o no están asignados."); pintar(); }
   }
 };
 document.addEventListener("change", e => {

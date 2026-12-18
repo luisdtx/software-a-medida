@@ -42,14 +42,14 @@ MOD.ajustes = {
   },
   acciones:{
     "aj-tab"(el){ ajTab = el.dataset.v; pintar(); },
-    "perfil"(el){ const k = el.dataset.v; if (!confirm(`Se activarán los módulos de «${PERFILES[k].nombre}». Luego puedes cambiarlos uno a uno. ¿Seguimos?`)) return;
+    async "perfil"(el){ const k = el.dataset.v; if (!await confirmar(`Se activarán los módulos de «${PERFILES[k].nombre}». Luego puedes cambiarlos uno a uno. ¿Seguimos?`)) return;
       D.ajustes.tamano = k; D.ajustes.modulos = Object.fromEntries(MODULOS.map(([id]) => [id, !PERFILES[k].quitar.includes(id)])); guardar(); pintar(); },
     "estr-nuevo"(){ D.estructura.push({id:uid(), concepto:"", mensual:""}); guardar(); pintar(); },
     "estr-quitar"(el){ D.estructura = D.estructura.filter(e => e.id !== el.dataset.id); guardar(); pintar(); },
     "cli-nuevo"(){ D.clientes.push({id:uid(), nombre:"", tipo:"particular", diasPago:30, nif:"", telefono:"", email:""}); guardar(); pintar(); },
-    "cli-quitar"(el){ if ([...D.obras, ...D.presupuestos].some(o => o.cliente === el.dataset.id)) return alert("Este cliente tiene obras o presupuestos."); D.clientes = D.clientes.filter(c => c.id !== el.dataset.id); guardar(); pintar(); },
+    "cli-quitar"(el){ if ([...D.obras, ...D.presupuestos].some(o => o.cliente === el.dataset.id)) return avisar("Este cliente tiene obras o presupuestos."); D.clientes = D.clientes.filter(c => c.id !== el.dataset.id); guardar(); pintar(); },
     "prov-nuevo-aj"(){ D.proveedores.push({id:uid(), nombre:"", tipo:"mat", telefono:"", diasPago:60}); guardar(); pintar(); },
-    "prov-quitar"(el){ if (D.costes.some(c => c.proveedor === el.dataset.id) || D.subcontratos.some(s => s.proveedor === el.dataset.id)) return alert("Este proveedor tiene compras o contratos apuntados."); D.proveedores = D.proveedores.filter(p => p.id !== el.dataset.id); guardar(); pintar(); }
+    "prov-quitar"(el){ if (D.costes.some(c => c.proveedor === el.dataset.id) || D.subcontratos.some(s => s.proveedor === el.dataset.id)) return avisar("Este proveedor tiene compras o contratos apuntados."); D.proveedores = D.proveedores.filter(p => p.id !== el.dataset.id); guardar(); pintar(); }
   }
 };
 document.addEventListener("change", e => {

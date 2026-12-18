@@ -17,7 +17,7 @@ MOD.personal = {
   },
   acciones:{
     "trab-nuevo"(){ D.trabajadores.push({id:uid(), nombre:"", puesto:"Oficial 1ª", costeHora:"", activo:true, prl:"", reconocimiento:"", epis:"", telefono:""}); guardar(); pintar(); },
-    "trab-quitar"(el){ if (D.partes.some(p => p.trabajador === el.dataset.id)) return alert("Tiene partes de horas: márcalo como no activo en lugar de borrarlo, así no pierdes el coste de las obras.");
+    "trab-quitar"(el){ if (D.partes.some(p => p.trabajador === el.dataset.id)) return avisar("Tiene partes de horas: márcalo como no activo en lugar de borrarlo, así no pierdes el coste de las obras.");
       D.trabajadores = D.trabajadores.filter(t => t.id !== el.dataset.id); guardar(); pintar(); }
   }
 };

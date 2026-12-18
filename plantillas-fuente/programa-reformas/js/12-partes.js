@@ -47,7 +47,7 @@ MOD.partes = {
   acciones:{
     "parte-guardar"(){
       const o = obraP(parte.obra), hh = num(parte.horas);
-      if (!o) return alert("Elige la obra."); if (!parte.sel.size) return alert("Marca quién ha trabajado."); if (!(hh > 0)) return alert("Pon las horas.");
+      if (!o) return avisar("Elige la obra."); if (!parte.sel.size) return avisar("Marca quién ha trabajado."); if (!(hh > 0)) return avisar("Pon las horas.");
       parte.sel.forEach(t => { const ya = D.partes.find(p => p.fecha === parte.fecha && p.trabajador === t && p.obra === o.id && (p.cap || "") === (parte.cap || ""));
         if (ya) ya.horas = hh; else D.partes.push({id:uid(), fecha:parte.fecha, trabajador:t, obra:o.id, cap:parte.cap, horas:hh, nota:parte.nota}); });
       const n = parte.sel.size; guardar(); parte.nota = ""; pintar();

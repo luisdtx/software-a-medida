@@ -36,16 +36,16 @@ MOD.compras = {
       + `</div>`;
   },
   acciones:{
-    "prov-nuevo"(){ const p = nuevoProveedor(compra.tipo === "sub" ? "sub" : compra.tipo === "maq" ? "maq" : "mat"); if (p) { compra.proveedor = p.id; guardar(); pintar(); } },
+    async "prov-nuevo"(){ const p = await nuevoProveedor(compra.tipo === "sub" ? "sub" : compra.tipo === "maq" ? "maq" : "mat"); if (p) { compra.proveedor = p.id; guardar(); pintar(); } },
     "compra-guardar"(){
       const imp = num(compra.importe);
-      if (!compra.obra) return alert("Elige la obra."); if (!(imp > 0)) return alert("Pon el importe.");
+      if (!compra.obra) return avisar("Elige la obra."); if (!(imp > 0)) return avisar("Pon el importe.");
       const dp = num(prov(compra.proveedor)?.diasPago) || 60;
       D.costes.push({id:uid(), fecha:compra.fecha, obra:compra.obra, cap:compra.cap, tipo:compra.tipo, proveedor:compra.proveedor, concepto:compra.concepto || nombreTipoCoste(compra.tipo), doc:compra.doc, importe:imp, vence:compra.vence || sumaDias(compra.fecha, dp), pagado:false});
       compra = {...compraNueva(), obra:compra.obra, tipo:compra.tipo, proveedor:compra.proveedor, fecha:compra.fecha}; guardar(); pintar();
     },
     "compra-pagada"(el){ const c = porId(D.costes, el.dataset.id); c.pagado = true; guardar(); pintar(); },
-    "compra-quitar"(el){ if (!confirm("¿Quitar esta compra?")) return; D.costes = D.costes.filter(c => c.id !== el.dataset.id); guardar(); pintar(); }
+    async "compra-quitar"(el){ if (!await confirmar("¿Quitar esta compra?")) return; D.costes = D.costes.filter(c => c.id !== el.dataset.id); guardar(); pintar(); }
   },
   exportar(){ csv([["Fecha","Obra","Capítulo","Tipo","Proveedor","Concepto","Documento","Importe sin IVA","Vence","Pagado"], ...[...D.costes].sort((a, b) => a.fecha.localeCompare(b.fecha)).map(c => [fFecha(c.fecha), nomObra(c.obra), obraP(c.obra) ? capNombre(obraP(c.obra), c.cap) : "", nombreTipoCoste(c.tipo), nomProv(c.proveedor), c.concepto, c.doc, num(c.importe), fFecha(c.vence), c.pagado ? "Sí" : "No"])], "compras"); }
 };

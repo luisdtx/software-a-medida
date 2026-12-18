@@ -473,3 +473,9 @@ ul.texto-tpv li{margin-bottom:6px}
 @media (max-width:620px){ .fila-btns .btn,.fila-btns .btn-sec{white-space:normal;text-align:left;height:auto;min-height:42px} }
 .subtab{white-space:nowrap}
 .subnav{overflow-x:auto;scrollbar-width:thin}
+.dlg-fondo{position:fixed;inset:0;background:rgb(23 20 15 / .45);display:grid;place-items:center;z-index:100;padding:16px}
+.dlg{background:#fff;border-radius:14px;padding:22px;max-width:440px;width:100%;box-shadow:0 20px 50px rgb(0 0 0 / .25)}
+.dlg-txt{margin:0 0 14px;white-space:pre-line;line-height:1.45}
+.dlg-in{margin-bottom:14px}
+.dlg-btns{display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap}
+select.campo-tabla{min-width:140px}

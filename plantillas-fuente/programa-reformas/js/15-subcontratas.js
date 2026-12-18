@@ -27,10 +27,10 @@ MOD.subcontratas = {
       + `</div>`;
   },
   acciones:{
-    "sub-nueva"(){ const o = obrasActivas()[0]; if (!o) return alert("Primero crea una obra.");
-      let p = D.proveedores.find(x => x.tipo === "sub"); const q = prompt(`¿Qué subcontrata? Escribe su nombre${p ? ` (por ejemplo: ${p.nombre})` : ""}:`); if (!q) return;
+    async "sub-nueva"(){ const o = obrasActivas()[0]; if (!o) return avisar("Primero crea una obra.");
+      let p = D.proveedores.find(x => x.tipo === "sub"); const q = await pedir(`¿Qué subcontrata? Escribe su nombre${p ? ` (por ejemplo: ${p.nombre})` : ""}:`); if (!q) return;
       p = D.proveedores.find(x => x.nombre.toLowerCase() === q.trim().toLowerCase()) || (() => { const n = {id:uid(), nombre:q.trim(), tipo:"sub", telefono:"", diasPago:60}; D.proveedores.push(n); return n; })();
       D.subcontratos.push({id:uid(), obra:o.id, proveedor:p.id, trabajo:"", importe:"", retencion:5, rea:"", seguro:"", tc:"", prl:false, nota:""}); guardar(); pintar(); },
-    "sub-quitar"(el){ if (!confirm("¿Quitar esta subcontrata de la lista?")) return; D.subcontratos = D.subcontratos.filter(s => s.id !== el.dataset.id); guardar(); pintar(); }
+    async "sub-quitar"(el){ if (!await confirmar("¿Quitar esta subcontrata de la lista?")) return; D.subcontratos = D.subcontratos.filter(s => s.id !== el.dataset.id); guardar(); pintar(); }
   }
 };

@@ -481,6 +481,12 @@ ul.texto-tpv li{margin-bottom:6px}
 @media (max-width:620px){ .fila-btns .btn,.fila-btns .btn-sec{white-space:normal;text-align:left;height:auto;min-height:42px} }
 .subtab{white-space:nowrap}
 .subnav{overflow-x:auto;scrollbar-width:thin}
+.dlg-fondo{position:fixed;inset:0;background:rgb(23 20 15 / .45);display:grid;place-items:center;z-index:100;padding:16px}
+.dlg{background:#fff;border-radius:14px;padding:22px;max-width:440px;width:100%;box-shadow:0 20px 50px rgb(0 0 0 / .25)}
+.dlg-txt{margin:0 0 14px;white-space:pre-line;line-height:1.45}
+.dlg-in{margin-bottom:14px}
+.dlg-btns{display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap}
+select.campo-tabla{min-width:140px}
 
 </style>
 </head>
@@ -1301,7 +1307,7 @@ document.addEventListener("change", e => {
   if (el.tagName === "SELECT" || el.type === "checkbox") { setRuta(el.dataset.b, valorDe(el)); guardar(); }
   if (el.dataset.r || el.tagName === "SELECT" || el.type === "checkbox") repintar(); else if (MOD[actual].refrescar) MOD[actual].refrescar(el);
 });
-document.addEventListener("click", e => {
+document.addEventListener("click", async e => {
   const t = e.target.closest("[data-ir], [data-accion], #descargar, #descargar-fin, #ver-datos, #campana"); if (!t) return;
   if (t.dataset.ir) { e.preventDefault(); return ir(t.dataset.ir); }
   if (t.id === "descargar" || t.id === "descargar-fin") return descargarDatos();
@@ -1313,15 +1319,15 @@ document.addEventListener("click", e => {
   if (a === "abrir-obra") { e.preventDefault(); obraSel = t.dataset.id; obraTab = "resumen"; return ir("obras"); }
   if (soloLectura) return;
   if (a === "empezar") {
-    if (!confirm("Se borrará la empresa de ejemplo para que empieces con tus datos. ¿Seguimos?")) return;
+    if (!await confirmar("Se borrará la empresa de ejemplo para que empieces con tus datos. ¿Seguimos?")) return;
     D = vacio(); D.ajustes.negocio = estado?.negocio || ""; guardar();
     REINICIAR.forEach(f => f());
     return ir("ajustes");
   }
   const f = MOD[actual].acciones?.[a]; if (f) { e.preventDefault(); f(t); }
 });
-function borrarDe(col, id, pregunta){
-  if (pregunta && !confirm(pregunta)) return false;
+async function borrarDe(col, id, pregunta){
+  if (pregunta && !await confirmar(pregunta)) return false;
   D[col] = D[col].filter(x => x.id !== id); guardar(); pintar(); return true;
 }
 
@@ -1378,8 +1384,26 @@ function imprimirSolo(sel){
   window.addEventListener("afterprint", fin); window.print(); setTimeout(fin, 1000);
 }
 /* Añadir un cliente o un proveedor desde cualquier pantalla */
-function nuevoCliente(){ const n = prompt("Nombre del cliente:"); if (!n || !n.trim()) return null; const c = {id:uid(), nombre:n.trim(), tipo:"particular", diasPago:30, nif:"", telefono:"", email:""}; D.clientes.push(c); return c; }
-function nuevoProveedor(tipo = "mat"){ const n = prompt("Nombre del proveedor o subcontrata:"); if (!n || !n.trim()) return null; const p = {id:uid(), nombre:n.trim(), tipo, telefono:"", diasPago:60}; D.proveedores.push(p); return p; }
+async function nuevoCliente(){ const n = await pedir("Nombre del cliente:"); if (!n || !n.trim()) return null; const c = {id:uid(), nombre:n.trim(), tipo:"particular", diasPago:30, nif:"", telefono:"", email:""}; D.clientes.push(c); return c; }
+async function nuevoProveedor(tipo = "mat"){ const n = await pedir("Nombre del proveedor o subcontrata:"); if (!n || !n.trim()) return null; const p = {id:uid(), nombre:n.trim(), tipo, telefono:"", diasPago:60}; D.proveedores.push(p); return p; }
+
+/* ===== Avisos y preguntas propios (no usan las ventanas del navegador, que algunos visores bloquean) ===== */
+function dialogo({texto, campo = false, valor = "", si = "Aceptar", no = "Cancelar"}){
+  return new Promise(res => {
+    const fondo = document.createElement("div"); fondo.className = "dlg-fondo";
+    fondo.innerHTML = `<div class="dlg" role="dialog" aria-modal="true"><p class="dlg-txt"></p>${campo ? `<input class="campo dlg-in">` : ""}<div class="dlg-btns">${no ? `<button type="button" class="btn-sec" data-dlg="no">${no}</button>` : ""}<button type="button" class="btn" data-dlg="si">${si}</button></div></div>`;
+    fondo.querySelector(".dlg-txt").textContent = texto;
+    const inp = fondo.querySelector(".dlg-in"); if (inp) inp.value = valor;
+    const fin = v => { fondo.remove(); document.removeEventListener("keydown", tecla, true); res(v); };
+    const tecla = e => { if (e.key === "Escape") { e.preventDefault(); fin(campo ? null : false); } if (e.key === "Enter") { e.preventDefault(); fin(campo ? inp.value : true); } };
+    fondo.addEventListener("click", e => { const b = e.target.closest("[data-dlg]"); if (!b) return; e.stopPropagation(); fin(b.dataset.dlg === "si" ? (campo ? inp.value : true) : (campo ? null : false)); });
+    document.addEventListener("keydown", tecla, true);
+    document.body.appendChild(fondo); (inp || fondo.querySelector('[data-dlg="si"]')).focus();
+  });
+}
+const confirmar = texto => dialogo({texto, si:"Sí, seguir"});
+const pedir = (texto, valor = "") => dialogo({texto, campo:true, valor, si:"Aceptar"});
+const avisar = texto => dialogo({texto, no:"", si:"Entendido"});
 
 /* ===== Cuadro de mando ===== */
 MOD.panel = {
@@ -1556,31 +1580,31 @@ MOD.obras = {
         cobro:"hitos", retencion:0, jefe:"", equipo:[], fases:[], docs:{}, nota:"", capitulos:[], partidas:[]};
       D.obras.push(o); obraSel = o.id; obraTab = "datos"; guardar(); pintar();
     },
-    "obra-cliente-nuevo"(){ const c = nuevoCliente(); if (!c) return; obraP(obraSel).cliente = c.id; guardar(); pintar(); },
-    "obra-borrar"(){ const o = obraP(obraSel); if (!o || !confirm(`Se borrará «${o.nombre || "la obra"}» con sus partes, compras, extras y cobros. ¿Seguimos?`)) return;
+    async "obra-cliente-nuevo"(){ const c = await nuevoCliente(); if (!c) return; obraP(obraSel).cliente = c.id; guardar(); pintar(); },
+    async "obra-borrar"(){ const o = obraP(obraSel); if (!o || !await confirmar(`Se borrará «${o.nombre || "la obra"}» con sus partes, compras, extras y cobros. ¿Seguimos?`)) return;
       ["partes","costes","usos","extras","facturas","incidencias","subcontratos"].forEach(k => { D[k] = D[k].filter(x => x.obra !== o.id); });
       D.obras = D.obras.filter(x => x.id !== o.id); obraSel = null; guardar(); pintar(); },
     "partida-nueva"(el){ const o = obraP(obraSel); o.partidas.push({id:uid(), cap:el.dataset.id, codigo:"", desc:"", ud:"ud", med:1, pv:"", mo:"", mat:"", maq:"", sub:"", av:0}); guardar(); pintar(); },
     "partida-quitar"(el){ const o = obraP(obraSel); o.partidas = o.partidas.filter(p => p.id !== el.dataset.id); guardar(); pintar(); },
-    "cap-quitar"(el){ const o = obraP(obraSel), n = o.partidas.filter(p => p.cap === el.dataset.id).length;
-      if (n && !confirm(`El capítulo tiene ${n} partidas. ¿Lo quitamos con ellas?`)) return;
+    async "cap-quitar"(el){ const o = obraP(obraSel), n = o.partidas.filter(p => p.cap === el.dataset.id).length;
+      if (n && !await confirmar(`El capítulo tiene ${n} partidas. ¿Lo quitamos con ellas?`)) return;
       o.capitulos = o.capitulos.filter(c => c.id !== el.dataset.id); o.partidas = o.partidas.filter(p => p.cap !== el.dataset.id); guardar(); pintar(); },
-    "cap-100"(){ const o = obraP(obraSel), n = prompt(`¿Qué capítulo está terminado? Escribe su nombre:\n${o.capitulos.map(c => "· " + c.nombre).join("\n")}`); if (!n) return;
-      const cap = o.capitulos.find(c => c.nombre.toLowerCase().startsWith(n.trim().toLowerCase())); if (!cap) return alert("No encuentro ese capítulo.");
+    async "cap-100"(){ const o = obraP(obraSel), n = await pedir(`¿Qué capítulo está terminado? Escribe su nombre:\n${o.capitulos.map(c => "· " + c.nombre).join("\n")}`); if (!n) return;
+      const cap = o.capitulos.find(c => c.nombre.toLowerCase().startsWith(n.trim().toLowerCase())); if (!cap) return avisar("No encuentro ese capítulo.");
       o.partidas.filter(p => p.cap === cap.id).forEach(p => p.av = 100); guardar(); pintar(); },
     "extra-nuevo"(){ D.extras.push({id:uid(), obra:obraSel, fecha:hoy(), desc:"", venta:"", coste:"", estado:"pendiente", firmado:false}); guardar(); pintar(); },
     "extra-quitar"(el){ D.extras = D.extras.filter(e => e.id !== el.dataset.id); if (extraImp === el.dataset.id) extraImp = null; guardar(); pintar(); },
     "extra-imprimir"(el){ extraImp = el.dataset.id; pintar(); $("#hoja-extra")?.scrollIntoView({behavior:"smooth", block:"center"}); },
     "extra-imprimir-ya"(){ imprimirSolo("#hoja-extra"); },
     "fac-nueva"(){ const o = obraP(obraSel); D.facturas.push({id:uid(), obra:o.id, concepto:"Nuevo hito", fecha:hoy(), importe:"", iva:num(D.ajustes.iva), retencion:num(o.retencion), vence:sumaDias(hoy(), num(cli(o.cliente)?.diasPago)), cobrado:"", devuelta:""}); guardar(); pintar(); },
-    "fac-certificar"(){ const o = obraP(obraSel), c = calcObra(o); if (c.sinFacturar < 1) return alert("No hay obra hecha pendiente de certificar. Actualiza antes el avance de las partidas.");
+    "fac-certificar"(){ const o = obraP(obraSel), c = calcObra(o); if (c.sinFacturar < 1) return avisar("No hay obra hecha pendiente de certificar. Actualiza antes el avance de las partidas.");
       const n = D.facturas.filter(f => f.obra === o.id && /^Certificación/.test(f.concepto)).length + 1;
       D.facturas.push({id:uid(), obra:o.id, concepto:`Certificación nº ${n}`, fecha:hoy(), importe:Math.round(c.sinFacturar * 100) / 100, iva:num(D.ajustes.iva), retencion:num(o.retencion), vence:sumaDias(hoy(), num(cli(o.cliente)?.diasPago) || 30), cobrado:"", devuelta:""}); guardar(); pintar(); },
     "fac-cobrar"(el){ const f = porId(D.facturas, el.dataset.id); f.cobrado = hoy(); guardar(); pintar(); },
-    "fac-quitar"(el){ if (!confirm("¿Quitar este cobro?")) return; D.facturas = D.facturas.filter(f => f.id !== el.dataset.id); guardar(); pintar(); }
+    async "fac-quitar"(el){ if (!await confirmar("¿Quitar este cobro?")) return; D.facturas = D.facturas.filter(f => f.id !== el.dataset.id); guardar(); pintar(); }
   },
-  ui(el){
-    if (el.dataset.ui === "cap-nuevo" && el.value) { const o = obraP(obraSel); let n = el.value; if (n === "__otro") { n = prompt("Nombre del capítulo:"); if (!n) return pintar(); }
+  async ui(el){
+    if (el.dataset.ui === "cap-nuevo" && el.value) { const o = obraP(obraSel); let n = el.value; if (n === "__otro") { n = await pedir("Nombre del capítulo:"); if (!n) return pintar(); }
       const cap = {id:uid(), nombre:n.trim()}; o.capitulos.push(cap); o.partidas.push({id:uid(), cap:cap.id, codigo:"", desc:"", ud:"ud", med:1, pv:"", mo:"", mat:"", maq:"", sub:"", av:0}); guardar(); pintar(); }
   }
 };
@@ -1641,7 +1665,7 @@ MOD.partes = {
   acciones:{
     "parte-guardar"(){
       const o = obraP(parte.obra), hh = num(parte.horas);
-      if (!o) return alert("Elige la obra."); if (!parte.sel.size) return alert("Marca quién ha trabajado."); if (!(hh > 0)) return alert("Pon las horas.");
+      if (!o) return avisar("Elige la obra."); if (!parte.sel.size) return avisar("Marca quién ha trabajado."); if (!(hh > 0)) return avisar("Pon las horas.");
       parte.sel.forEach(t => { const ya = D.partes.find(p => p.fecha === parte.fecha && p.trabajador === t && p.obra === o.id && (p.cap || "") === (parte.cap || ""));
         if (ya) ya.horas = hh; else D.partes.push({id:uid(), fecha:parte.fecha, trabajador:t, obra:o.id, cap:parte.cap, horas:hh, nota:parte.nota}); });
       const n = parte.sel.size; guardar(); parte.nota = ""; pintar();
@@ -1697,16 +1721,16 @@ MOD.compras = {
       + `</div>`;
   },
   acciones:{
-    "prov-nuevo"(){ const p = nuevoProveedor(compra.tipo === "sub" ? "sub" : compra.tipo === "maq" ? "maq" : "mat"); if (p) { compra.proveedor = p.id; guardar(); pintar(); } },
+    async "prov-nuevo"(){ const p = await nuevoProveedor(compra.tipo === "sub" ? "sub" : compra.tipo === "maq" ? "maq" : "mat"); if (p) { compra.proveedor = p.id; guardar(); pintar(); } },
     "compra-guardar"(){
       const imp = num(compra.importe);
-      if (!compra.obra) return alert("Elige la obra."); if (!(imp > 0)) return alert("Pon el importe.");
+      if (!compra.obra) return avisar("Elige la obra."); if (!(imp > 0)) return avisar("Pon el importe.");
       const dp = num(prov(compra.proveedor)?.diasPago) || 60;
       D.costes.push({id:uid(), fecha:compra.fecha, obra:compra.obra, cap:compra.cap, tipo:compra.tipo, proveedor:compra.proveedor, concepto:compra.concepto || nombreTipoCoste(compra.tipo), doc:compra.doc, importe:imp, vence:compra.vence || sumaDias(compra.fecha, dp), pagado:false});
       compra = {...compraNueva(), obra:compra.obra, tipo:compra.tipo, proveedor:compra.proveedor, fecha:compra.fecha}; guardar(); pintar();
     },
     "compra-pagada"(el){ const c = porId(D.costes, el.dataset.id); c.pagado = true; guardar(); pintar(); },
-    "compra-quitar"(el){ if (!confirm("¿Quitar esta compra?")) return; D.costes = D.costes.filter(c => c.id !== el.dataset.id); guardar(); pintar(); }
+    async "compra-quitar"(el){ if (!await confirmar("¿Quitar esta compra?")) return; D.costes = D.costes.filter(c => c.id !== el.dataset.id); guardar(); pintar(); }
   },
   exportar(){ csv([["Fecha","Obra","Capítulo","Tipo","Proveedor","Concepto","Documento","Importe sin IVA","Vence","Pagado"], ...[...D.costes].sort((a, b) => a.fecha.localeCompare(b.fecha)).map(c => [fFecha(c.fecha), nomObra(c.obra), obraP(c.obra) ? capNombre(obraP(c.obra), c.cap) : "", nombreTipoCoste(c.tipo), nomProv(c.proveedor), c.concepto, c.doc, num(c.importe), fFecha(c.vence), c.pagado ? "Sí" : "No"])], "compras"); }
 };
@@ -1797,13 +1821,13 @@ MOD.presupuestos = {
     "presu-nuevo"(){ const n = D.presupuestos.length + 1, a = D.ajustes;
       const p = {id:uid(), codigo:`P-${hoy().slice(2,4)}-${String(n + 30).padStart(3, "0")}`, cliente:"", nombre:"", fecha:hoy(), tipo:"Reforma integral", estado:"borrador", ci:num(a.ci), gg:num(a.gg), bi:num(a.bi), iva:num(a.iva), validez:30, motivo:"", obra:"", lineas:[], nota:""};
       D.presupuestos.push(p); presuSel = p.id; guardar(); pintar(); },
-    "presu-cliente-nuevo"(){ const c = nuevoCliente(); if (!c) return; porId(D.presupuestos, presuSel).cliente = c.id; guardar(); pintar(); },
-    "presu-borrar"(){ if (!confirm("¿Borrar este presupuesto?")) return; D.presupuestos = D.presupuestos.filter(p => p.id !== presuSel); presuSel = null; guardar(); pintar(); },
+    async "presu-cliente-nuevo"(){ const c = await nuevoCliente(); if (!c) return; porId(D.presupuestos, presuSel).cliente = c.id; guardar(); pintar(); },
+    async "presu-borrar"(){ if (!await confirmar("¿Borrar este presupuesto?")) return; D.presupuestos = D.presupuestos.filter(p => p.id !== presuSel); presuSel = null; guardar(); pintar(); },
     "presu-duplicar"(){ const p = porId(D.presupuestos, presuSel), n = JSON.parse(JSON.stringify(p)); n.id = uid(); n.codigo = p.codigo + "-B"; n.estado = "borrador"; n.fecha = hoy(); n.obra = ""; n.motivo = ""; n.lineas.forEach(l => l.id = uid()); D.presupuestos.push(n); presuSel = n.id; guardar(); pintar(); },
     "linea-nueva"(){ const p = porId(D.presupuestos, presuSel); p.lineas.push({id:uid(), cap:presuCap || [...new Set(p.lineas.map(l => l.cap))][0] || CAPITULOS_BASE[0], codigo:"", desc:"", ud:"ud", med:1, mo:"", mat:"", maq:"", sub:""}); guardar(); pintar(); },
     "linea-quitar"(el){ const p = porId(D.presupuestos, presuSel); p.lineas = p.lineas.filter(l => l.id !== el.dataset.id); guardar(); pintar(); },
     "linea-banco"(el){ const p = porId(D.presupuestos, presuSel), l = porId(p.lineas, el.dataset.id), ya = D.precios.find(x => x.codigo && x.codigo === l.codigo);
-      const x = ya || {id:uid()}; Object.assign(x, {codigo:l.codigo, desc:l.desc, ud:l.ud, mo:l.mo, mat:l.mat, maq:l.maq, sub:l.sub}); if (!ya) D.precios.push(x); guardar(); alert(ya ? "Precio actualizado en tu banco." : "Guardado en tu banco de precios."); },
+      const x = ya || {id:uid()}; Object.assign(x, {codigo:l.codigo, desc:l.desc, ud:l.ud, mo:l.mo, mat:l.mat, maq:l.maq, sub:l.sub}); if (!ya) D.precios.push(x); guardar(); avisar(ya ? "Precio actualizado en tu banco." : "Guardado en tu banco de precios."); },
     "presu-imprimir"(){ imprimirSolo("#presu-cliente"); },
     "presu-obra"(){
       const p = porId(D.presupuestos, presuSel), caps = {}, n = D.obras.length + 1;
@@ -1852,11 +1876,11 @@ MOD.subcontratas = {
       + `</div>`;
   },
   acciones:{
-    "sub-nueva"(){ const o = obrasActivas()[0]; if (!o) return alert("Primero crea una obra.");
-      let p = D.proveedores.find(x => x.tipo === "sub"); const q = prompt(`¿Qué subcontrata? Escribe su nombre${p ? ` (por ejemplo: ${p.nombre})` : ""}:`); if (!q) return;
+    async "sub-nueva"(){ const o = obrasActivas()[0]; if (!o) return avisar("Primero crea una obra.");
+      let p = D.proveedores.find(x => x.tipo === "sub"); const q = await pedir(`¿Qué subcontrata? Escribe su nombre${p ? ` (por ejemplo: ${p.nombre})` : ""}:`); if (!q) return;
       p = D.proveedores.find(x => x.nombre.toLowerCase() === q.trim().toLowerCase()) || (() => { const n = {id:uid(), nombre:q.trim(), tipo:"sub", telefono:"", diasPago:60}; D.proveedores.push(n); return n; })();
       D.subcontratos.push({id:uid(), obra:o.id, proveedor:p.id, trabajo:"", importe:"", retencion:5, rea:"", seguro:"", tc:"", prl:false, nota:""}); guardar(); pintar(); },
-    "sub-quitar"(el){ if (!confirm("¿Quitar esta subcontrata de la lista?")) return; D.subcontratos = D.subcontratos.filter(s => s.id !== el.dataset.id); guardar(); pintar(); }
+    async "sub-quitar"(el){ if (!await confirmar("¿Quitar esta subcontrata de la lista?")) return; D.subcontratos = D.subcontratos.filter(s => s.id !== el.dataset.id); guardar(); pintar(); }
   }
 };
 
@@ -1889,8 +1913,8 @@ MOD.maquinaria = {
   },
   acciones:{
     "maq-nueva"(){ D.maquinas.push({id:uid(), nombre:"", tipo:"propia", costeHora:"", itv:"", revision:"", seguro:"", nota:""}); guardar(); pintar(); },
-    "maq-quitar"(el){ if (D.usos.some(u => u.maquina === el.dataset.id) && !confirm("Esta máquina tiene usos apuntados en obras. ¿Quitarla igualmente?")) return; D.maquinas = D.maquinas.filter(m => m.id !== el.dataset.id); D.usos = D.usos.filter(u => u.maquina !== el.dataset.id); guardar(); pintar(); },
-    "uso-guardar"(){ if (!uso.maquina || !uso.obra || !(num(uso.horas) > 0)) return alert("Elige máquina y obra y pon las horas."); D.usos.push({id:uid(), fecha:uso.fecha, maquina:uso.maquina, obra:uso.obra, horas:num(uso.horas)}); uso.horas = ""; guardar(); pintar(); },
+    async "maq-quitar"(el){ if (D.usos.some(u => u.maquina === el.dataset.id) && !await confirmar("Esta máquina tiene usos apuntados en obras. ¿Quitarla igualmente?")) return; D.maquinas = D.maquinas.filter(m => m.id !== el.dataset.id); D.usos = D.usos.filter(u => u.maquina !== el.dataset.id); guardar(); pintar(); },
+    "uso-guardar"(){ if (!uso.maquina || !uso.obra || !(num(uso.horas) > 0)) return avisar("Elige máquina y obra y pon las horas."); D.usos.push({id:uid(), fecha:uso.fecha, maquina:uso.maquina, obra:uso.obra, horas:num(uso.horas)}); uso.horas = ""; guardar(); pintar(); },
     "uso-quitar"(el){ D.usos = D.usos.filter(u => u.id !== el.dataset.id); guardar(); pintar(); }
   }
 };
@@ -1926,7 +1950,7 @@ MOD.certificaciones = {
   acciones:{
     "cobrar"(el){ porId(D.facturas, el.dataset.id).cobrado = hoy(); guardar(); pintar(); },
     "ir-cobros-obra"(el){ obraSel = el.dataset.id; obraTab = "cobros"; ir("obras"); },
-    "ret-devuelta"(el){ if (!confirm("¿Te han devuelto ya la retención de esta obra?")) return; D.facturas.filter(f => f.obra === el.dataset.id).forEach(f => f.devuelta = hoy()); guardar(); pintar(); }
+    async "ret-devuelta"(el){ if (!await confirmar("¿Te han devuelto ya la retención de esta obra?")) return; D.facturas.filter(f => f.obra === el.dataset.id).forEach(f => f.devuelta = hoy()); guardar(); pintar(); }
   },
   exportar(){ csv([["Fecha","Cliente","Obra","Concepto","Base","IVA","Retención","A cobrar","Vence","Cobrado"], ...[...D.facturas].sort((a, b) => a.fecha.localeCompare(b.fecha)).map(f => { const t = tFac(f), o = obraP(f.obra); return [fFecha(f.fecha), nomCli(o?.cliente), o?.nombre || "", f.concepto, t.base, t.iva, t.ret, t.total, fFecha(f.vence), f.cobrado ? fFecha(f.cobrado) : ""]; })], "cobros"); }
 };
@@ -2003,7 +2027,7 @@ MOD.personal = {
   },
   acciones:{
     "trab-nuevo"(){ D.trabajadores.push({id:uid(), nombre:"", puesto:"Oficial 1ª", costeHora:"", activo:true, prl:"", reconocimiento:"", epis:"", telefono:""}); guardar(); pintar(); },
-    "trab-quitar"(el){ if (D.partes.some(p => p.trabajador === el.dataset.id)) return alert("Tiene partes de horas: márcalo como no activo en lugar de borrarlo, así no pierdes el coste de las obras.");
+    "trab-quitar"(el){ if (D.partes.some(p => p.trabajador === el.dataset.id)) return avisar("Tiene partes de horas: márcalo como no activo en lugar de borrarlo, así no pierdes el coste de las obras.");
       D.trabajadores = D.trabajadores.filter(t => t.id !== el.dataset.id); guardar(); pintar(); }
   }
 };
@@ -2077,7 +2101,7 @@ MOD.planificacion = {
     "fase-quitar"(el){ const o = obraP(planObra); o.fases = o.fases.filter(f => f.id !== el.dataset.id); guardar(); pintar(); },
     "cuad-partes"(){ const h = hoy(), i = diaSem(h); let n = 0;
       Object.entries(D.cuadrante).forEach(([t, ds]) => { const ob = ds?.[i]; if (!ob || !trab(t) || D.partes.some(p => p.fecha === h && p.trabajador === t)) return; D.partes.push({id:uid(), fecha:h, trabajador:t, obra:ob, cap:"", horas:8, nota:"Desde el cuadrante"}); n++; });
-      guardar(); alert(n ? `Creados ${n} partes de hoy.` : "No había nada que crear: o ya tienen parte o no están asignados."); pintar(); }
+      guardar(); avisar(n ? `Creados ${n} partes de hoy.` : "No había nada que crear: o ya tienen parte o no están asignados."); pintar(); }
   }
 };
 document.addEventListener("change", e => {
@@ -2103,7 +2127,7 @@ MOD.postventa = {
       + `</div>`;
   },
   acciones:{
-    "inc-nueva"(){ const o = D.obras.find(x => ["terminada","cerrada"].includes(x.estado)) || D.obras[0]; if (!o) return alert("Primero crea una obra.");
+    "inc-nueva"(){ const o = D.obras.find(x => ["terminada","cerrada"].includes(x.estado)) || D.obras[0]; if (!o) return avisar("Primero crea una obra.");
       D.incidencias.push({id:uid(), obra:o.id, fecha:hoy(), desc:"", estado:"abierta", coste:"", nota:""}); guardar(); pintar(); },
     "inc-quitar"(el){ D.incidencias = D.incidencias.filter(i => i.id !== el.dataset.id); guardar(); pintar(); }
   }
@@ -2248,14 +2272,14 @@ MOD.ajustes = {
   },
   acciones:{
     "aj-tab"(el){ ajTab = el.dataset.v; pintar(); },
-    "perfil"(el){ const k = el.dataset.v; if (!confirm(`Se activarán los módulos de «${PERFILES[k].nombre}». Luego puedes cambiarlos uno a uno. ¿Seguimos?`)) return;
+    async "perfil"(el){ const k = el.dataset.v; if (!await confirmar(`Se activarán los módulos de «${PERFILES[k].nombre}». Luego puedes cambiarlos uno a uno. ¿Seguimos?`)) return;
       D.ajustes.tamano = k; D.ajustes.modulos = Object.fromEntries(MODULOS.map(([id]) => [id, !PERFILES[k].quitar.includes(id)])); guardar(); pintar(); },
     "estr-nuevo"(){ D.estructura.push({id:uid(), concepto:"", mensual:""}); guardar(); pintar(); },
     "estr-quitar"(el){ D.estructura = D.estructura.filter(e => e.id !== el.dataset.id); guardar(); pintar(); },
     "cli-nuevo"(){ D.clientes.push({id:uid(), nombre:"", tipo:"particular", diasPago:30, nif:"", telefono:"", email:""}); guardar(); pintar(); },
-    "cli-quitar"(el){ if ([...D.obras, ...D.presupuestos].some(o => o.cliente === el.dataset.id)) return alert("Este cliente tiene obras o presupuestos."); D.clientes = D.clientes.filter(c => c.id !== el.dataset.id); guardar(); pintar(); },
+    "cli-quitar"(el){ if ([...D.obras, ...D.presupuestos].some(o => o.cliente === el.dataset.id)) return avisar("Este cliente tiene obras o presupuestos."); D.clientes = D.clientes.filter(c => c.id !== el.dataset.id); guardar(); pintar(); },
     "prov-nuevo-aj"(){ D.proveedores.push({id:uid(), nombre:"", tipo:"mat", telefono:"", diasPago:60}); guardar(); pintar(); },
-    "prov-quitar"(el){ if (D.costes.some(c => c.proveedor === el.dataset.id) || D.subcontratos.some(s => s.proveedor === el.dataset.id)) return alert("Este proveedor tiene compras o contratos apuntados."); D.proveedores = D.proveedores.filter(p => p.id !== el.dataset.id); guardar(); pintar(); }
+    "prov-quitar"(el){ if (D.costes.some(c => c.proveedor === el.dataset.id) || D.subcontratos.some(s => s.proveedor === el.dataset.id)) return avisar("Este proveedor tiene compras o contratos apuntados."); D.proveedores = D.proveedores.filter(p => p.id !== el.dataset.id); guardar(); pintar(); }
   }
 };
 document.addEventListener("change", e => {

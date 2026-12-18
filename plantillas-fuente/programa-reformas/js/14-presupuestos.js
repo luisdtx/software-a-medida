@@ -82,13 +82,13 @@ MOD.presupuestos = {
     "presu-nuevo"(){ const n = D.presupuestos.length + 1, a = D.ajustes;
       const p = {id:uid(), codigo:`P-${hoy().slice(2,4)}-${String(n + 30).padStart(3, "0")}`, cliente:"", nombre:"", fecha:hoy(), tipo:"Reforma integral", estado:"borrador", ci:num(a.ci), gg:num(a.gg), bi:num(a.bi), iva:num(a.iva), validez:30, motivo:"", obra:"", lineas:[], nota:""};
       D.presupuestos.push(p); presuSel = p.id; guardar(); pintar(); },
-    "presu-cliente-nuevo"(){ const c = nuevoCliente(); if (!c) return; porId(D.presupuestos, presuSel).cliente = c.id; guardar(); pintar(); },
-    "presu-borrar"(){ if (!confirm("¿Borrar este presupuesto?")) return; D.presupuestos = D.presupuestos.filter(p => p.id !== presuSel); presuSel = null; guardar(); pintar(); },
+    async "presu-cliente-nuevo"(){ const c = await nuevoCliente(); if (!c) return; porId(D.presupuestos, presuSel).cliente = c.id; guardar(); pintar(); },
+    async "presu-borrar"(){ if (!await confirmar("¿Borrar este presupuesto?")) return; D.presupuestos = D.presupuestos.filter(p => p.id !== presuSel); presuSel = null; guardar(); pintar(); },
     "presu-duplicar"(){ const p = porId(D.presupuestos, presuSel), n = JSON.parse(JSON.stringify(p)); n.id = uid(); n.codigo = p.codigo + "-B"; n.estado = "borrador"; n.fecha = hoy(); n.obra = ""; n.motivo = ""; n.lineas.forEach(l => l.id = uid()); D.presupuestos.push(n); presuSel = n.id; guardar(); pintar(); },
     "linea-nueva"(){ const p = porId(D.presupuestos, presuSel); p.lineas.push({id:uid(), cap:presuCap || [...new Set(p.lineas.map(l => l.cap))][0] || CAPITULOS_BASE[0], codigo:"", desc:"", ud:"ud", med:1, mo:"", mat:"", maq:"", sub:""}); guardar(); pintar(); },
     "linea-quitar"(el){ const p = porId(D.presupuestos, presuSel); p.lineas = p.lineas.filter(l => l.id !== el.dataset.id); guardar(); pintar(); },
     "linea-banco"(el){ const p = porId(D.presupuestos, presuSel), l = porId(p.lineas, el.dataset.id), ya = D.precios.find(x => x.codigo && x.codigo === l.codigo);
-      const x = ya || {id:uid()}; Object.assign(x, {codigo:l.codigo, desc:l.desc, ud:l.ud, mo:l.mo, mat:l.mat, maq:l.maq, sub:l.sub}); if (!ya) D.precios.push(x); guardar(); alert(ya ? "Precio actualizado en tu banco." : "Guardado en tu banco de precios."); },
+      const x = ya || {id:uid()}; Object.assign(x, {codigo:l.codigo, desc:l.desc, ud:l.ud, mo:l.mo, mat:l.mat, maq:l.maq, sub:l.sub}); if (!ya) D.precios.push(x); guardar(); avisar(ya ? "Precio actualizado en tu banco." : "Guardado en tu banco de precios."); },
     "presu-imprimir"(){ imprimirSolo("#presu-cliente"); },
     "presu-obra"(){
       const p = porId(D.presupuestos, presuSel), caps = {}, n = D.obras.length + 1;

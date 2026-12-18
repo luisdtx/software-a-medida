@@ -140,31 +140,31 @@ MOD.obras = {
         cobro:"hitos", retencion:0, jefe:"", equipo:[], fases:[], docs:{}, nota:"", capitulos:[], partidas:[]};
       D.obras.push(o); obraSel = o.id; obraTab = "datos"; guardar(); pintar();
     },
-    "obra-cliente-nuevo"(){ const c = nuevoCliente(); if (!c) return; obraP(obraSel).cliente = c.id; guardar(); pintar(); },
-    "obra-borrar"(){ const o = obraP(obraSel); if (!o || !confirm(`Se borrará «${o.nombre || "la obra"}» con sus partes, compras, extras y cobros. ¿Seguimos?`)) return;
+    async "obra-cliente-nuevo"(){ const c = await nuevoCliente(); if (!c) return; obraP(obraSel).cliente = c.id; guardar(); pintar(); },
+    async "obra-borrar"(){ const o = obraP(obraSel); if (!o || !await confirmar(`Se borrará «${o.nombre || "la obra"}» con sus partes, compras, extras y cobros. ¿Seguimos?`)) return;
       ["partes","costes","usos","extras","facturas","incidencias","subcontratos"].forEach(k => { D[k] = D[k].filter(x => x.obra !== o.id); });
       D.obras = D.obras.filter(x => x.id !== o.id); obraSel = null; guardar(); pintar(); },
     "partida-nueva"(el){ const o = obraP(obraSel); o.partidas.push({id:uid(), cap:el.dataset.id, codigo:"", desc:"", ud:"ud", med:1, pv:"", mo:"", mat:"", maq:"", sub:"", av:0}); guardar(); pintar(); },
     "partida-quitar"(el){ const o = obraP(obraSel); o.partidas = o.partidas.filter(p => p.id !== el.dataset.id); guardar(); pintar(); },
-    "cap-quitar"(el){ const o = obraP(obraSel), n = o.partidas.filter(p => p.cap === el.dataset.id).length;
-      if (n && !confirm(`El capítulo tiene ${n} partidas. ¿Lo quitamos con ellas?`)) return;
+    async "cap-quitar"(el){ const o = obraP(obraSel), n = o.partidas.filter(p => p.cap === el.dataset.id).length;
+      if (n && !await confirmar(`El capítulo tiene ${n} partidas. ¿Lo quitamos con ellas?`)) return;
       o.capitulos = o.capitulos.filter(c => c.id !== el.dataset.id); o.partidas = o.partidas.filter(p => p.cap !== el.dataset.id); guardar(); pintar(); },
-    "cap-100"(){ const o = obraP(obraSel), n = prompt(`¿Qué capítulo está terminado? Escribe su nombre:\n${o.capitulos.map(c => "· " + c.nombre).join("\n")}`); if (!n) return;
-      const cap = o.capitulos.find(c => c.nombre.toLowerCase().startsWith(n.trim().toLowerCase())); if (!cap) return alert("No encuentro ese capítulo.");
+    async "cap-100"(){ const o = obraP(obraSel), n = await pedir(`¿Qué capítulo está terminado? Escribe su nombre:\n${o.capitulos.map(c => "· " + c.nombre).join("\n")}`); if (!n) return;
+      const cap = o.capitulos.find(c => c.nombre.toLowerCase().startsWith(n.trim().toLowerCase())); if (!cap) return avisar("No encuentro ese capítulo.");
       o.partidas.filter(p => p.cap === cap.id).forEach(p => p.av = 100); guardar(); pintar(); },
     "extra-nuevo"(){ D.extras.push({id:uid(), obra:obraSel, fecha:hoy(), desc:"", venta:"", coste:"", estado:"pendiente", firmado:false}); guardar(); pintar(); },
     "extra-quitar"(el){ D.extras = D.extras.filter(e => e.id !== el.dataset.id); if (extraImp === el.dataset.id) extraImp = null; guardar(); pintar(); },
     "extra-imprimir"(el){ extraImp = el.dataset.id; pintar(); $("#hoja-extra")?.scrollIntoView({behavior:"smooth", block:"center"}); },
     "extra-imprimir-ya"(){ imprimirSolo("#hoja-extra"); },
     "fac-nueva"(){ const o = obraP(obraSel); D.facturas.push({id:uid(), obra:o.id, concepto:"Nuevo hito", fecha:hoy(), importe:"", iva:num(D.ajustes.iva), retencion:num(o.retencion), vence:sumaDias(hoy(), num(cli(o.cliente)?.diasPago)), cobrado:"", devuelta:""}); guardar(); pintar(); },
-    "fac-certificar"(){ const o = obraP(obraSel), c = calcObra(o); if (c.sinFacturar < 1) return alert("No hay obra hecha pendiente de certificar. Actualiza antes el avance de las partidas.");
+    "fac-certificar"(){ const o = obraP(obraSel), c = calcObra(o); if (c.sinFacturar < 1) return avisar("No hay obra hecha pendiente de certificar. Actualiza antes el avance de las partidas.");
       const n = D.facturas.filter(f => f.obra === o.id && /^Certificación/.test(f.concepto)).length + 1;
       D.facturas.push({id:uid(), obra:o.id, concepto:`Certificación nº ${n}`, fecha:hoy(), importe:Math.round(c.sinFacturar * 100) / 100, iva:num(D.ajustes.iva), retencion:num(o.retencion), vence:sumaDias(hoy(), num(cli(o.cliente)?.diasPago) || 30), cobrado:"", devuelta:""}); guardar(); pintar(); },
     "fac-cobrar"(el){ const f = porId(D.facturas, el.dataset.id); f.cobrado = hoy(); guardar(); pintar(); },
-    "fac-quitar"(el){ if (!confirm("¿Quitar este cobro?")) return; D.facturas = D.facturas.filter(f => f.id !== el.dataset.id); guardar(); pintar(); }
+    async "fac-quitar"(el){ if (!await confirmar("¿Quitar este cobro?")) return; D.facturas = D.facturas.filter(f => f.id !== el.dataset.id); guardar(); pintar(); }
   },
-  ui(el){
-    if (el.dataset.ui === "cap-nuevo" && el.value) { const o = obraP(obraSel); let n = el.value; if (n === "__otro") { n = prompt("Nombre del capítulo:"); if (!n) return pintar(); }
+  async ui(el){
+    if (el.dataset.ui === "cap-nuevo" && el.value) { const o = obraP(obraSel); let n = el.value; if (n === "__otro") { n = await pedir("Nombre del capítulo:"); if (!n) return pintar(); }
       const cap = {id:uid(), nombre:n.trim()}; o.capitulos.push(cap); o.partidas.push({id:uid(), cap:cap.id, codigo:"", desc:"", ud:"ud", med:1, pv:"", mo:"", mat:"", maq:"", sub:"", av:0}); guardar(); pintar(); }
   }
 };
