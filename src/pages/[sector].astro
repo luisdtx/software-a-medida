@@ -196,7 +196,7 @@ const conPrueba = tienePrueba(d);
 
       <p class="mt-6 flex gap-3 rounded-xl border border-linea bg-white p-4 text-[0.92rem] text-gris sm:items-center">
         <Icono nombre="shield-check" class="mt-0.5 size-5 shrink-0 text-tinta sm:mt-0" />
-        <span><strong class="font-semibold text-tinta">No es un programa oficial ni de contabilidad.</strong> No presenta impuestos, no hace trámites y no sustituye a tu gestoría, a tu programa de facturación ni a tu TPV. Es una herramienta interna para entender tus números y decidir mejor.</span>
+        <span><strong class="font-semibold text-tinta">No es un programa oficial ni de contabilidad.</strong> No presenta impuestos, no hace trámites y no sustituye a tu gestoría, a tu programa de facturación{s.id === 'restauracion' ? ' ni a tu TPV' : ''}. Es una herramienta interna para entender tus números y decidir mejor.</span>
       </p>
     </div>
   </section>

@@ -173,31 +173,31 @@ T.pintar.config = function(){
 };
 
 T.init = function(){
-  $("#f-horas").addEventListener("submit", e => {
+  $("#f-horas").addEventListener("submit", async e => {
     e.preventDefault();
     const p = {id:uid(), fecha:$("#h-fecha").value || hoy(), obra:$("#h-obra").value, tipo:"horas", trab:$("#h-trab").value, horas:num($("#h-horas").value)};
     if (!p.obra || !p.trab || !(p.horas > 0)) { $("#h-msg").textContent = "Elige obra, persona y horas."; return; }
     D.partes.push(p); guardar(); $("#h-horas").value = ""; T.pintar.parte();
     $("#h-msg").textContent = `Apuntado: ${fNum(p.horas)} h (${fEur(costeParte(p))}).`;
   });
-  $("#f-mat").addEventListener("submit", e => {
+  $("#f-mat").addEventListener("submit", async e => {
     e.preventDefault();
     const p = {id:uid(), fecha:$("#m-fecha").value || hoy(), obra:$("#m-obra").value, tipo:"material", concepto:$("#m-concepto").value.trim(), importe:num($("#m-importe").value)};
     if (!p.obra || !p.concepto || !(p.importe > 0)) { $("#m-msg").textContent = "Elige obra, concepto e importe."; return; }
     D.partes.push(p); guardar(); $("#m-concepto").value = ""; $("#m-importe").value = ""; T.pintar.parte();
     $("#m-msg").textContent = `Apuntado: ${fEur(p.importe)}.`;
   });
-  document.addEventListener("click", e => {
+  document.addEventListener("click", async e => {
     const t = e.target.closest("button"); if (!t) return;
     if (t.dataset.quitarParte) { D.partes = D.partes.filter(p => p.id !== t.dataset.quitarParte); guardar(); return T.pintar.parte(); }
     if (t.id === "nuevo-trab") { D.trabajadores.push({id:uid(), nombre:"", coste:""}); guardar(); T.pintar.config(); $$("#cuerpo-trab input[data-t=nombre]").pop()?.focus(); }
     if (t.id === "nueva-obra") { D.obras.push({id:uid(), nombre:"", horas:"", material:"", activa:true}); guardar(); T.pintar.config(); $$("#cuerpo-obras input[data-o=nombre]").pop()?.focus(); }
     if (t.dataset.quitarTrab) {
-      if (D.partes.some(p => p.trab === t.dataset.quitarTrab)) { alert("Esta persona tiene horas apuntadas. Borra antes esos apuntes."); return; }
+      if (D.partes.some(p => p.trab === t.dataset.quitarTrab)) { avisar("Esta persona tiene horas apuntadas. Borra antes esos apuntes."); return; }
       D.trabajadores = D.trabajadores.filter(x => x.id !== t.dataset.quitarTrab); guardar(); T.pintar.config();
     }
     if (t.dataset.quitarObra) {
-      if (D.partes.some(p => p.obra === t.dataset.quitarObra)) { alert("Esta obra tiene apuntes. Si ya ha terminado, desmarca “Activa” en lugar de borrarla."); return; }
+      if (D.partes.some(p => p.obra === t.dataset.quitarObra)) { avisar("Esta obra tiene apuntes. Si ya ha terminado, desmarca “Activa” en lugar de borrarla."); return; }
       D.obras = D.obras.filter(x => x.id !== t.dataset.quitarObra); guardar(); T.pintar.config();
     }
   });

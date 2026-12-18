@@ -78,7 +78,7 @@ Todas las páginas legales llevan un aviso de **«PENDIENTE DE REVISIÓN»**. Qu
 - Logo: variante A (tipográfica), versión clara como principal; icono `[a]` sobre fondo oscuro.
 - Lema corto: «Tu negocio pregunta. Tu programa responde.»
 - Precios sin IVA: empresas 100 € + 25 €/mes; programa para el puesto de un trabajador 50 € + 15 €/mes. Solo contratan empresas y autónomos, así que todos los precios se muestran «+ IVA». Los particulares pueden usar gratis plantillas, demo y prueba, pero no contratar.
-- Cuota: incluye acceso, nube, copias, mejoras y ajustes del día a día. Lo grande (un módulo o un programa nuevo) se presupuesta antes.
+- Cuota: incluye acceso, nube, copias, mejoras y ajustes del día a día. Añadir, quitar o editar módulos también va incluido (decidido el 17 dic. 2026).
 - Sin permanencia. Boceto gratis antes de pagar.
 - Captación con plantillas interactivas gratis por sector a cambio del email, más una prueba gratis de 7 días del programa (sin tarjeta y sin cobro automático). Ver `BRIEF-captacion-plantillas.md`.
 - Sectores: se publica uno cada 2 o 3 semanas. Primero restauración.

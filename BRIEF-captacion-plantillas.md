@@ -13,7 +13,7 @@
 - **Precios:**
   - Empresas: **100 € de puesta en marcha + 25 €/mes**.
   - Trabajadores por cuenta ajena (programa personal para trabajar mejor): **50 € + 15 €/mes**.
-  - Las ampliaciones se presupuestan aparte. El cliente puede pedir más opciones cuando quiera.
+  - Añadir, quitar o editar módulos va incluido en la cuota (decidido el 17 dic. 2026). El cliente puede pedir más opciones cuando quiera.
 - **Por dentro:** todos los programas comparten una base común; cada sector añade sus módulos.
 - **Captación:** 100% digital y legal. **Nada de email en frío ni llamadas.** El cliente llega por vídeos cortos (TikTok, Instagram Reels, YouTube Shorts) y deja su email a cambio de una plantilla gratis.
 
@@ -107,7 +107,7 @@ Estas decisiones de Luis cambian o completan lo anterior. Si algo choca, manda e
 - **Formulario de descarga:** además de lo del punto 5, guarda qué pide la persona (una plantilla, las 4 o la prueba).
 - **Contacto:** sin campo de teléfono. El botón de WhatsApp se mantiene, solo para mensajes escritos.
 - **Mapa de la web reducido:** portada, páginas de sector, trabajadores, contacto, gracias, 404 y legales (aviso legal, privacidad, cookies, condiciones de contratación y encargo del tratamiento). Se aplazan el blog, las páginas sueltas de empresas, ejemplos, precios y sobre nosotros, y la página de Zaragoza. Se quita la "prueba del programa real a cambio del email" que había en la portada.
-- **Cuota mensual:** incluye acceso, la nube y los ajustes del día a día. Las ampliaciones grandes (un módulo o un programa nuevo) se presupuestan antes.
+- **Cuota mensual:** incluye acceso, la nube y los ajustes del día a día. Añadir, quitar o editar módulos también va incluido.
 - **Palabras para buscadores y vídeos:** "plantillas gratis", "Excel gratis", "escandallo gratis"… Nunca "software gratis": el programa a medida es de pago.
 - **Proveedor de emails** (Brevo o MailerLite) y **analítica** (Umami o Plausible): se eligen en `sitio.yaml` cuando Luis decida.
 - **Solo contratan empresas y autónomos.** Un trabajador por cuenta ajena no paga su programa: lo contrata su empresa (o él, si es autónomo). El trabajador es el que descubre el programa, usa gratis plantillas, demo y prueba, y se lo enseña a su empresa con el «kit para tu empresa» (mensaje listo para enviar y hoja resumen en `/para-tu-empresa/`). Nunca escribimos nosotros a la empresa: lo envía el trabajador. Los particulares no pueden contratar, pero sí usar plantillas, demo y prueba.

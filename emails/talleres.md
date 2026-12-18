@@ -48,12 +48,12 @@ Va a todos, justo después de confirmar.
 > **[ Abrir mis plantillas ]** → `[DOMINIO]/gracias/talleres/descargas/?utm_source=email&utm_campaign=talleres&utm_content=e1`
 >
 > Qué hay dentro:
-> - **Coste real de la hora de taller:** lo que te cuesta cada hora que facturas y a cuánto cobrarla.
-> - **Rentabilidad por reparación:** lo que te deja cada trabajo y las horas que regalas.
-> - **Stock de recambios y neumáticos:** qué pedir a cada proveedor y qué tienes parado.
-> - **Aviso de próximas revisiones:** a quién le toca revisión o ITV, con aviso por WhatsApp.
+> - **Precio de la hora y punto muerto:** cuántas horas tienes que facturar para cubrir gastos, a cuánto cobrar la hora y qué mejora te da más dinero.
+> - **Rentabilidad por canal y por mecánico:** lo que te deja cada hora para particulares, aseguradoras, renting y flotas, y dónde se regalan horas.
+> - **Dinero perdido en recambios:** recambios sin cobrar o sin margen, piezas paradas y abonos de proveedores que no llegan.
+> - **Clientes que no vuelven:** cuántos clientes has dejado de ver, cuánto te dejaban y a quién escribir primero.
 >
-> Un consejo para empezar: abre «Coste real de la hora de taller» y pon tus gastos y tu equipo. Son 10 minutos y suele dar sorpresas.
+> Un consejo para empezar: abre «Precio de la hora y punto muerto» y pon tus gastos y tu equipo. Son 10 minutos y suele dar sorpresas.
 >
 > [TU NOMBRE]
 > Software a Medida
@@ -79,34 +79,34 @@ Empieza al día siguiente de la entrega. Si la persona contrata o te escribe, s�
 
 ### 2. Día 1 · Lo que de verdad cobras
 
-**Asunto:** ¿Cuántas de las horas de tu taller acabas cobrando?
+**Asunto:** ¿Cuántas horas tienes que facturar este mes para no perder dinero?
 > Hola:
 >
-> Tu mecánico está ocho horas en el taller, pero no cobras ocho: hay diagnosis que no se factura, esperas de recambios, garantías y repasos. Ese porcentaje es lo que más cambia lo que te cuesta cada hora.
+> Tu mecánico está ocho horas en el taller, pero no cobras ocho: hay diagnosis que no se factura, esperas de recambios, garantías y repasos. La plantilla te dice cuántas horas necesitas facturar al mes para cubrir gastos y qué mejora (precio, horas regaladas o tiempo muerto) te da más dinero.
 >
-> **[ Calcular mi hora de taller ]** → `[DOMINIO]/gracias/talleres/descargas/?utm_source=email&utm_campaign=talleres&utm_content=e2`
+> **[ Calcular mi punto muerto ]** → `[DOMINIO]/gracias/talleres/descargas/?utm_source=email&utm_campaign=talleres&utm_content=e2`
 >
 > [TU NOMBRE]
 
-### 3. Día 3 · Las reparaciones que no dejan
+### 3. Día 3 · La aseguradora que no te deja nada
 
-**Asunto:** Hay reparaciones que te hacen perder dinero
+**Asunto:** ¿Cuánto te deja de verdad cada hora para la aseguradora?
 > Hola:
 >
-> Entre las horas de más y el margen de los recambios, hay trabajos que parecen buenos y no lo son. Apunta una semana de reparaciones y enseguida verás cuáles.
+> Entre el baremo que se queda corto, el papeleo de cada peritación y los días que tardan en pagar, hay aseguradoras y rentings que te dejan mucho menos de lo que parece. Apunta un mes de órdenes y lo verás canal por canal, con el precio por hora que tendrías que pedir en la próxima negociación.
 >
-> **[ Abrir rentabilidad por reparación ]** → `[DOMINIO]/gracias/talleres/descargas/?utm_source=email&utm_campaign=talleres&utm_content=e3`
+> **[ Abrir rentabilidad por canal ]** → `[DOMINIO]/gracias/talleres/descargas/?utm_source=email&utm_campaign=talleres&utm_content=e3`
 >
 > [TU NOMBRE]
 
-### 4. Día 6 · Los coches que no vuelven
+### 4. Día 6 · Los clientes que no vuelven
 
-**Asunto:** Cada cliente que no vuelve se va a otro taller
+**Asunto:** ¿Cuántos clientes has dejado de ver este año?
 > Hola:
 >
-> La revisión anual es la mejor excusa para que un cliente vuelva. Si no le avisas tú, le avisará el concesionario. La plantilla de avisos te dice a quién escribir este mes.
+> Un cliente que no viene en un año casi siempre está yendo a otro taller. La plantilla te dice cuántos has perdido, cuánto te dejaban al año y a quién escribir primero, con el WhatsApp ya preparado. Y si quieres un dato más: mira cuánto se te escapa en recambios sin cobrar y abonos que no llegan.
 >
-> **[ Abrir avisos de revisión ]** → `[DOMINIO]/gracias/talleres/descargas/?utm_source=email&utm_campaign=talleres&utm_content=e4`
+> **[ Ver quién se me va ]** → `[DOMINIO]/gracias/talleres/descargas/?utm_source=email&utm_campaign=talleres&utm_content=e4`
 >
 > [TU NOMBRE]
 

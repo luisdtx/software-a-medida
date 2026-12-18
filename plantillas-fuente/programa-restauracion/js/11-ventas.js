@@ -55,7 +55,7 @@ MOD.ventas = {
     "cierre-turnos"(){ cierre.turnoUnico = !cierre.turnoUnico; D.ajustes.turnoUnico = cierre.turnoUnico; if (cierre.turnoUnico) { cierre.comida = num(cierre.comida) + num(cierre.cena) || ""; cierre.cena = ""; } guardar(); pintar(); },
     "ev-nuevo"(){ (D.eventos ||= []).push({id:uid(), fecha:sumaDias(hoy(), 7), nombre:"", factor:1.3}); guardar(); pintar(); },
     "ev-borrar"(el){ D.eventos = D.eventos.filter(x => x.id !== el.dataset.id); guardar(); pintar(); },
-    "ev-festivos"(){ let n = 0; for (let k = 0; k < 366; k++) { const f = sumaDias(hoy(), k), fs = FESTIVOS.find(x => x[0] === f.slice(5)); if (fs && !(D.eventos ||= []).some(e => e.fecha === f)) { D.eventos.push({id:uid(), fecha:f, nombre:fs[1], factor:fs[2]}); n++; } } guardar(); pintar(); if (!n) alert("Ya tenías todos los festivos nacionales. Añade los de tu comunidad y tu pueblo con «Añadir día»."); },
+    "ev-festivos"(){ let n = 0; for (let k = 0; k < 366; k++) { const f = sumaDias(hoy(), k), fs = FESTIVOS.find(x => x[0] === f.slice(5)); if (fs && !(D.eventos ||= []).some(e => e.fecha === f)) { D.eventos.push({id:uid(), fecha:f, nombre:fs[1], factor:fs[2]}); n++; } } guardar(); pintar(); if (!n) avisar("Ya tenías todos los festivos nacionales. Añade los de tu comunidad y tu pueblo con «Añadir día»."); },
     "editar-cierre"(el){ cierre = nuevoCierre(el.dataset.f); pintar(); $("#contenido").scrollIntoView({behavior:"smooth"}); },
     "nuevo-cierre"(){ cierre = nuevoCierre(); pintar(); }
   },

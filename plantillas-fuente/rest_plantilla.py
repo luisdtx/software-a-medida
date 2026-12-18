@@ -162,12 +162,12 @@ T.init = function(){
     if (el.dataset.e) { emp[el.dataset.e] = ["nombre","puesto"].includes(el.dataset.e) ? el.value : vacioONum(el.value); guardar(); return actualizarEquipo(); }
     if (el.dataset.dia) { emp.turnos[+el.dataset.dia] = el.value; guardar(); return actualizarCuadrante(); }
   });
-  document.addEventListener("click", e => {
+  document.addEventListener("click", async e => {
     const t = e.target.closest("button"); if (!t) return;
     if (t.id === "nuevo-emp") { D.empleados.push({id:uid(), nombre:"", puesto:"", bruto:"", pagas:14, horas:40, turnos:["","","","","","",""]}); guardar(); T.pintar.equipo(); $$("#cuerpo-emp input[data-e=nombre]").pop()?.focus(); }
     if (t.dataset.quitarEmp) {
       const emp = D.empleados.find(x => x.id === t.dataset.quitarEmp);
-      if (!confirm(`¿Quitar a ${emp.nombre || "esta persona"} del equipo y del cuadrante?`)) return;
+      if (!(await confirmar(`¿Quitar a ${emp.nombre || "esta persona"} del equipo y del cuadrante?`))) return;
       D.empleados = D.empleados.filter(x => x.id !== t.dataset.quitarEmp); guardar(); T.pintar.equipo();
     }
   });
