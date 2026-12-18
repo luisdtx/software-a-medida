@@ -34,6 +34,15 @@ MOD.appcc = {
       `<select class="campo campo-tabla" data-b="appcc.tareas:${t.id}:frecuencia" data-t="txt" data-r="1"><option value="diaria" ${t.frecuencia === "diaria" ? "selected" : ""}>Cada día</option><option value="semanal" ${t.frecuencia === "semanal" ? "selected" : ""}>Una vez a la semana</option></select>`,
       t.frecuencia === "semanal" ? `<select class="campo campo-tabla" data-b="appcc.tareas:${t.id}:dia" data-t="num">${DIAS.map((d, i) => `<option value="${i}" ${i === num(t.dia) ? "selected" : ""}>${d}</option>`).join("")}</select>` : "",
       `<button class="quitar" type="button" data-accion="ta-borrar" data-id="${t.id}" aria-label="Quitar">${ico("x")}</button>`]);
+    const docs = A.documentos ||= [];
+    const filasDoc = docs.map(x => { const p = proximaRevision(x), est = !p ? (x.ultima ? UI.estado("ok", "Sin fecha fija") : UI.estado("medio", "Sin apuntar")) : p < hoyS ? UI.estado("alto", "Caducado") : p <= sumaDias(hoyS, 30) ? UI.estado("medio", "Vence pronto") : UI.estado("ok", "Al día");
+      return [`<input class="campo campo-tabla" style="min-width:230px" data-b="appcc.documentos:${x.id}:nombre" data-t="txt" value="${esc(x.nombre)}">`,
+        `<input class="campo campo-tabla" type="date" data-b="appcc.documentos:${x.id}:ultima" data-t="txt" data-r="1" value="${esc(x.ultima || "")}" max="${hoyS}" aria-label="Última vez">`,
+        `<input class="campo campo-tabla dcha num" style="width:60px" data-b="appcc.documentos:${x.id}:cada" data-t="num" data-r="1" value="${ec(x.cada)}" inputmode="numeric" aria-label="Cada cuántos meses"> meses`,
+        p ? fFecha(p) : "—", est,
+        `<input class="campo campo-tabla" style="min-width:180px" data-b="appcc.documentos:${x.id}:nota" data-t="txt" value="${esc(x.nota || "")}" placeholder="Empresa, teléfono, nº de certificado…">`,
+        `<button class="quitar" type="button" data-accion="doc-borrar" data-id="${x.id}" aria-label="Quitar">${ico("x")}</button>`]; });
+    const docMal = docs.filter(x => { const p = proximaRevision(x); return p && p < hoyS; });
     return UI.cabecera("Higiene y APPCC", "Higiene y APPCC", "Los registros diarios que te pide Sanidad: temperaturas, limpiezas y recepción de mercancía. Dos minutos al día desde el móvil.", `${diaSel}<button class="btn-sec btn-peq" type="button" data-accion="imprimir">${ico("printer")}Imprimir registros</button>`)
       + UI.pregunta("¿Tengo los registros de higiene al día?", resp)
       + `<div class="kpis">${UI.kpi({etq:f === hoyS ? "Temperaturas de hoy" : `Temperaturas del ${fFecha(f)}`, val:`${tempsHoy} de ${A.equipos.length}`, per:!abierto(f) ? "Día de cierre" : tempsHoy < A.equipos.length ? "Pendientes" : "Hechas", mal:tempsHoy < A.equipos.length && abierto(f)})}${UI.kpi({etq:"Limpiezas", val:`${limpHoy} de ${tareasHoy.length}`, per:f === hoyS ? "Hoy" : fFecha(f)})}${UI.kpi({etq:"Días completos", val:`${diaOk(diasOk, pasados.length)}`, per:"Últimos 30 días abiertos"})}${UI.kpi({etq:"Fuera de rango", val:String(incid.length), per:"Últimos 30 días", mal:incid.some(r => !String(r.accion || "").trim())})}</div>`
@@ -42,6 +51,8 @@ MOD.appcc = {
       + UI.caja(f === hoyS ? "Limpiezas de hoy" : `Limpiezas del ${fFecha(f)}`, tareasHoy.length ? `<ul class="lista-chk">${filasL}</ul>` : `<p class="vacio-msg">Hoy no toca ninguna limpieza del plan.</p>`)
       + UI.caja("Mercancía recibida", recep.length ? UI.tabla([{t:"Proveedor"},{t:"Albarán"},{t:"Temperatura", num:true},{t:"Estado"}], recep.map(c => [esc(prov(c.proveedor)?.nombre || "—"), esc(c.numero), c.recepcion.temp !== "" ? `${ec(c.recepcion.temp)} ºC` : "—", c.recepcion.estado === "ok" ? UI.estado("ok", "Correcta") : UI.estado("alto", c.recepcion.estado === "rechazado" ? "Rechazada" : "Con incidencias")])) : `<p class="vacio-msg">Sin mercancía recibida ${f === hoyS ? "hoy" : "ese día"}. Se apunta al guardar el albarán.</p>`)
       + UI.caja("Registros de los últimos 30 días", UI.tabla([{t:"Día"}, ...A.equipos.map(q => ({t:esc(q.nombre), num:true})), {t:"Limpiezas", num:true}, {t:"Incidencias"}], hist), {completo:true, nota:"Imprímelo o descárgalo para la inspección de Sanidad."})
+      + UI.caja("Revisiones y documentos", UI.tabla([{t:"Qué"},{t:"Última vez"},{t:"Cada cuánto", num:true},{t:"Próxima", num:true},{t:"Estado"},{t:"Notas"},{t:""}], filasDoc, {vacio:"Añade las revisiones que tienes que pasar."}) + `<button class="btn-sec btn-peq" type="button" data-accion="doc-nuevo" style="margin-top:10px">${ico("plus")}Añadir revisión o documento</button>`,
+          {completo:true, nota:`Control de plagas, extintores, campana, formación del personal, seguro… El programa te avisa un mes antes de que venza.${docMal.length ? ` <strong class="t-baja">Tienes ${docMal.length} ${docMal.length === 1 ? "caducado" : "caducados"}.</strong>` : ""}`})
       + UI.caja("Tus equipos de frío", UI.tabla([{t:"Equipo"},{t:"Tipo"},{t:"Mínimo (ºC)", num:true},{t:"Máximo (ºC)", num:true},{t:""}], filasEq, {vacio:"Añade tus cámaras, congeladores y botelleros."}) + `<button class="btn-sec btn-peq" type="button" data-accion="eq-nuevo" style="margin-top:10px">${ico("plus")}Añadir equipo</button>`)
       + UI.caja("Tu plan de limpieza", UI.tabla([{t:"Qué se limpia"},{t:"Cada cuánto"},{t:"Qué día"},{t:""}], filasTa, {vacio:"Añade las tareas de limpieza."}) + `<button class="btn-sec btn-peq" type="button" data-accion="ta-nuevo" style="margin-top:10px">${ico("plus")}Añadir tarea</button>`)
       + `</div><p class="caja-nota">Estos son los registros de tu plan de autocontrol (APPCC, artículo 5 del Reglamento CE 852/2004). Qué controlar y cómo depende de lo que cocinas: si no tienes el plan por escrito, pídeselo a tu asesor de seguridad alimentaria.</p>`;
@@ -49,8 +60,10 @@ MOD.appcc = {
   ui(el){ if (el.dataset.ui === "appcc-dia") { appccDia = el.value && el.value < hoy() ? el.value : null; pintar(); } },
   acciones:{
     "eq-nuevo"(){ D.appcc.equipos.push({id:uid(), nombre:"", tipo:"frio", min:0, max:4}); guardar(); pintar(); },
-    "eq-borrar"(el){ if (!confirm("¿Quitar este equipo? Sus registros anteriores se conservan.")) return; D.appcc.equipos = D.appcc.equipos.filter(x => x.id !== el.dataset.id); guardar(); pintar(); },
+    async "eq-borrar"(el){ if (!await confirmar("¿Quitar este equipo? Sus registros anteriores se conservan.")) return; D.appcc.equipos = D.appcc.equipos.filter(x => x.id !== el.dataset.id); guardar(); pintar(); },
     "ta-nuevo"(){ D.appcc.tareas.push({id:uid(), nombre:"", frecuencia:"diaria", dia:""}); guardar(); pintar(); },
+    "doc-nuevo"(){ (D.appcc.documentos ||= []).push({id:uid(), nombre:"", cada:12, ultima:"", nota:""}); guardar(); pintar(); },
+    async "doc-borrar"(el){ if (!await confirmar("¿Quitar esta revisión?")) return; D.appcc.documentos = D.appcc.documentos.filter(x => x.id !== el.dataset.id); guardar(); pintar(); },
     "ta-borrar"(el){ D.appcc.tareas = D.appcc.tareas.filter(x => x.id !== el.dataset.id); guardar(); pintar(); }
   }
 };

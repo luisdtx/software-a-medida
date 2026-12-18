@@ -11,7 +11,7 @@ MOD.reservas = {
     const turno = t => { const xs = rs.filter(r => (r.turno || "cena") === t), pax = sum(xs, r => num(r.personas));
       const barra = aforo ? `<div class="progreso" style="margin:4px 0 10px"><div class="hecho ${pax > aforo ? "corto" : ""}" style="width:${Math.min(pax / aforo, 1) * 100}%"></div></div><p class="caja-nota sin-m">${pax} de ${aforo} plazas${pax > aforo ? ": por encima del aforo" : ""}</p>` : "";
       return UI.caja(`${t === "comida" ? "Comida" : "Cena"} · ${xs.length} ${xs.length === 1 ? "reserva" : "reservas"}, ${pax} personas`, barra + UI.tabla([{t:"Hora"},{t:"Nombre"},{t:"Personas", num:true},{t:"Teléfono"},{t:"Nota"},{t:""}],
-        xs.map(r => [esc(r.hora), esc(r.nombre), num(r.personas), esc(r.telefono || ""), esc(r.nota || ""), `<button class="quitar" type="button" data-accion="res-borrar" data-id="${r.id}" aria-label="Anular">${ico("x")}</button>`]), {vacio:"Sin reservas."})); };
+        xs.map(r => [esc(r.hora), esc(r.nombre), num(r.personas), esc(r.telefono || ""), esc(r.nota || ""), r.grupo ? `<button class="btn-sec btn-peq" type="button" data-accion="res-grupo" data-id="${r.grupo}">Ver grupo</button>` : `<button class="quitar" type="button" data-accion="res-borrar" data-id="${r.id}" aria-label="Anular">${ico("x")}</button>`]), {vacio:"Sin reservas."})); };
     const p = prevision(f), pax = sum(rs, r => num(r.personas));
     const sem = dias.slice(0, 7).map(g => { const xs = reservasDe(g), pv = prevision(g); return [`${DIAS[diaSem(g)]} ${fFecha(g)}`, sum(xs.filter(r => r.turno === "comida"), r => num(r.personas)) || "—", sum(xs.filter(r => r.turno !== "comida"), r => num(r.personas)) || "—", abierto(g) ? fNum(pv.comensales, 0) : "Cerrado"]; });
     const b = reservaBorr;
@@ -36,10 +36,11 @@ MOD.reservas = {
   acciones:{
     "res-dia"(el){ reservasDia = el.dataset.f; reservaBorr = nuevaReserva(reservasDia); pintar(); },
     "res-guardar"(){
-      const b = reservaBorr; if (!String(b.nombre).trim() || !(num(b.personas) > 0)) return alert("Pon al menos el nombre y cuántas personas.");
+      const b = reservaBorr; if (!String(b.nombre).trim() || !(num(b.personas) > 0)) return avisar("Pon al menos el nombre y cuántas personas.");
       (D.reservas ||= []).push({id:uid(), fecha:b.fecha, turno:b.turno, hora:b.hora, nombre:String(b.nombre).trim(), personas:num(b.personas), telefono:b.telefono, nota:b.nota});
       reservasDia = b.fecha; reservaBorr = nuevaReserva(b.fecha); guardar(); pintar();
     },
+    "res-grupo"(el){ grupoSel = el.dataset.id; ir("grupos"); },
     "res-borrar"(el){ borrarDe("reservas", el.dataset.id, "¿Anular esta reserva?"); }
   }
 };

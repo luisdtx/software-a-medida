@@ -59,10 +59,17 @@ export const preguntas: Pregunta[] = [
       `${sitio.precios.cuota_incluye.join('. ')}. Son ${e.cuota.principal}/mes ${e.cuota.ivaIncluido ? 'IVA incluido' : '+ IVA'} para empresas y ${t.cuota.principal}/mes ${t.cuota.ivaIncluido ? 'IVA incluido' : '+ IVA'} para el programa de un trabajador.`,
   },
   {
+    id: 'por-que-barato', grupo: 'Precios y contratación', portada: true,
+    pregunta: '¿Por qué es tan barato? ¿Dónde está la trampa?',
+    respuesta:
+      'No hay trampa: cuesta menos porque lo hacemos de otra manera. Programamos con herramientas de inteligencia artificial, que hacen en días lo que antes llevaba meses a un equipo; las cuentas que son iguales en todos los negocios ya están hechas y probadas; no tenemos comerciales, oficinas ni inversores que pagar; y la nube nos cuesta céntimos por cliente. Además, en un solo programa tienes lo que otros venden en varias suscripciones.'
+      + (sitio.prueba.activa ? ` Y no tienes que fiarte: lo pruebas ${sitio.prueba.dias} días gratis${sinPermanencia ? ' y, si contratas, no hay permanencia' : ''}.` : ''),
+  },
+  {
     id: 'ampliaciones', grupo: 'Precios y contratación', portada: true,
     pregunta: '¿Y si más adelante quiero añadir cosas?',
     respuesta:
-      `Tu programa crece cuando tú quieras. Los ajustes y mejoras del día a día (un dato nuevo, otro informe, cambiar una pantalla) van incluidos en la cuota. ${sitio.precios.ampliaciones}`,
+      `Tu programa crece cuando tú quieras: un dato nuevo, otro informe, cambiar una pantalla o un módulo entero. ${sitio.precios.ampliaciones}`,
   },
   {
     id: 'permanencia', grupo: 'Precios y contratación',

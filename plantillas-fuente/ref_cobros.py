@@ -135,7 +135,7 @@ function recordatorio(f){
 
 T.init = function(){
   $("#f-fecha").addEventListener("change", ponerVence);
-  $("#f-factura").addEventListener("submit", e => {
+  $("#f-factura").addEventListener("submit", async e => {
     e.preventDefault();
     const f = {id:uid(), cliente:$("#f-cliente").value.trim(), concepto:$("#f-concepto").value.trim(), numero:$("#f-numero").value.trim(),
       fecha:$("#f-fecha").value || hoy(), vence:$("#f-vence").value || hoy(), importe:num($("#f-importe").value), cobrado:0};
@@ -149,7 +149,7 @@ T.init = function(){
     if (t.dataset.cobrar) { const f = D.facturas.find(x => x.id === t.dataset.cobrar); f.cobrado = num(f.importe); guardar(); return T.pintar.facturas(); }
     if (t.dataset.quitarFact) {
       const f = D.facturas.find(x => x.id === t.dataset.quitarFact);
-      if (!confirm(`¿Borrar la factura de ${f.cliente}? No se puede deshacer.`)) return;
+      if (!(await confirmar(`¿Borrar la factura de ${f.cliente}? No se puede deshacer.`))) return;
       D.facturas = D.facturas.filter(x => x.id !== t.dataset.quitarFact); guardar(); return T.pintar.facturas();
     }
     if (t.dataset.recordar) {

@@ -55,7 +55,9 @@ const ventasEntre = (a, b) => D.ventas.filter(v => entre(v.fecha, a, b));
 const ventasMes = m => D.ventas.filter(v => mesDe(v.fecha) === m);
 const eventoEn = f => (D.eventos || []).find(e => e.fecha === f);
 const abierto = f => { const ev = eventoEn(f); return ev && String(ev.factor) !== "" && num(ev.factor) === 0 ? false : !!D.ajustes.abiertos[diaSem(f)]; };
-const reservasDe = f => (D.reservas || []).filter(r => r.fecha === f);
+/** Reservas del día, con los grupos confirmados (que también ocupan sala) */
+const reservasDe = f => [...(D.reservas || []).filter(r => r.fecha === f),
+  ...(D.grupos || []).filter(g => g.fecha === f && g.estado === "confirmado").map(g => ({id:"g-" + g.id, grupo:g.id, fecha:f, turno:g.turno, hora:g.hora, nombre:`${g.tipo}: ${g.cliente}`, personas:num(g.personas), telefono:g.telefono, nota:"Grupo"}))];
 /** Previsión del día: media del mismo día de la semana en las 4 semanas anteriores, corregida si es un día especial */
 function prevision(f){
   const ev = eventoEn(f), nada = {total:0, sala:0, delivery:0, comensales:0, evento:ev};
@@ -252,10 +254,74 @@ function avisos(){
     const faltan = AP.equipos.filter(q => !AP.registros.some(r => r.fecha === hoyS && r.equipo === q.id));
     if (abierto(hoyS) && faltan.length) A.push(["medio", "Temperaturas de hoy sin apuntar", `${faltan.map(q => q.nombre).join(", ")}.`, "appcc"]);
   }
+  // Grupos: alérgenos del grupo en el menú y señales sin cobrar
+  (D.grupos || []).filter(g => g.estado === "confirmado" && g.fecha >= hoyS && g.fecha <= sumaDias(hoyS, 21)).forEach(g => {
+    const x = calcGrupo(g);
+    if (x.conflictos.length) A.push(["alto", `El menú de ${g.cliente} lleva ${[...new Set(x.conflictos.map(c => nombreAlergeno(c.alergeno).toLowerCase()))].join(" y ")}`, `En el grupo hay alguien con esa alergia: ${[...new Set(x.conflictos.map(c => c.plato))].join(", ")}. Cámbialo o prepara una alternativa.`, "grupos"]);
+    if (num(g.senal) > 0 && !g.senalCobrada && g.fecha <= sumaDias(hoyS, 7)) A.push(["medio", `Señal sin cobrar: ${g.cliente}`, `${fEur0(num(g.senal))} del ${g.tipo.toLowerCase()} del ${fFecha(g.fecha)}.`, "grupos"]);
+  });
+  // Elaboraciones caducadas o que caducan hoy
+  lotesActivos().forEach(l => { const c = caducaLote(l), e = elab(l.elab); if (!c) return;
+    if (c < hoyS) A.push(["alto", `${e.nombre} caducada (lote ${l.codigo})`, `Caducó el ${fFecha(c)}. Retírala y apúntala como merma.`, "produccion"]);
+    else if (c === hoyS) A.push(["medio", `${e.nombre} caduca hoy (lote ${l.codigo})`, `Quedan ${fNum(num(l.cantidad), 2)} ${UNI[e.unidad].txt}. Úsala hoy o retírala.`, "produccion"]); });
+  // Revisiones y documentos
+  (D.appcc?.documentos || []).forEach(x => { const p = proximaRevision(x); if (!p || !String(x.nombre).trim()) return;
+    if (p < hoyS) A.push(["alto", `${x.nombre}: caducado`, `Tocaba el ${fFecha(p)}. Es de lo primero que piden en una inspección.`, "appcc"]);
+    else if (p <= sumaDias(hoyS, 30)) A.push(["medio", `${x.nombre}: vence pronto`, `El ${fFecha(p)}. Llama ya para pedir cita.`, "appcc"]); });
   // Fichajes sin salida
   (D.fichajes || []).filter(x => x.fecha < hoyS && x.entrada && !x.salida).forEach(x => A.push(["medio", `${porId(D.empleados, x.emp)?.nombre || "Alguien"} no fichó la salida el ${fFecha(x.fecha)}`, "Corrígelo en el registro de jornada.", "personal"]));
   const orden = {alto:0, medio:1, ok:2, info:3};
   return A.map(([nivel, titulo, detalle, modulo]) => ({nivel, titulo, detalle, modulo})).sort((a,b) => orden[a.nivel] - orden[b.nivel]);
+}
+
+/* Grupos y eventos */
+const ESTADOS_GRUPO = [["presupuesto","Presupuesto enviado"],["confirmado","Confirmado"],["celebrado","Celebrado"],["anulado","Anulado"]];
+const TIPOS_GRUPO = ["Comunión","Bautizo","Boda","Cumpleaños","Cena de empresa","Comida de empresa","Despedida","Otro"];
+function calcGrupo(g){
+  const items = (g.menu || []).map(x => { const p = porId(D.platos, x.plato); return {x, p, coste: p ? costePlato(p) * num(x.raciones) : 0, alerg: p ? alergenosDe(p) : []}; });
+  const coste = sum(items, i => i.coste) + num(g.extra), precio = num(g.precio), neto = sinIva(precio), margen = neto - coste;
+  const pax = num(g.personas), obj = num(D.objetivos.food) / 100, pct = neto > 0 ? coste / neto : NaN;
+  const conflictos = items.flatMap(i => i.alerg.filter(a => (g.alergias || []).includes(a)).map(a => ({plato:i.p.nombre, alergeno:a})));
+  return {items, coste, precio, neto, margen, pct, pax, total:precio * pax, totalNeto:neto * pax, margenTotal:margen * pax, conflictos,
+    pendiente: Math.max(precio * pax - (g.senalCobrada ? num(g.senal) : 0), 0),
+    recomendado: obj > 0 && coste > 0 ? Math.ceil(coste / obj * (1 + IVA())) : NaN};
+}
+const nombreAlergeno = k => (ALERGENOS.find(a => a[0] === k) || [k, k])[1];
+
+/* Producción: qué preparar cada día según la previsión y los grupos */
+function racionesPrevistas(f){
+  const b = sumaDias(hoy(), -1), a = sumaDias(b, -27), v28 = sum(ventasEntre(a, b), totalV), pv = prevision(f).total;
+  const r = {};
+  D.platos.forEach(p => { const u = v28 > 0 ? unidadesEntre(p, a, b) / v28 * pv : 0; if (u > 0) r[p.id] = {plato:p, carta:u, grupos:0}; });
+  (D.grupos || []).filter(g => g.fecha === f && g.estado === "confirmado").forEach(g => (g.menu || []).forEach(x => {
+    const p = porId(D.platos, x.plato); if (!p) return;
+    (r[p.id] ||= {plato:p, carta:0, grupos:0}).grupos += num(x.raciones) * num(g.personas);
+  }));
+  return Object.values(r).map(x => ({...x, total:x.carta + x.grupos})).sort((a, b) => b.total - a.total);
+}
+const caducaLote = l => { const e = elab(l.elab); return e && num(e.vida) > 0 ? sumaDias(l.fecha, num(e.vida)) : null; };
+const lotesActivos = () => (D.lotes || []).filter(l => l.estado === "activo" && elab(l.elab));
+function produccion(f){
+  const rac = racionesPrevistas(f), nec = {};
+  rac.forEach(r => r.plato.lineas.forEach(l => { const e = elab(l.ing); if (!e) return; nec[e.id] = (nec[e.id] || 0) + num(l.cantidad) / UNI[e.unidad].f * r.total; }));
+  return (D.elaboraciones || []).map(e => {
+    const hay = sum(lotesActivos().filter(l => l.elab === e.id && (!caducaLote(l) || caducaLote(l) >= f)), l => num(l.cantidad));
+    const necesita = nec[e.id] || 0;
+    return {e, necesita, hay, preparar:Math.max(necesita - hay, 0)};
+  });
+}
+
+/* Revisiones y documentos */
+const sumaMeses = (s, n) => { const f = deIso(s), d = f.getDate(); f.setDate(1); f.setMonth(f.getMonth() + n); f.setDate(Math.min(d, diasDelMes(iso(f).slice(0, 7)))); return iso(f); };
+const proximaRevision = x => x.ultima && num(x.cada) > 0 ? sumaMeses(x.ultima, num(x.cada)) : null;
+
+/* Delivery: lo que te deja un plato en la plataforma */
+function calcDelivery(p, comision){
+  const c = calcPlato(p), pd = num(p.precioDelivery) || c.precio, com = num(comision) / 100;
+  const margen = sinIva(pd) - pd * com - c.coste - num(p.envase);
+  const den = 1 / (1 + IVA()) - com;
+  const minimo = c.coste > 0 && den > 0 ? Math.ceil((c.margen + c.coste + num(p.envase)) / den * 20) / 20 : NaN;
+  return {sala:c.margen, precio:pd, margen, minimo, propio:!!num(p.precioDelivery)};
 }
 
 /* APPCC */

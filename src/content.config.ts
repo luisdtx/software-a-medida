@@ -36,6 +36,15 @@ const sectores = defineCollection({
         })
         .optional(),
       faq: z.array(z.object({ pregunta: z.string(), respuesta: z.string() })).optional(),
+      // Lo que costaría lo mismo con programas por separado (opcional)
+      comparativa: z
+        .object({
+          titular: z.string(),
+          filas: z.array(z.object({ que: z.string(), precio: z.string() })),
+          total: z.string(),
+          nota: z.string(),
+        })
+        .optional(),
     })
     .superRefine((s, ctx) => {
       // Un sector publicado necesita todos sus textos

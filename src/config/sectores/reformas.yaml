@@ -1,16 +1,15 @@
 # =====================================================================
 #  SECTOR: CONSTRUCCIÓN Y REFORMAS  ·  página /reformas
-#  Textos y plantillas listos. Sigue en "proximamente" hasta que Luis
-#  decida lanzarlo (el plan es un sector nuevo cada 2-3 semanas).
-#  Para publicarlo: cambia estado a "publicado", rellena el vídeo y la
-#  prueba, ejecuta `node scripts/generar-og.cjs` y prepara emails/reformas.md.
+#  Publicado en diciembre de 2026 con las plantillas gratis y la prueba
+#  del programa (public/prueba/reformas/, se genera desde
+#  plantillas-fuente/programa-reformas/). Falta el enlace del vídeo.
 #  · La palabra entre corchetes de los titulares sale en naranja.
 #  · {puesta}, {cuota} y {dias} se cambian solos por los datos de sitio.yaml.
 # =====================================================================
 orden: 2
-estado: "proximamente"
+estado: "publicado"
 nombre: "Construcción y reformas"
-para_quien: "Empresas de reformas, construcción y oficios"
+para_quien: "Empresas de reformas y construcción, de autónomos a constructoras"
 icono: "hard-hat"
 
 seo:
@@ -60,7 +59,7 @@ automatica:
   # Enlace de YouTube del vídeo de demostración
   video: "[VÍDEO DEMO REFORMAS]"
   # Enlace a la prueba gratis del programa de este sector
-  prueba: "[ENLACE PRUEBA REFORMAS]"
+  prueba: "/prueba/reformas/"
 
 faq:
   - pregunta: "¿Las plantillas son gratis de verdad?"
@@ -72,4 +71,8 @@ faq:
   - pregunta: "Ya uso las plantillas. ¿Puedo pasar al programa sin empezar de cero?"
     respuesta: "Sí. Nos mandas la copia que guardas desde cada plantilla y cargamos tus obras, tu equipo y tus facturas en tu programa: en pocos días lo tienes funcionando con tus datos."
   - pregunta: "¿Qué pasa cuando acaban los {dias} días de prueba?"
-    respuesta: "Nada que no quieras: no se cobra ni se renueva solo. Si te ha convencido, te hacemos tu programa a medida por {puesta} de puesta en marcha y {cuota} al mes, sin permanencia."
+    respuesta: "Nada que no quieras: no se cobra ni se renueva solo. Si te ha convencido, te hacemos tu programa a medida con tus datos de la prueba ya cargados, por {puesta} de puesta en marcha y {cuota} al mes, sin permanencia."
+  - pregunta: "Uso Presto o Arquímedes. ¿Tengo que volver a teclear los presupuestos?"
+    respuesta: "No. El programa importa los presupuestos en formato BC3, el que exportan Presto, Arquímedes y la mayoría de programas de mediciones, con sus capítulos, partidas y costes descompuestos."
+  - pregunta: "¿Sirve para una empresa pequeña y para una constructora?"
+    respuesta: "Sí. Eliges los módulos que usas: un autónomo de reformas puede quedarse con obras, presupuestos, partes y cobros, y una constructora añadir planificación, subcontratas, maquinaria, certificaciones y PRL. Y cada módulo se adapta a tu forma de trabajar."

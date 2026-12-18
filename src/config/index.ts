@@ -31,7 +31,16 @@ export const sitio = datos as {
   };
   analitica: { proveedor: 'ninguna' | 'umami' | 'plausible'; id: string };
   testimonios: { mostrar: boolean; lista: { texto: string; nombre: string; cargo: string }[] };
+  ventaja: {
+    titular: string; entradilla: string;
+    razones: { icono: string; titulo: string; texto: string }[];
+    garantias_titulo: string; garantias_entradilla: string;
+  };
 };
+
+/** ¿El sector tiene ya su programa de prueba? (automatica.prueba es una ruta de la web, como "/prueba/restauracion/") */
+export const tienePrueba = (d: { automatica?: { prueba?: string } }) =>
+  !!sitio.prueba.activa && typeof d.automatica?.prueba === 'string' && d.automatica.prueba.trim().startsWith('/');
 
 /** ¿Es un dato pendiente, del tipo "[EMAIL]"? */
 export const pendiente = (v: unknown) => typeof v === 'string' && /^\[[^\]]+\]$/.test(v.trim());

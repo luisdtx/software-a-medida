@@ -65,20 +65,20 @@ MOD.inventario = {
       pedidoBorr = {proveedor:pid, lineas:stock.filter(({i, s}) => isFinite(s) && num(i.min) > 0 && s < num(i.min)).map(({i, s}) => ({ing:i.id, paquetes:Math.ceil((num(i.min) * 2 - s) / (num(i.cantidad) || 1))}))}; pintar(); },
     "ped-quitar"(el){ pedidoBorr.lineas.splice(+el.dataset.k, 1); pintar(); },
     "ped-cancelar"(){ pedidoBorr = null; pintar(); },
-    "ped-copiar"(){ const t = textoPedido(pedidoBorr); navigator.clipboard?.writeText(t).then(() => alert("Pedido copiado. Pégalo en un mensaje o un email a tu proveedor."), () => prompt("Copia el pedido:", t)); },
+    async "ped-copiar"(){ const t = textoPedido(pedidoBorr); navigator.clipboard?.writeText(t).then(() => avisar("Pedido copiado. Pégalo en un mensaje o un email a tu proveedor."), () => prompt("Copia el pedido:", t)); },
     "ped-enviar"(){
-      const ls = pedidoBorr.lineas.filter(l => num(l.paquetes) > 0); if (!ls.length) return alert("El pedido está vacío.");
+      const ls = pedidoBorr.lineas.filter(l => num(l.paquetes) > 0); if (!ls.length) return avisar("El pedido está vacío.");
       const pv = prov(pedidoBorr.proveedor), tel = String(pv?.telefono || "").replace(/\D/g, ""), t = textoPedido(pedidoBorr);
       window.open(`https://wa.me/${tel ? (tel.length === 9 ? "34" + tel : tel) : ""}?text=${encodeURIComponent(t)}`, "_blank", "noopener");
       (D.pedidos ||= []).push({id:uid(), fecha:hoy(), proveedor:pedidoBorr.proveedor, estado:"enviado", lineas:ls.map(l => ({ing:l.ing, paquetes:num(l.paquetes)}))});
       pedidoBorr = null; guardar(); pintar();
     },
     "rec-cancelar"(){ recuento = null; pintar(); },
-    "rec-guardar"(){
+    async "rec-guardar"(){
       const ex = D.recuentos.find(r => r.fecha === recuento.fecha), lineas = Object.fromEntries(Object.entries(recuento.lineas).map(([k,v]) => [k, num(v)]));
       if (recuento.parcial && ex) Object.assign(ex.lineas, lineas);
       else {
-        if (ex && !confirm(`Ya hay un recuento del ${fFecha(recuento.fecha)}. ¿Lo sustituimos?`)) return;
+        if (ex && !await confirmar(`Ya hay un recuento del ${fFecha(recuento.fecha)}. ¿Lo sustituimos?`)) return;
         D.recuentos = D.recuentos.filter(r => r.fecha !== recuento.fecha);
         D.recuentos.push({id:uid(), fecha:recuento.fecha, lineas, parcial:!!recuento.parcial});
       }

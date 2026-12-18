@@ -1,6 +1,6 @@
 # SECTOR: Tiendas · Próximamente. Cuando esté listo, Claude completa este
 # archivo (textos, plantillas, preguntas) y cambia el estado a "publicado".
-orden: 5
+orden: 6
 estado: "proximamente"
 nombre: "Tiendas"
 para_quien: "Comercios de barrio y tiendas especializadas"

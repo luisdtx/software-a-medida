@@ -61,6 +61,20 @@ automatica:
   # Enlace a la prueba gratis del programa de este sector
   prueba: "/prueba/restauracion/"
 
+# Lo que costaría lo mismo con programas por separado (sale en "Por qué cuesta menos").
+# Son rangos de precios publicados, sin nombrar a nadie. Revísalos cada pocos meses.
+comparativa:
+  titular: "Lo que pagarías por separado"
+  filas:
+    - que: "Escandallos, compras e inventario"
+      precio: "de 44 a 248 €/mes"
+    - que: "APPCC y registros de higiene"
+      precio: "de 20 a 25 €/mes"
+    - que: "Turnos, cuadrante y fichaje"
+      precio: "de 59 a 99 €/mes"
+  total: "de 120 a 370 €/mes"
+  nota: "Tarifas publicadas por programas de gestión para hostelería, sin IVA, consultadas en diciembre de 2026. No incluyen el TPV."
+
 faq:
   - pregunta: "¿Las plantillas son gratis de verdad?"
     respuesta: "Sí. Solo te pedimos un email para enviártelas. No te pediremos tarjeta ni te cobraremos nada."
