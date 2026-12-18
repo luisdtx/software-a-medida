@@ -277,3 +277,7 @@ body{font-optical-sizing:auto;-webkit-font-smoothing:antialiased}
 .comparar > div + div li::marker{color:var(--naranja-claro)}
 .b-local{background:#E0A100}
 .b-sueldos{background:#2D6FB0}
+/* Que nada se salga de la pantalla en el móvil */
+.dos-col > *,.grid-campos > *{min-width:0}
+.bloque{min-width:0;max-width:100%}
+@media (max-width:620px){ .bloque > .tabla,.bloque > table,.dos-col .tabla{display:block;max-width:100%;overflow-x:auto} .tabla-hoja{font-size:.86rem} }

@@ -286,6 +286,10 @@ body{font-optical-sizing:auto;-webkit-font-smoothing:antialiased}
 .comparar > div + div li::marker{color:var(--naranja-claro)}
 .b-local{background:#E0A100}
 .b-sueldos{background:#2D6FB0}
+/* Que nada se salga de la pantalla en el móvil */
+.dos-col > *,.grid-campos > *{min-width:0}
+.bloque{min-width:0;max-width:100%}
+@media (max-width:620px){ .bloque > .tabla,.bloque > table,.dos-col .tabla{display:block;max-width:100%;overflow-x:auto} .tabla-hoja{font-size:.86rem} }
 
 
 /* ===== Componentes comunes de las plantillas generadas ===== */
@@ -537,6 +541,24 @@ function csv(filas, nombre){
   descargar(texto, `${nombre}-${hoy()}.csv`, "text/csv;charset=utf-8");
 }
 
+/* ===== Avisos y preguntas dentro de la página (las ventanas del navegador a veces están bloqueadas) ===== */
+function dialogo({texto, si = "Aceptar", no = "", campo = null}){
+  return new Promise(res => {
+    if (!document.getElementById("dlg-estilo")) document.head.insertAdjacentHTML("beforeend", `<style id="dlg-estilo">.dlg-fondo{position:fixed;inset:0;background:rgb(23 20 15 / .45);display:flex;align-items:center;justify-content:center;z-index:1000;padding:16px}.dlg{background:#fff;border-radius:14px;max-width:420px;width:100%;padding:20px;box-shadow:0 20px 50px rgb(0 0 0 / .25)}.dlg p{margin:0 0 14px;line-height:1.45}.dlg .campo{width:100%;margin-bottom:14px}.dlg-bot{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}@media print{.dlg-fondo{display:none}}</style>`);
+    const f = document.createElement("div"); f.className = "dlg-fondo";
+    f.innerHTML = `<div class="dlg" role="dialog" aria-modal="true"><p></p>${campo !== null ? `<input class="campo" type="text">` : ""}<div class="dlg-bot">${no ? `<button type="button" class="btn-linea" data-dlg="no"></button>` : ""}<button type="button" class="btn" data-dlg="si"></button></div></div>`;
+    f.querySelector("p").textContent = texto; f.querySelector('[data-dlg="si"]').textContent = si; if (no) f.querySelector('[data-dlg="no"]').textContent = no;
+    const inp = f.querySelector("input"); if (inp) inp.value = campo;
+    const fin = v => { f.remove(); document.removeEventListener("keydown", tecla, true); res(v); };
+    const tecla = ev => { if (ev.key === "Escape") { ev.stopPropagation(); fin(no ? (campo !== null ? null : false) : true); } if (ev.key === "Enter") { ev.preventDefault(); fin(campo !== null ? inp.value : true); } };
+    f.addEventListener("click", ev => { ev.stopPropagation(); const b = ev.target.closest("[data-dlg]"); if (!b) return; fin(b.dataset.dlg === "si" ? (campo !== null ? inp.value : true) : (campo !== null ? null : false)); });
+    document.addEventListener("keydown", tecla, true); document.body.appendChild(f); (inp || f.querySelector('[data-dlg="si"]')).focus();
+  });
+}
+const confirmar = t => dialogo({texto:t, si:"Sí, seguir", no:"Cancelar"});
+const avisar = t => dialogo({texto:t, si:"Entendido"});
+const pedir = (t, v = "") => dialogo({texto:t, si:"Aceptar", no:"Cancelar", campo:v});
+
 /* ===== Navegación ===== */
 function irA(v){
   vistaActual = v;
@@ -547,13 +569,13 @@ function irA(v){
 function repintar(){ if (T.pintar[vistaActual]) T.pintar[vistaActual](); }
 function pintarAviso(){ $("#aviso-ejemplo").hidden = !D.ejemplo; }
 
-document.addEventListener("click", e => {
+document.addEventListener("click", async e => {
   const t = e.target.closest("button, a");
   if (!t) return;
   if (t.matches(".pestana")) return irA(t.dataset.ir);
   if (t.dataset.irLink) { e.preventDefault(); return irA(t.dataset.irLink); }
   if (t.id === "empezar") {
-    if (!confirm("Se borrarán los datos de ejemplo para que empieces con los tuyos. ¿Seguimos?")) return;
+    if (!(await confirmar("Se borrarán los datos de ejemplo para que empieces con los tuyos. ¿Seguimos?"))) return;
     D = T.vacio(); guardar(); pintarAviso(); return irA(T.vistas[0]);
   }
   if (t.id === "guardar-copia") return descargar(JSON.stringify({app:CONFIG.app, version:1, guardado:new Date().toISOString(), datos:D}, null, 2), `${CONFIG.archivo}-${hoy()}.json`, "application/json");
@@ -565,13 +587,13 @@ document.addEventListener("change", e => {
   const el = e.target;
   if (el.id === "archivo" && el.files[0]) {
     const fr = new FileReader();
-    fr.onload = () => {
+    fr.onload = async () => {
       try {
         const o = JSON.parse(fr.result); const d = o.datos || o;
         if ((o.app && o.app !== CONFIG.app) || !T.valido(d)) throw new Error();
-        if (!confirm("Se sustituirán los datos actuales por los de la copia. ¿Seguimos?")) return;
+        if (!(await confirmar("Se sustituirán los datos actuales por los de la copia. ¿Seguimos?"))) return;
         D = d; D.ejemplo = false; guardar(); pintarAviso(); irA(T.vistas[0]);
-      } catch(err) { alert(`Este archivo no es una copia de esta plantilla. Elige el archivo .json que guardaste con “Guardar copia” en ${CONFIG.nombre}.`); }
+      } catch(err) { avisar(`Este archivo no es una copia de esta plantilla. Elige el archivo .json que guardaste con “Guardar copia” en ${CONFIG.nombre}.`); }
     };
     fr.readAsText(el.files[0]); el.value = "";
   }

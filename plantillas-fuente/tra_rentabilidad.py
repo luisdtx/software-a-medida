@@ -148,7 +148,7 @@ T.pintar.ajustes = function(){
 };
 
 T.init = function(){
-  $("#f-viaje").addEventListener("submit", e => {
+  $("#f-viaje").addEventListener("submit", async e => {
     e.preventDefault();
     const v = {id:uid(), fecha:$("#v-fecha").value || hoy(), cliente:$("#v-cli").value.trim(), ruta:$("#v-ruta").value.trim(), veh:$("#v-veh").value,
       kc:num($("#v-kc").value), kv:num($("#v-kv").value), precio:num($("#v-precio").value), peajes:num($("#v-peajes").value), otros:num($("#v-otros").value)};
@@ -158,11 +158,11 @@ T.init = function(){
     const c = calcV(v); T.pintar.viajes();
     $("#v-msg").textContent = `Apuntado: te deja ${fEur(c.margen)} (${fPct(c.pct)}).`;
   });
-  document.addEventListener("click", e => {
+  document.addEventListener("click", async e => {
     const t = e.target.closest("button"); if (!t) return;
     if (t.dataset.quitarViaje) { D.viajes = D.viajes.filter(v => v.id !== t.dataset.quitarViaje); guardar(); T.pintar.viajes(); }
     if (t.id === "nuevo-veh") { D.vehiculos.push({id:uid(), nombre:"", costeKm:""}); guardar(); T.pintar.ajustes(); $$("#cuerpo-veh input[data-f=nombre]").pop()?.focus(); }
-    if (t.dataset.quitarVeh) { if (D.viajes.some(v => v.veh === t.dataset.quitarVeh)) { alert("Este vehículo tiene viajes apuntados."); return; } D.vehiculos = D.vehiculos.filter(v => v.id !== t.dataset.quitarVeh); guardar(); T.pintar.ajustes(); }
+    if (t.dataset.quitarVeh) { if (D.viajes.some(v => v.veh === t.dataset.quitarVeh)) { avisar("Este vehículo tiene viajes apuntados."); return; } D.vehiculos = D.vehiculos.filter(v => v.id !== t.dataset.quitarVeh); guardar(); T.pintar.ajustes(); }
   });
   document.addEventListener("input", e => {
     const el = e.target, tr = el.closest("tr[data-vehrow]");

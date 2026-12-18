@@ -177,7 +177,7 @@ T.pintar.resumen = function(){
 };
 
 T.init = function(){
-  document.addEventListener("click", e => {
+  document.addEventListener("click", async e => {
     const t = e.target.closest("button, tr[data-abrir]"); if (!t) return;
     if (t.dataset.obra) { obraActual = t.dataset.obra; return T.pintar.obras(); }
     if (t.dataset.abrir) { obraActual = t.dataset.abrir; return irA("obras"); }
@@ -187,7 +187,7 @@ T.init = function(){
     }
     if (t.dataset.accion === "borrar-obra") {
       const o = D.obras.find(x => x.id === obraActual);
-      if (!confirm(`¿Borrar “${o.nombre || "esta obra"}”? No se puede deshacer.`)) return;
+      if (!(await confirmar(`¿Borrar “${o.nombre || "esta obra"}”? No se puede deshacer.`))) return;
       D.obras = D.obras.filter(x => x.id !== obraActual); obraActual = null; guardar(); T.pintar.obras();
     }
   });

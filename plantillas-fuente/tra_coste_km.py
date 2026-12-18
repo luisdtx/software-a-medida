@@ -135,11 +135,11 @@ T.pintar.comparar = function(){
 };
 
 T.init = function(){
-  document.addEventListener("click", e => {
+  document.addEventListener("click", async e => {
     const t = e.target.closest("button"); if (!t) return;
     if (t.dataset.veh) { vehSel = t.dataset.veh; simG = simV = null; repintar(); }
     if (t.id === "nuevo-veh") { const n = T.vacio().vehiculos[0]; n.nombre = `Vehículo ${D.vehiculos.length + 1}`; D.vehiculos.push(n); vehSel = n.id; guardar(); T.pintar.datos(); $("#v-nombre")?.select(); }
-    if (t.id === "borrar-veh") { if (D.vehiculos.length < 2 || !confirm(`¿Quitar ${veh().nombre}?`)) return; D.vehiculos = D.vehiculos.filter(v => v.id !== veh().id); vehSel = D.vehiculos[0].id; guardar(); T.pintar.datos(); }
+    if (t.id === "borrar-veh") { if (D.vehiculos.length < 2 || !(await confirmar(`¿Quitar ${veh().nombre}?`))) return; D.vehiculos = D.vehiculos.filter(v => v.id !== veh().id); vehSel = D.vehiculos[0].id; guardar(); T.pintar.datos(); }
   });
   document.addEventListener("input", e => {
     const el = e.target;

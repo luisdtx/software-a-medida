@@ -2,203 +2,282 @@ from comun import pagina, venta, guardar
 from estilos_comunes import CSS as CSS_COMUN
 
 VISTAS = r"""
-  <section class="vista" data-vista="llamar">
+  <section class="vista" data-vista="seva">
     <div class="bloque">
       <div class="destacado" id="hero" aria-live="polite"></div>
       <div class="kpis" id="kpis"></div>
-      <div class="cab-tabla"><h2>A quién avisar</h2><label class="periodo">Mirar los próximos <select class="campo" id="ventana"><option value="15">15 días</option><option value="30">30 días</option><option value="60">60 días</option></select></label></div>
-      <div class="scroll"><table class="tabla" style="min-width:820px"><thead><tr><th>Vehículo</th><th>Cliente</th><th>Qué le toca</th><th>Cuándo</th><th>Aviso</th><th class="dcha"></th></tr></thead><tbody id="cuerpo-avisos"></tbody></table></div>
-      <p class="limite"><strong>Límite de la versión de prueba:</strong> cada mensaje lo mandas tú, uno a uno, y la fecha de la última revisión la pones a mano. En tu programa a medida el historial sale solo de las órdenes de trabajo, los avisos se envían solos por WhatsApp o SMS cuando toca y el cliente pide cita respondiendo al mensaje. <a href="#" data-ir-link="automatico">Ver la versión a medida</a></p>
+      <div class="dos-col">
+        <div>
+          <h3 class="sub">Tus clientes, según cuándo vinieron por última vez</h3>
+          <div class="barras" id="barras-estado"></div>
+          <h3 class="sub">Quién vuelve, según la edad del coche</h3>
+          <div class="barras" id="barras-edad"></div>
+          <p class="nota" id="nota-edad"></p>
+        </div>
+        <div>
+          <h3 class="sub">Por qué se van los que sabes</h3>
+          <div class="barras" id="barras-motivo"></div>
+          <p class="nota">Apunta el motivo cuando lo sepas (en «Recuperar» o en «Clientes»). Con unos cuantos verás si se van por precio, al concesionario o porque algo salió mal.</p>
+          <div class="tarjeta" id="decision" style="margin-top:14px"></div>
+        </div>
+      </div>
+      <p class="limite"><strong>Límite de la versión de prueba:</strong> la fecha de la última visita y lo que gasta cada cliente los apuntas tú. En tu programa a medida salen solos de las órdenes de trabajo, el aviso de revisión se manda solo y ves cada mes quién ha dejado de venir antes de perderlo. <a href="#" data-ir-link="automatico">Ver la versión a medida</a></p>
     </div>
   </section>
 
-  <section class="vista" data-vista="vehiculos" hidden>
+  <section class="vista" data-vista="recuperar" hidden>
     <div class="bloque">
-      <div class="cab-tabla"><h2>Clientes y vehículos</h2><label class="periodo">Buscar <input class="campo" id="buscar" placeholder="Matrícula o nombre" style="width:190px"></label></div>
-      <p class="intro">La última revisión, los kilómetros que hacía entonces y cada cuánto le toca. La plantilla calcula cuándo vuelve, por fecha o por kilómetros, lo que llegue antes.</p>
-      <div class="scroll"><table class="tabla" style="min-width:1180px"><thead><tr><th>Matrícula</th><th>Modelo</th><th>Cliente</th><th>Teléfono</th><th>Última revisión</th><th class="dcha">Km entonces</th><th class="dcha">Km al año</th><th class="dcha">Cada (meses)</th><th class="dcha">Cada (km)</th><th>Próxima ITV</th><th></th></tr></thead><tbody id="cuerpo-veh"></tbody></table></div>
-      <button class="btn-linea" id="nuevo-veh" type="button" style="margin-top:10px">+ Añadir vehículo</button>
+      <div class="destacado" id="hero-rec" aria-live="polite"></div>
+      <div class="cab-tabla"><h2>Llama primero a estos</h2><select class="campo" id="filtro-rec" style="max-width:260px"><option value="riesgo">En riesgo (aún estás a tiempo)</option><option value="perdido">Perdidos</option><option value="toca">Les toca la revisión pronto</option><option value="contactados">Ya contactados</option></select></div>
+      <div class="scroll"><table class="tabla" style="min-width:1020px">
+        <thead><tr><th>Cliente y coche</th><th>Última visita</th><th class="dcha">Te dejaba al año</th><th>Por qué no viene</th><th>Contacto</th><th></th></tr></thead>
+        <tbody id="cuerpo-rec"></tbody></table></div>
+      <p class="nota">Ordenados por lo que te dejaban al año: recuperar a uno de arriba vale más que a cinco de abajo. Escribe solo a clientes que te hayan dado su teléfono para avisarles de su coche.</p>
     </div>
   </section>
 
-  <section class="vista" data-vista="mensaje" hidden>
+  <section class="vista" data-vista="clientes" hidden>
+    <form class="bloque alta" id="f-cli" autocomplete="off">
+      <h2>Añadir un cliente</h2>
+      <p class="intro">Lo básico de cada cliente y su coche. Lo que gasta es lo que te ha pagado en total (sin IVA) desde que viene; si no lo sabes, pon una cifra aproximada.</p>
+      <div class="grid-campos">
+        <div><label for="c-nom">Cliente</label><input class="campo" id="c-nom" placeholder="Nombre"></div>
+        <div><label for="c-tel">Teléfono</label><input class="campo" id="c-tel" inputmode="tel" placeholder="600 000 000"></div>
+        <div><label for="c-mat">Matrícula</label><input class="campo" id="c-mat" placeholder="1234 ABC"></div>
+        <div><label for="c-mod">Coche</label><input class="campo" id="c-mod" placeholder="Seat León 1.6 TDI"></div>
+        <div><label for="c-anio">Año del coche</label><input class="campo dcha num" id="c-anio" inputmode="numeric" placeholder="2016"></div>
+        <div><label for="c-pri">Primera visita</label><input class="campo" type="date" id="c-pri"></div>
+        <div><label for="c-ult">Última visita</label><input class="campo" type="date" id="c-ult"></div>
+        <div><label for="c-gasto">Te ha pagado en total (€)</label><input class="campo dcha num" id="c-gasto" inputmode="decimal" placeholder="0,00"></div>
+      </div>
+      <div class="alta-pie"><p id="c-msg" aria-live="polite"></p><button class="btn" type="submit">Añadir cliente</button></div>
+    </form>
+    <div class="bloque">
+      <div class="cab-tabla"><h2>Tus clientes</h2><input class="campo" id="buscar" placeholder="Buscar cliente, matrícula, coche…" style="max-width:280px"></div>
+      <div class="scroll"><table class="tabla" style="min-width:1120px">
+        <thead><tr><th>Cliente</th><th>Teléfono</th><th>Matrícula y coche</th><th class="dcha">Año</th><th>Primera visita</th><th>Última visita</th><th class="dcha">Pagado en total (€)</th><th>Estado</th><th></th></tr></thead>
+        <tbody id="cuerpo-cli"></tbody></table></div>
+      <p class="nota" id="nota-cli"></p>
+    </div>
+  </section>
+
+  <section class="vista" data-vista="ajustes" hidden>
     <div class="dos-col">
       <div class="bloque">
-        <h2>Tu mensaje</h2>
-        <p class="intro">El texto que se abre en WhatsApp. Las palabras entre llaves se cambian solas.</p>
+        <h2>Cuándo das a un cliente por perdido</h2>
         <div class="grid-campos" style="grid-template-columns:1fr">
-          <div><label for="taller">Nombre de tu taller</label><input class="campo" id="taller" data-p="taller"></div>
-          <div><label for="texto">Mensaje</label><textarea class="campo" id="texto" data-p="mensaje" rows="6" style="width:100%;resize:vertical"></textarea></div>
-          <div><label for="ticket">Lo que te deja de media una revisión (€)</label><input class="campo dcha num" id="ticket" data-p="ticket" inputmode="decimal"></div>
+          <div><label for="a-riesgo">En riesgo si no viene en</label><div class="campo-unidad"><input class="campo dcha num" id="a-riesgo" data-p="mesesRiesgo" inputmode="numeric"><span>meses</span></div></div>
+          <div><label for="a-perdido">Perdido si no viene en</label><div class="campo-unidad"><input class="campo dcha num" id="a-perdido" data-p="mesesPerdido" inputmode="numeric"><span>meses</span></div></div>
+          <div><label for="a-rev">La revisión toca cada</label><div class="campo-unidad"><input class="campo dcha num" id="a-rev" data-p="mesesRevision" inputmode="numeric"><span>meses</span></div></div>
         </div>
-        <p class="nota">Puedes usar {nombre}, {matricula}, {modelo}, {motivo} y {taller}. Escribe solo a clientes que te hayan dado su teléfono para avisarles: es lo que pide la protección de datos.</p>
+        <p class="nota">Un coche normal pasa por el taller al menos una vez al año (revisión, ITV, neumáticos). Si en 12 meses no ha venido, lo más probable es que esté yendo a otro sitio.</p>
       </div>
       <div class="bloque" style="margin-top:0">
-        <h2>Así lo verá tu cliente</h2>
-        <div class="burbuja" id="vista-msg"></div>
+        <h2>El mensaje de WhatsApp</h2>
+        <div class="grid-campos" style="grid-template-columns:1fr">
+          <div><label for="a-taller">Nombre de tu taller</label><input class="campo" id="a-taller" data-t="taller"></div>
+          <div><label for="a-msg">Mensaje para los que no vuelven</label><textarea class="campo" id="a-msg" data-t="mensaje" rows="5"></textarea></div>
+          <div><label for="a-msg2">Mensaje para los que les toca la revisión</label><textarea class="campo" id="a-msg2" data-t="mensajeRev" rows="4"></textarea></div>
+        </div>
+        <p class="nota">Las palabras entre llaves se cambian solas: {nombre}, {coche}, {matricula}, {taller} y {meses} (los meses que hace que no viene).</p>
       </div>
     </div>
   </section>
 """
 
 JS = r"""
+const MOTIVOS = ["","Precio","Se fue al concesionario","Cambió de coche","Se mudó","Algo salió mal","Otro"];
 const T = {
-  vistas: ["llamar","vehiculos","mensaje"],
-  vistaImprimir: "llamar",
+  vistas: ["seva","recuperar","clientes","ajustes"],
+  vistaImprimir: "seva",
   ejemplo(){
-    const d = n => { const f = new Date(); f.setDate(f.getDate() + n); return isoLocal(f); };
-    const V = (matricula, modelo, cliente, telefono, hace, kmUlt, kmAnio, itvDias, avisado = "") => ({id:uid(), matricula, modelo, cliente, telefono, ultRev:d(-hace), kmUlt, kmAnio, cadaMeses:12, cadaKm:15000, itv:itvDias == null ? "" : d(itvDias), avisado:avisado ? d(-avisado) : ""});
-    return {ejemplo:true, taller:"Taller Ejemplo", ticket:140, ventana:"30",
-      mensaje:"Hola {nombre}, te escribimos de {taller}. A tu {modelo} ({matricula}) le toca {motivo}. ¿Te reservamos un hueco? Responde a este mensaje y te damos cita.",
-      vehiculos:[
-        V("4821 KLM","Seat León 1.6 TDI","Pilar Gómez","600111222",350,84200,16000,120),
-        V("2290 JDF","Renault Clio 1.5 dCi","Carlos Sanz","600222333",300,121000,16000,9),
-        V("5512 LMN","Volkswagen Golf 2.0 TDI","María López","600333444",380,64000,14000,200,6),
-        V("1144 KZX","Citroën C4 1.6 HDi","Ana Ruiz","600444555",250,98000,20000,60),
-        V("3376 JPL","Toyota Corolla híbrido","Javier Pérez","600555666",330,45000,12000,25),
-        V("6620 FVB","Peugeot 308 1.2","Rosa Marín","600666777",120,37000,11000,300),
-        V("7731 KJN","Ford Focus 1.0 EcoBoost","Silvia Romero","600777888",400,72000,13000,null),
-        V("9024 FMS","Opel Astra 1.6 CDTi","Andrés Vela","600888999",140,150000,35000,140),
-        V("5560 JRT","Kia Sportage 1.6","Lucía Moreno","600999000",355,52000,15000,21),
-        V("2201 HDR","Dacia Sandero 1.0","Óscar Ferrer","611000111",90,23000,9000,400),
-        V("8812 LCX","BMW Serie 1 118d","Nuria Blasco","611111222",345,88000,17000,170),
-        V("4472 GNP","Hyundai Tucson 1.6 CRDi","Raquel Soler","611222333",60,41000,18000,250),
-        V("6634 KDT","Fiat Ducato (furgoneta)","Fernando Gil","611333444",110,210000,45000,12),
-        V("3110 HKL","Skoda Octavia 2.0 TDI","Marta Pina","611444555",370,133000,18000,90,20)]};
+    let sem = 23; const rnd = () => (sem = (sem * 16807) % 2147483647) / 2147483647;
+    const hace = d => { const f = new Date(); f.setDate(f.getDate() - Math.round(d)); return isoLocal(f); }, anioHoy = new Date().getFullYear();
+    const NOM = ["Javier","Lucía","Carlos","Marta","Antonio","Elena","Pedro","Ana","Jorge","Pilar","Sergio","Rosa","Miguel","Carmen","David","Laura","Pablo","Isabel","Raúl","Teresa","Alberto","Silvia","Fernando","Cristina"];
+    const APE = ["García","Martínez","López","Sánchez","Pérez","Gómez","Navarro","Ruiz","Lahoz","Gracia","Royo","Lafuente","Sanz","Pardo","Gil","Aznar","Bernal","Moreno"];
+    const MOD = ["Seat León 1.6 TDI","Renault Clio 1.5 dCi","Peugeot 308 1.6 HDi","Volkswagen Golf 2.0 TDI","Citroën C4 Picasso","Ford Focus 1.0","Opel Astra 1.6","Toyota Auris híbrido","Dacia Sandero","Kia Sportage","Seat Ibiza 1.0 TSI","Nissan Qashqai 1.5 dCi"];
+    const L = "BCDFGHJKLMNPRSTVWXYZ", clientes = [];
+    for (let i = 0; i < 240; i++) {
+      const anio = anioHoy - Math.floor(rnd() * 16), edad = anioHoy - anio;
+      const desdeCoche = Math.max(60, (new Date() - new Date(anio, 2, 1)) / 864e5);
+      const antig = Math.min(200 + rnd() * 2400, desdeCoche);                     // días desde la primera visita (nunca antes que el coche)
+      /* Los coches jóvenes se van más al concesionario; los que gastan más vuelven más */
+      const p = edad <= 4 ? .55 : edad <= 9 ? .78 : .7, sigue = rnd() < p || antig < 420;
+      const ult = sigue ? rnd() * 330 : 365 + rnd() * Math.max(antig - 365, 60);
+      const pri = Math.max(antig, ult + 30), anios = Math.max(1, (pri - ult) / 365 + 1);
+      const gasto = Math.round((220 + rnd() * 520) * anios * (edad > 9 ? 1.25 : 1) / 10) * 10;
+      const motivo = !sigue && rnd() < .45 ? (edad <= 4 ? (rnd() < .6 ? "Se fue al concesionario" : "Precio") : MOTIVOS[1 + Math.floor(rnd() * 6)]) : "";
+      clientes.push({id:uid(), cliente:`${NOM[Math.floor(rnd() * NOM.length)]} ${APE[Math.floor(rnd() * APE.length)]}`, telefono:`6${String(Math.floor(rnd() * 1e8)).padStart(8, "0")}`,
+        matricula:`${1000 + Math.floor(rnd() * 8999)} ${L[Math.floor(rnd() * 20)]}${L[Math.floor(rnd() * 20)]}${L[Math.floor(rnd() * 20)]}`, modelo:MOD[Math.floor(rnd() * MOD.length)], anio,
+        primera:hace(pri), ultima:hace(ult), gasto, motivo, contactado:"", resultado:""});
+    }
+    clientes.slice(0, 6).filter(c => dias(c.ultima) > 365).forEach((c, i) => { c.contactado = hace(3 + i * 4); c.resultado = i % 3 === 0 ? "vuelve" : ""; });
+    return {ejemplo:true, mesesRiesgo:12, mesesPerdido:18, mesesRevision:12, taller:"Talleres Ebro", clientes,
+      mensaje:"Hola {nombre}, somos {taller}. Hace {meses} meses que no vemos tu {coche} y queríamos saber si todo va bien. Si quieres, te hacemos una revisión y te decimos si necesita algo. ¿Te va bien esta semana?",
+      mensajeRev:"Hola {nombre}, somos {taller}. A tu {coche} ({matricula}) le toca la revisión. ¿Te reservamos un hueco esta semana?"};
   },
-  vacio(){ return {ejemplo:false, taller:"", ticket:"", ventana:"30", mensaje:"Hola {nombre}, te escribimos de {taller}. A tu {modelo} ({matricula}) le toca {motivo}. ¿Te reservamos un hueco? Responde a este mensaje y te damos cita.", vehiculos:[]}; },
-  valido: d => d && Array.isArray(d.vehiculos),
+  vacio(){ const e = T.ejemplo(); return {ejemplo:false, mesesRiesgo:12, mesesPerdido:18, mesesRevision:12, taller:"", clientes:[], mensaje:e.mensaje, mensajeRev:e.mensajeRev}; },
+  valido: d => d && Array.isArray(d.clientes),
   pintar: {},
 };
-const deIso = s => { const [a,m,d] = s.split("-").map(Number); return new Date(a, m - 1, d); };
-const sumaDias = (s, n) => { const f = deIso(s); f.setDate(f.getDate() + n); return isoLocal(f); };
-const sumaMeses = (s, n) => { const f = deIso(s), d = f.getDate(); f.setDate(1); f.setMonth(f.getMonth() + n); const ult = new Date(f.getFullYear(), f.getMonth() + 1, 0).getDate(); f.setDate(Math.min(d, ult)); return isoLocal(f); };
-const dias = (a, b) => Math.round((deIso(b) - deIso(a)) / 864e5);
 const fFecha = f => f ? (([a,m,d]) => `${d}/${m}/${a.slice(2)}`)(f.split("-")) : "—";
-function proxima(v){
-  if (!v.ultRev) return null;
-  const porFecha = num(v.cadaMeses) > 0 ? sumaMeses(v.ultRev, num(v.cadaMeses)) : null;
-  const porKm = num(v.cadaKm) > 0 && num(v.kmAnio) > 0 ? sumaDias(v.ultRev, Math.round(num(v.cadaKm) / num(v.kmAnio) * 365)) : null;
-  const f = [porFecha, porKm].filter(Boolean).sort()[0];
-  return f ? {fecha:f, motivo: f === porKm && porKm !== porFecha ? "km" : "fecha"} : null;
+const dias = f => f ? Math.round((new Date(hoy()) - new Date(f)) / 864e5) : Infinity;
+const meses = f => Math.round(dias(f) / 30.4);
+/* Lo que te deja un cliente al año: lo que ha pagado entre los años que ha venido */
+const alAnio = c => num(c.gasto) / Math.max(1, (dias(c.primera) - dias(c.ultima)) / 365 + 1);
+function estado(c){
+  const m = dias(c.ultima) / 30.4;
+  if (!c.ultima) return {k:"nuevo", txt:"Sin visitas"};
+  if (m >= num(D.mesesPerdido)) return {k:"perdido", txt:"Perdido"};
+  if (m >= num(D.mesesRiesgo)) return {k:"riesgo", txt:"En riesgo"};
+  return {k:"activo", txt:"Viene"};
 }
-const kmHoy = v => num(v.kmUlt) + (v.ultRev ? Math.max(dias(v.ultRev, hoy()), 0) / 365 * num(v.kmAnio) : 0);
-function avisos(){
-  const h = hoy(), lim = sumaDias(h, num(D.ventana) || 30), out = [];
-  D.vehiculos.forEach(v => {
-    const p = proxima(v);
-    if (p && p.fecha <= lim) out.push({v, tipo:"rev", fecha:p.fecha, que: p.motivo === "km" ? `la revisión (rondará los ${fNum(Math.round((num(v.kmUlt) + num(v.cadaKm)) / 1000) * 1000, 0)} km)` : "la revisión anual"});
-    if (v.itv && v.itv <= lim) out.push({v, tipo:"itv", fecha:v.itv, que:"pasar la ITV"});
-  });
-  return out.sort((a,b) => a.fecha.localeCompare(b.fecha));
-}
-function textoMsg(v, motivo){
-  return String(D.mensaje || "").replace(/\{nombre\}/g, (v.cliente || "").split(" ")[0]).replace(/\{matricula\}/g, v.matricula || "").replace(/\{modelo\}/g, v.modelo || "coche")
-    .replace(/\{motivo\}/g, motivo).replace(/\{taller\}/g, D.taller || "tu taller");
+const tocaRev = c => { const m = dias(c.ultima) / 30.4, r = num(D.mesesRevision) || 12; return estado(c).k === "activo" && m >= r - 1; };
+function msg(c, plantilla){
+  return String(plantilla || "").replace(/\{nombre\}/g, (c.cliente || "").split(" ")[0]).replace(/\{coche\}/g, c.modelo || "coche").replace(/\{matricula\}/g, c.matricula || "")
+    .replace(/\{taller\}/g, D.taller || "tu taller").replace(/\{meses\}/g, String(meses(c.ultima)));
 }
 const waLink = (tel, txt) => { let t = String(tel || "").replace(/\D/g, ""); if (t.length === 9) t = "34" + t; return t ? `https://wa.me/${t}?text=${encodeURIComponent(txt)}` : ""; };
+const chipEstado = e => `<span class="chip ${e.k === "activo" ? "ok" : e.k === "riesgo" ? "justo" : "mal"}">${e.txt}</span>`;
 
-T.pintar.llamar = function(){
-  $("#ventana").value = D.ventana || "30";
-  const xs = avisos(), h = hoy(), vencidas = xs.filter(x => x.fecha < h), pend = xs.filter(x => !x.v.avisado || x.v.avisado < sumaDias(h, -30));
-  const revs = xs.filter(x => x.tipo === "rev").length;
-  $("#hero").innerHTML = !D.vehiculos.length ? `<p class="frase">Añade tus clientes y sus coches en “Clientes y vehículos”.</p>`
-    : xs.length ? `<p class="frase"><span class="num">${xs.length}</span> ${xs.length === 1 ? "coche tiene" : "coches tienen"} algo pendiente en los próximos ${D.ventana} días.</p>
-      <p class="frase-sub" style="margin:0">${revs && num(D.ticket) ? `Si vienen a la revisión, son unos <strong>${fEur0(revs * num(D.ticket))}</strong> de trabajo. ` : ""}${pend.length ? `Te quedan <strong>${pend.length}</strong> por avisar.` : "Ya los has avisado a todos."}</p>`
-    : `<p class="frase">Nadie tiene nada pendiente en los próximos ${D.ventana} días.</p>`;
+T.pintar.seva = function(){
+  const cs = D.clientes, h = $("#hero");
+  if (!cs.length) { h.innerHTML = `<p class="frase">Añade tus clientes en «Clientes» y verás cuántos has dejado de ver y cuánto dinero es.</p>`; ["#kpis","#barras-estado","#barras-edad","#barras-motivo","#decision"].forEach(s => $(s).innerHTML = ""); $("#nota-edad").textContent = ""; return; }
+  const G = {activo:[], riesgo:[], perdido:[]}; cs.forEach(c => { const k = estado(c).k; if (G[k]) G[k].push(c); });
+  const suma = xs => xs.reduce((s,c) => s + alAnio(c), 0);
+  const viejos = cs.filter(c => dias(c.primera) > 365), ret = viejos.length ? viejos.filter(c => dias(c.ultima) <= 365).length / viejos.length : NaN;
+  h.innerHTML = `<p class="frase"><span class="num mal">${G.perdido.length}</span> clientes han dejado de venir. Te dejaban <span class="num mal">${fEur0(suma(G.perdido))}</span> al año.</p>
+    <p class="frase-sub" style="margin:0">Y otros <strong>${G.riesgo.length}</strong> llevan más de ${fNum(num(D.mesesRiesgo), 0)} meses sin venir: <strong>${fEur0(suma(G.riesgo))}</strong> al año que aún estás a tiempo de no perder. Recuperar a un cliente que ya te conoce cuesta mucho menos que conseguir uno nuevo.</p>`;
   $("#kpis").innerHTML = `
-    <div class="kpi"><span>Revisiones que tocan</span><strong>${revs}</strong><small>En los próximos ${D.ventana} días</small></div>
-    <div class="kpi"><span>ITV que vencen</span><strong>${xs.filter(x => x.tipo === "itv").length}</strong><small>Ofréceles pasarla por ellos</small></div>
-    <div class="kpi ${vencidas.length ? "mal" : ""}"><span>Ya pasadas de fecha</span><strong>${vencidas.length}</strong><small>Sin venir al taller</small></div>
-    <div class="kpi ${pend.length ? "" : "ok"}"><span>Por avisar</span><strong>${pend.length}</strong><small>${xs.length - pend.length} ya avisados</small></div>`;
-  $("#cuerpo-avisos").innerHTML = xs.map(x => { const v = x.v, dd = dias(h, x.fecha), link = waLink(v.telefono, textoMsg(v, x.que));
-    const cuando = dd < 0 ? `<span class="chip mal">Hace ${-dd} días</span>` : dd === 0 ? `<span class="chip justo">Hoy</span>` : `<span class="chip ${dd <= 7 ? "justo" : "ok"}">En ${dd} días</span>`;
-    return `<tr><td><strong>${esc(v.matricula)}</strong><br><span class="nota" style="margin:0">${esc(v.modelo)} · unos ${fNum(Math.round(kmHoy(v) / 1000) * 1000, 0)} km</span></td>
-      <td>${esc(v.cliente)}<br><span class="nota" style="margin:0">${esc(v.telefono)}</span></td><td>${x.tipo === "itv" ? "ITV" : "Revisión"}<br><span class="nota" style="margin:0">${fFecha(x.fecha)}</span></td><td>${cuando}</td>
-      <td>${v.avisado ? `<span class="chip ok">Avisado el ${fFecha(v.avisado)}</span>` : "—"}</td>
-      <td><div class="fila-acciones">${link ? `<a class="btn-mini" href="${link}" target="_blank" rel="noopener" data-avisar="${v.id}">WhatsApp</a>` : `<span class="nota" style="margin:0">Sin teléfono</span>`}
-        <button class="btn-mini" type="button" data-avisado="${v.id}">Marcar avisado</button>${x.tipo === "rev" ? `<button class="btn-mini" type="button" data-vino="${v.id}">Ya ha venido</button>` : `<button class="btn-mini" type="button" data-itv="${v.id}">ITV pasada</button>`}</div></td></tr>`; }).join("")
-    || `<tr><td colspan="6" class="vacio-msg">Nada pendiente en este plazo.</td></tr>`;
+    <div class="kpi ${ret < .7 ? "mal" : "ok"}"><span>Clientes que vuelven cada año</span><strong>${fPct(ret)}</strong><small>De los que ya venían hace un año</small></div>
+    <div class="kpi"><span>Clientes que vienen</span><strong>${G.activo.length}</strong><small>${fEur0(suma(G.activo))} al año</small></div>
+    <div class="kpi ${G.riesgo.length ? "mal" : ""}"><span>En riesgo</span><strong>${G.riesgo.length}</strong><small>Entre ${fNum(num(D.mesesRiesgo), 0)} y ${fNum(num(D.mesesPerdido), 0)} meses sin venir</small></div>
+    <div class="kpi mal"><span>Perdidos</span><strong>${G.perdido.length}</strong><small>Más de ${fNum(num(D.mesesPerdido), 0)} meses</small></div>`;
+  const B = [["Vienen (último año)", G.activo.length, "verde"], ["En riesgo", G.riesgo.length, "ambar"], ["Perdidos", G.perdido.length, ""]], mx = Math.max(...B.map(b => b[1]), 1);
+  $("#barras-estado").innerHTML = B.map(([n, v, c]) => `<div class="fila"><span class="nom">${n}</span><div class="pista"><div class="relleno ${c}" style="width:${v / mx * 100}%"></div></div><span class="val num">${v}</span></div>`).join("");
+  const anioHoy = new Date().getFullYear(), tramos = [["Coches de hasta 4 años", c => anioHoy - num(c.anio) <= 4], ["De 5 a 9 años", c => anioHoy - num(c.anio) >= 5 && anioHoy - num(c.anio) <= 9], ["De 10 años o más", c => anioHoy - num(c.anio) >= 10]];
+  const rs = tramos.map(([n, f]) => { const xs = cs.filter(c => num(c.anio) && f(c)), v = xs.filter(c => estado(c).k === "activo").length; return [n, xs.length ? v / xs.length : NaN, xs.length]; });
+  $("#barras-edad").innerHTML = rs.map(([n, r, k]) => `<div class="fila"><span class="nom">${n}</span><div class="pista"><div class="relleno ${r >= .7 ? "verde" : r >= .55 ? "ambar" : ""}" style="width:${isFinite(r) ? r * 100 : 0}%"></div></div><span class="val num">${fPct(r)}</span></div>`).join("");
+  const peor = rs.filter(r => isFinite(r[1]) && r[2] >= 5).sort((a,b) => a[1] - b[1])[0];
+  $("#nota-edad").textContent = peor ? `De cada 10 clientes con ${peor[0].toLowerCase()}, vuelven ${fNum(peor[1] * 10, 0)}. ${peor[0].includes("4") ? "Suelen irse al concesionario mientras dura la garantía. Explícaselo: en la UE, hacer el mantenimiento en un taller independiente no hace perder la garantía del fabricante si se siguen sus indicaciones y se usan recambios de calidad equivalente." : ""}` : "";
+  const mot = {}; cs.filter(c => c.motivo && estado(c).k !== "activo").forEach(c => mot[c.motivo] = (mot[c.motivo] || 0) + 1);
+  const ms = Object.entries(mot).sort((a,b) => b[1] - a[1]), mm = Math.max(...ms.map(m => m[1]), 1);
+  $("#barras-motivo").innerHTML = ms.map(([n, v]) => `<div class="fila"><span class="nom">${esc(n)}</span><div class="pista"><div class="relleno" style="width:${v / mm * 100}%"></div></div><span class="val num">${v}</span></div>`).join("") || `<p class="vacio-msg">Aún no has apuntado ningún motivo.</p>`;
+  const top = [...G.riesgo].sort((a,b) => alAnio(b) - alAnio(a)).slice(0, 10), contact = cs.filter(c => c.contactado), vuelven = contact.filter(c => c.resultado === "vuelve").length;
+  $("#decision").innerHTML = `<h3>Esta semana, haz esto</h3><ol class="lista-dec">
+    ${top.length ? `<li>Escribe a los <strong>${top.length} clientes en riesgo que más te dejaban</strong>: juntos son ${fEur0(suma(top))} al año. <a href="#" data-ir-link="recuperar">Ver la lista</a></li>` : ""}
+    ${ms[0] ? `<li>El motivo que más se repite es <strong>${esc(ms[0][0].toLowerCase())}</strong>. ${ms[0][0] === "Precio" ? "Revisa si tus presupuestos se entienden: muchas veces no es el precio, es que el cliente no ve qué paga." : ms[0][0] === "Algo salió mal" ? "Llámales tú: un cliente que se va enfadado se lo cuenta a otros." : ""}</li>` : ""}
+    ${contact.length ? `<li>De los ${contact.length} que has contactado, han vuelto <strong>${vuelven}</strong>. Apunta el resultado de cada llamada para saber si merece la pena.</li>` : ""}</ol>`;
 };
 
-T.pintar.vehiculos = function(){
+let filtroRec = "riesgo";
+T.pintar.recuperar = function(){
+  $("#filtro-rec").value = filtroRec;
+  const cs = D.clientes, est = c => estado(c).k;
+  const xs = (filtroRec === "toca" ? cs.filter(tocaRev) : filtroRec === "contactados" ? cs.filter(c => c.contactado) : cs.filter(c => est(c) === filtroRec && !c.contactado)).sort((a,b) => alAnio(b) - alAnio(a));
+  const tot = xs.reduce((s,c) => s + alAnio(c), 0);
+  $("#hero-rec").innerHTML = filtroRec === "toca" ? `<p class="frase"><span class="num">${xs.length}</span> clientes tienen la revisión al caer.</p><p class="frase-sub" style="margin:0">Avísales antes de que se la haga otro: es la forma más fácil de no perderlos.</p>`
+    : filtroRec === "contactados" ? `<p class="frase">Has contactado a <span class="num">${xs.length}</span> clientes. Han vuelto <span class="num ok">${xs.filter(c => c.resultado === "vuelve").length}</span>.</p>`
+    : `<p class="frase">${xs.length} clientes ${filtroRec === "riesgo" ? "en riesgo" : "perdidos"} sin contactar: <span class="num ${filtroRec === "riesgo" ? "" : "mal"}">${fEur0(tot)}</span> al año.</p><p class="frase-sub" style="margin:0">Empieza por arriba. Un mensaje corto y personal funciona mejor que una oferta.</p>`;
+  $("#cuerpo-rec").innerHTML = xs.slice(0, 60).map(c => { const link = waLink(c.telefono, msg(c, filtroRec === "toca" ? D.mensajeRev : D.mensaje));
+    return `<tr><td><strong>${esc(c.cliente)}</strong><span class="nota" style="margin:2px 0 0;display:block">${esc(c.modelo)} · ${esc(c.matricula)}${num(c.anio) ? ` · ${c.anio}` : ""}</span></td>
+      <td>${fFecha(c.ultima)}<span class="nota" style="margin:2px 0 0;display:block">Hace ${meses(c.ultima)} meses</span></td><td class="dcha num"><strong>${fEur0(alAnio(c))}</strong></td>
+      <td><select class="campo" data-motivo="${c.id}" aria-label="Motivo">${MOTIVOS.map(m => `<option value="${m}" ${m === (c.motivo || "") ? "selected" : ""}>${m || "No lo sé"}</option>`).join("")}</select></td>
+      <td>${c.contactado ? `<span class="chip ${c.resultado === "vuelve" ? "ok" : c.resultado === "no" ? "mal" : "justo"}">${c.resultado === "vuelve" ? "Vuelve" : c.resultado === "no" ? "No vuelve" : "Contactado"} · ${fFecha(c.contactado)}</span>` : "—"}</td>
+      <td><div class="fila-acciones">${link ? `<a class="btn-mini" href="${link}" target="_blank" rel="noopener" data-contactar="${c.id}">WhatsApp</a>` : `<span class="nota" style="margin:0">Sin teléfono</span>`}
+        ${c.contactado ? `<button class="btn-mini" type="button" data-res="${c.id}:vuelve">Ha vuelto</button><button class="btn-mini" type="button" data-res="${c.id}:no">No vuelve</button>` : `<button class="btn-mini" type="button" data-contactado="${c.id}">Ya le he llamado</button>`}</div></td></tr>`; }).join("")
+    || `<tr><td colspan="6" class="vacio-msg">Nadie en esta lista.</td></tr>`;
+};
+
+T.pintar.clientes = function(){
   const q = ($("#buscar").value || "").toLowerCase();
-  const xs = D.vehiculos.filter(v => !q || `${v.matricula} ${v.cliente} ${v.modelo}`.toLowerCase().includes(q));
-  $("#cuerpo-veh").innerHTML = xs.map(v => `<tr data-veh="${v.id}">
-    <td><input class="campo" style="width:105px" data-f="matricula" value="${esc(v.matricula)}" aria-label="Matrícula"></td>
-    <td><input class="campo" style="width:170px" data-f="modelo" value="${esc(v.modelo)}" aria-label="Modelo"></td>
-    <td><input class="campo" style="width:140px" data-f="cliente" value="${esc(v.cliente)}" aria-label="Cliente"></td>
-    <td><input class="campo" style="width:115px" data-f="telefono" value="${esc(v.telefono)}" inputmode="tel" aria-label="Teléfono"></td>
-    <td><input class="campo" type="date" data-f="ultRev" value="${esc(v.ultRev)}" aria-label="Última revisión"></td>
-    <td class="dcha"><input class="campo s dcha num" style="width:90px" data-f="kmUlt" inputmode="numeric" value="${enCampo(v.kmUlt)}" aria-label="Km en la última revisión"></td>
-    <td class="dcha"><input class="campo s dcha num" style="width:80px" data-f="kmAnio" inputmode="numeric" value="${enCampo(v.kmAnio)}" aria-label="Km al año"></td>
-    <td class="dcha"><input class="campo s dcha num" style="width:56px" data-f="cadaMeses" inputmode="numeric" value="${enCampo(v.cadaMeses)}" aria-label="Cada cuántos meses"></td>
-    <td class="dcha"><input class="campo s dcha num" style="width:80px" data-f="cadaKm" inputmode="numeric" value="${enCampo(v.cadaKm)}" aria-label="Cada cuántos km"></td>
-    <td><input class="campo" type="date" data-f="itv" value="${esc(v.itv)}" aria-label="Próxima ITV"></td>
-    <td><button class="quitar" type="button" data-quitar-veh="${v.id}" aria-label="Quitar vehículo">✕</button></td></tr>`).join("")
-    || `<tr><td colspan="11" class="vacio-msg">${q ? "Nada coincide con la búsqueda." : "Sin vehículos todavía."}</td></tr>`;
+  const xs = D.clientes.filter(c => !q || `${c.cliente} ${c.matricula} ${c.modelo} ${c.telefono}`.toLowerCase().includes(q)).sort((a,b) => (b.ultima || "").localeCompare(a.ultima || ""));
+  $("#cuerpo-cli").innerHTML = xs.slice(0, 80).map(c => `<tr data-cli="${c.id}">
+    <td><input class="campo" style="width:160px" data-f="cliente" value="${esc(c.cliente)}" aria-label="Cliente"></td><td><input class="campo" style="width:115px" data-f="telefono" value="${esc(c.telefono)}" aria-label="Teléfono"></td>
+    <td><span class="ref-pieza"><input class="campo" style="width:100px" data-f="matricula" value="${esc(c.matricula)}" aria-label="Matrícula"><input class="campo" style="width:170px" data-f="modelo" value="${esc(c.modelo)}" aria-label="Coche"></span></td>
+    <td class="dcha"><input class="campo s dcha num" data-f="anio" value="${enCampo(c.anio)}" inputmode="numeric" aria-label="Año"></td>
+    <td><input class="campo" type="date" data-f="primera" value="${esc(c.primera || "")}" aria-label="Primera visita"></td><td><input class="campo" type="date" data-f="ultima" value="${esc(c.ultima || "")}" aria-label="Última visita"></td>
+    <td class="dcha"><input class="campo s dcha num" data-f="gasto" value="${enCampo(c.gasto)}" inputmode="decimal" aria-label="Pagado en total"></td><td>${chipEstado(estado(c))}</td>
+    <td><span class="fila-acciones"><button class="btn-mini" type="button" data-vino="${c.id}">Ha venido hoy</button><button class="quitar" type="button" data-quitar-cli="${c.id}" aria-label="Quitar">✕</button></span></td></tr>`).join("")
+    || `<tr><td colspan="9" class="vacio-msg">${q ? "Nada coincide." : "Aún no has añadido clientes."}</td></tr>`;
+  $("#nota-cli").textContent = xs.length > 80 ? `Se ven los 80 que vinieron más recientemente de ${xs.length}. Busca para encontrar el resto, o descárgalos con «Descargar para Excel».` : "";
 };
 
-T.pintar.mensaje = function(){
-  ["taller","mensaje","ticket"].forEach(k => { const el = $(`[data-p="${k}"]`); el.value = k === "ticket" ? enCampo(D[k]) : (D[k] || ""); });
-  vistaMsg();
+T.pintar.ajustes = function(){
+  ["mesesRiesgo","mesesPerdido","mesesRevision"].forEach(k => { $(`[data-p="${k}"]`).value = enCampo(D[k]); });
+  ["taller","mensaje","mensajeRev"].forEach(k => { $(`[data-t="${k}"]`).value = D[k] || ""; });
 };
-function vistaMsg(){
-  const v = D.vehiculos[0] || {cliente:"Pilar Gómez", matricula:"1234 ABC", modelo:"Seat León"};
-  $("#vista-msg").textContent = textoMsg(v, "la revisión anual");
-}
 
 T.init = function(){
-  document.addEventListener("click", e => {
-    const t = e.target.closest("button, a"); if (!t) return;
-    const veh = id => D.vehiculos.find(v => v.id === id);
-    if (t.dataset.avisar) { veh(t.dataset.avisar).avisado = hoy(); guardar(); setTimeout(T.pintar.llamar, 300); }
-    if (t.dataset.avisado) { veh(t.dataset.avisado).avisado = hoy(); guardar(); T.pintar.llamar(); }
-    if (t.dataset.vino) { const v = veh(t.dataset.vino), km = prompt(`¿Cuántos km tiene ahora el ${v.modelo || v.matricula}?`, String(Math.round(kmHoy(v))));
-      if (km === null) return; v.kmUlt = num(km) || Math.round(kmHoy(v)); v.ultRev = hoy(); v.avisado = ""; guardar(); T.pintar.llamar(); }
-    if (t.dataset.itv) { const v = veh(t.dataset.itv), f = prompt("Fecha de la próxima ITV (dd/mm/aaaa). Déjalo vacío si no la sabes:", ""); if (f === null) return;
-      const m = f.match(/(\d{1,2})\D(\d{1,2})\D(\d{2,4})/); v.itv = m ? `${m[3].length === 2 ? "20" + m[3] : m[3]}-${m[2].padStart(2,"0")}-${m[1].padStart(2,"0")}` : ""; guardar(); T.pintar.llamar(); }
-    if (t.id === "nuevo-veh") { D.vehiculos.unshift({id:uid(), matricula:"", modelo:"", cliente:"", telefono:"", ultRev:hoy(), kmUlt:"", kmAnio:15000, cadaMeses:12, cadaKm:15000, itv:"", avisado:""}); $("#buscar").value = ""; guardar(); T.pintar.vehiculos(); $("#cuerpo-veh input[data-f=matricula]")?.focus(); }
-    if (t.dataset.quitarVeh) { if (!confirm("¿Quitar este vehículo?")) return; D.vehiculos = D.vehiculos.filter(v => v.id !== t.dataset.quitarVeh); guardar(); T.pintar.vehiculos(); }
+  $("#f-cli").addEventListener("submit", e => {
+    e.preventDefault();
+    const v = id => $(id).value.trim(), c = {id:uid(), cliente:v("#c-nom"), telefono:v("#c-tel"), matricula:v("#c-mat").toUpperCase(), modelo:v("#c-mod"), anio:vacioONum(v("#c-anio")),
+      primera:v("#c-pri") || v("#c-ult") || hoy(), ultima:v("#c-ult") || hoy(), gasto:vacioONum(v("#c-gasto")), motivo:"", contactado:"", resultado:""};
+    if (!c.cliente && !c.matricula) { $("#c-msg").textContent = "Pon al menos el nombre o la matrícula."; return; }
+    D.clientes.push(c); guardar(); ["#c-nom","#c-tel","#c-mat","#c-mod","#c-anio","#c-pri","#c-ult","#c-gasto"].forEach(s => $(s).value = ""); $("#c-msg").textContent = "Añadido."; T.pintar.clientes(); $("#c-nom").focus();
   });
   document.addEventListener("input", e => {
     const el = e.target;
-    if (el.id === "buscar") return T.pintar.vehiculos();
-    if (el.dataset.p) { D[el.dataset.p] = el.dataset.p === "ticket" ? vacioONum(el.value) : el.value; guardar(); vistaMsg(); return; }
-    const tr = el.closest("tr[data-veh]");
-    if (tr && el.dataset.f) { const v = D.vehiculos.find(x => x.id === tr.dataset.veh); v[el.dataset.f] = ["kmUlt","kmAnio","cadaMeses","cadaKm"].includes(el.dataset.f) ? vacioONum(el.value) : (el.dataset.f === "matricula" ? el.value.toUpperCase() : el.value); guardar(); }
+    if (el.id === "buscar") return T.pintar.clientes();
+    if (el.dataset.p) { D[el.dataset.p] = vacioONum(el.value); guardar(); return; }
+    if (el.dataset.t) { D[el.dataset.t] = el.value; guardar(); return; }
+    const tr = el.closest("tr[data-cli]");
+    if (tr && el.dataset.f && el.type !== "date") { const c = D.clientes.find(x => x.id === tr.dataset.cli); c[el.dataset.f] = ["anio","gasto"].includes(el.dataset.f) ? vacioONum(el.value) : el.value; guardar(); }
   });
-  document.addEventListener("change", e => { if (e.target.id === "ventana") { D.ventana = e.target.value; guardar(); T.pintar.llamar(); } });
+  document.addEventListener("change", e => {
+    const el = e.target;
+    if (el.id === "filtro-rec") { filtroRec = el.value; return T.pintar.recuperar(); }
+    if (el.dataset.motivo) { D.clientes.find(c => c.id === el.dataset.motivo).motivo = el.value; guardar(); return; }
+    const tr = el.closest("tr[data-cli]");
+    if (tr && el.dataset.f) { const c = D.clientes.find(x => x.id === tr.dataset.cli); if (el.type === "date") c[el.dataset.f] = el.value; guardar(); T.pintar.clientes(); }
+  });
+  document.addEventListener("click", async e => {
+    const a = e.target.closest("[data-contactar]");
+    if (a) { const c = D.clientes.find(x => x.id === a.dataset.contactar); if (!c.contactado) { c.contactado = hoy(); guardar(); setTimeout(() => T.pintar.recuperar(), 300); } return; }
+    const t = e.target.closest("button"); if (!t) return;
+    if (t.dataset.contactado) { D.clientes.find(c => c.id === t.dataset.contactado).contactado = hoy(); guardar(); T.pintar.recuperar(); }
+    if (t.dataset.res) { const [id, r] = t.dataset.res.split(":"), c = D.clientes.find(x => x.id === id); c.resultado = r; if (r === "vuelve") { c.ultima = hoy(); c.motivo = ""; } guardar(); T.pintar.recuperar(); }
+    if (t.dataset.vino) { const c = D.clientes.find(x => x.id === t.dataset.vino); c.ultima = hoy(); if (!c.primera) c.primera = hoy(); if (c.contactado && !c.resultado) c.resultado = "vuelve"; guardar(); T.pintar.clientes(); }
+    if (t.dataset.quitarCli) { if (!(await confirmar("¿Quitar este cliente?"))) return; D.clientes = D.clientes.filter(c => c.id !== t.dataset.quitarCli); guardar(); T.pintar.clientes(); }
+  });
 };
 
 T.exportarCSV = function(){
-  csv([["Matrícula","Modelo","Cliente","Teléfono","Última revisión","Km entonces","Km al año","Próxima revisión","Próxima ITV","Avisado"],
-    ...D.vehiculos.map(v => [v.matricula, v.modelo, v.cliente, v.telefono, fFecha(v.ultRev), num(v.kmUlt), num(v.kmAnio), fFecha(proxima(v)?.fecha), fFecha(v.itv), fFecha(v.avisado)])], CONFIG.archivo);
+  csv([["Cliente","Teléfono","Matrícula","Coche","Año","Primera visita","Última visita","Pagado en total","Te deja al año","Estado","Motivo","Contactado","Resultado"],
+    ...D.clientes.map(c => [c.cliente, c.telefono, c.matricula, c.modelo, num(c.anio) || "", fFecha(c.primera), fFecha(c.ultima), num(c.gasto), alAnio(c), estado(c).txt, c.motivo, fFecha(c.contactado), c.resultado === "vuelve" ? "Vuelve" : c.resultado === "no" ? "No vuelve" : ""])], CONFIG.archivo);
 };
 """
 
 CSS = CSS_COMUN + """
-.burbuja{background:#DCF8C6;border-radius:12px 12px 12px 4px;padding:12px 14px;max-width:420px;white-space:pre-wrap;line-height:1.45;color:#1E1B18}
+.relleno.ambar{background:var(--ambar)}.relleno.verde{background:var(--margen)}
+.lista-dec{margin:0 0 4px;padding-left:20px}
+.lista-dec li{margin-bottom:10px;line-height:1.45}
+.lista-dec a{color:var(--tinta);text-decoration-color:var(--naranja);text-decoration-thickness:2px;font-weight:600}
+.ref-pieza{display:flex;gap:6px}
+#cuerpo-rec .chip,#cuerpo-cli .chip{white-space:nowrap}
+textarea.campo{min-height:96px;resize:vertical;line-height:1.45}
+#barras-estado .fila,#barras-edad .fila,#barras-motivo .fila{grid-template-columns:minmax(120px,200px) 1fr 70px}
+@media (max-width:520px){#barras-estado .fila,#barras-edad .fila,#barras-motivo .fila{grid-template-columns:1fr 70px}}
 """
 
 html = pagina(
-    archivo="proximas-revisiones", app="tal-revisiones", clave="sam-tal-revisiones-v1", nombre_corto="Aviso de próximas revisiones",
-    titulo="Aviso de próximas revisiones",
-    descripcion="Saca la lista de clientes a los que les toca revisión o ITV y avísales por WhatsApp con un clic. Plantilla gratuita de Software a Medida.",
+    archivo="clientes-que-no-vuelven", app="tal-clientes", clave="sam-tal-clientes-v1", nombre_corto="Clientes que no vuelven",
+    titulo="Clientes que no vuelven",
+    descripcion="Cuántos clientes ha dejado de ver tu taller, cuánto dinero te dejaban al año, por qué se van y a quién escribir primero para recuperarlo. Plantilla gratuita de Software a Medida.",
     sector="talleres", slug_sector="talleres",
-    pestanas=[("llamar","A quién avisar"),("vehiculos","Clientes y vehículos"),("mensaje","Tu mensaje")],
+    pestanas=[("seva","Quién se te va"),("recuperar","Recuperar"),("clientes","Clientes"),("ajustes","Ajustes")],
     vistas_html=VISTAS, js=JS, css=CSS,
     venta_html=venta(
-        "Esto es solo una prueba. Tu programa a medida avisa a tus clientes solo",
-        "La plantilla te dice a quién llamar si mantienes al día la lista. Tu programa la saca de las órdenes de trabajo y manda el aviso solo cuando toca, para que los coches vuelvan a tu taller y no al de la marca.",
-        ["La última revisión y los km los pones a mano.",
+        "Esto es solo una prueba. Tu programa a medida no deja que se vayan",
+        "La plantilla te enseña cuántos clientes has perdido y cuánto dinero son con lo que apuntas tú. Tu programa lo sabe solo por las órdenes de trabajo y avisa a cada cliente antes de que se vaya a otro taller.",
+        ["La última visita y lo que gasta cada cliente los apuntas a mano.",
+         "Te enteras de que un cliente se ha ido cuando ya lleva un año sin venir.",
          "Cada mensaje lo mandas tú, uno a uno.",
-         "No sabe si el cliente ha pedido cita después.",
-         "Un solo navegador; recepción no lo ve."],
-        ["Historial de cada coche sacado de sus órdenes de trabajo.",
-         "Avisos automáticos por WhatsApp o SMS cuando toca la revisión o la ITV.",
-         "El cliente pide cita respondiendo y entra en tu agenda.",
-         "Informe de cuántos clientes vuelven y cuántos se pierden."],
-        "recordatorio de cambio de neumáticos, campañas de aire acondicionado o de invierno, valoraciones en Google…"),
+         "Un solo navegador; no lo ve nadie más del taller."],
+        ["El historial de cada cliente y cada coche sale solo de las órdenes de trabajo.",
+         "Aviso de revisión, ITV y neumáticos enviado solo en el momento justo.",
+         "Lista mensual de clientes en riesgo, ordenada por lo que te dejan.",
+         "Encuesta corta después de cada reparación para saber quién se va contento."],
+        "citas en línea, neumáticos en depósito, valoraciones en Google…"),
 )
-guardar("talleres", "proximas-revisiones", html)
+guardar("talleres", "clientes-que-no-vuelven", html)

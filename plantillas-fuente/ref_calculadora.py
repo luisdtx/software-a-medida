@@ -150,7 +150,7 @@ T.pintar.cliente = function(){
 };
 
 T.init = function(){
-  document.addEventListener("click", e => {
+  document.addEventListener("click", async e => {
     const t = e.target.closest("button"); if (!t) return;
     const p = D.presupuestos.find(x => x.id === presActual);
     if (t.dataset.pres) { presActual = t.dataset.pres; return T.pintar.presupuestos(); }
@@ -158,7 +158,7 @@ T.init = function(){
     if (t.dataset.accion === "nueva-linea") { p.lineas.push({id:uid(), concepto:"", unidad:"m²", cantidad:"", material:"", mano:""}); guardar(); T.pintar.presupuestos(); $$("tr[data-linea] input[data-l=concepto]").pop()?.focus(); return; }
     if (t.dataset.quitarLinea) { p.lineas = p.lineas.filter(l => l.id !== t.dataset.quitarLinea); guardar(); return T.pintar.presupuestos(); }
     if (t.dataset.accion === "borrar-pres") {
-      if (!confirm(`¿Borrar “${p.nombre || "este presupuesto"}”? No se puede deshacer.`)) return;
+      if (!(await confirmar(`¿Borrar “${p.nombre || "este presupuesto"}”? No se puede deshacer.`))) return;
       D.presupuestos = D.presupuestos.filter(x => x.id !== presActual); presActual = null; guardar(); T.pintar.presupuestos();
     }
   });

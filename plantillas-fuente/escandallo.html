@@ -451,6 +451,24 @@ body{font-optical-sizing:auto;-webkit-font-smoothing:antialiased}
 </footer>
 
 <script>
+/* ===== Avisos y preguntas dentro de la página (las ventanas del navegador a veces están bloqueadas) ===== */
+function dialogo({texto, si = "Aceptar", no = "", campo = null}){
+  return new Promise(res => {
+    if (!document.getElementById("dlg-estilo")) document.head.insertAdjacentHTML("beforeend", `<style id="dlg-estilo">.dlg-fondo{position:fixed;inset:0;background:rgb(23 20 15 / .45);display:flex;align-items:center;justify-content:center;z-index:1000;padding:16px}.dlg{background:#fff;border-radius:14px;max-width:420px;width:100%;padding:20px;box-shadow:0 20px 50px rgb(0 0 0 / .25)}.dlg p{margin:0 0 14px;line-height:1.45}.dlg .campo{width:100%;margin-bottom:14px}.dlg-bot{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}@media print{.dlg-fondo{display:none}}</style>`);
+    const f = document.createElement("div"); f.className = "dlg-fondo";
+    f.innerHTML = `<div class="dlg" role="dialog" aria-modal="true"><p></p>${campo !== null ? `<input class="campo" type="text">` : ""}<div class="dlg-bot">${no ? `<button type="button" class="btn-linea" data-dlg="no"></button>` : ""}<button type="button" class="btn" data-dlg="si"></button></div></div>`;
+    f.querySelector("p").textContent = texto; f.querySelector('[data-dlg="si"]').textContent = si; if (no) f.querySelector('[data-dlg="no"]').textContent = no;
+    const inp = f.querySelector("input"); if (inp) inp.value = campo;
+    const fin = v => { f.remove(); document.removeEventListener("keydown", tecla, true); res(v); };
+    const tecla = ev => { if (ev.key === "Escape") { ev.stopPropagation(); fin(no ? (campo !== null ? null : false) : true); } if (ev.key === "Enter") { ev.preventDefault(); fin(campo !== null ? inp.value : true); } };
+    f.addEventListener("click", ev => { ev.stopPropagation(); const b = ev.target.closest("[data-dlg]"); if (!b) return; fin(b.dataset.dlg === "si" ? (campo !== null ? inp.value : true) : (campo !== null ? null : false)); });
+    document.addEventListener("keydown", tecla, true); document.body.appendChild(f); (inp || f.querySelector('[data-dlg="si"]')).focus();
+  });
+}
+const confirmar = t => dialogo({texto:t, si:"Sí, seguir", no:"Cancelar"});
+const avisar = t => dialogo({texto:t, si:"Entendido"});
+const pedir = (t, v = "") => dialogo({texto:t, si:"Aceptar", no:"Cancelar", campo:v});
+
 /* ===== Configuración para la web ===== */
 const CONFIG = {
   urlOferta: "/restauracion/#programa",   // Bloque de la versión a medida en la página del sector
@@ -741,7 +759,7 @@ function pintarResumen(){
 }
 
 /* ===== Eventos ===== */
-document.addEventListener("click", e => {
+document.addEventListener("click", async e => {
   const t = e.target.closest("button, a, tr[data-abrir]");
   if (!t) return;
   if (t.matches(".pestana")) return irA(t.dataset.ir);
@@ -767,7 +785,7 @@ document.addEventListener("click", e => {
   }
   if (t.dataset.accion === "borrar-plato") {
     const p = D.platos.find(x => x.id === platoActual);
-    if (!confirm(`¿Borrar “${p.nombre || "este plato"}”? No se puede deshacer.`)) return;
+    if (!(await confirmar(`¿Borrar “${p.nombre || "este plato"}”? No se puede deshacer.`))) return;
     D.platos = D.platos.filter(x => x.id !== platoActual); platoActual = null;
     guardar(); return pintarPlatos();
   }
@@ -787,7 +805,7 @@ document.addEventListener("click", e => {
     guardar(); return pintarIngredientes();
   }
   if (t.id === "empezar") {
-    if (!confirm("Se borrará la carta de ejemplo para que empieces con la tuya. ¿Seguimos?")) return;
+    if (!(await confirmar("Se borrará la carta de ejemplo para que empieces con la tuya. ¿Seguimos?"))) return;
     D = vacio(); platoActual = null; guardar(); pintarAjustes(); return irA("ingredientes");
   }
   if (t.id === "guardar-copia") return descargar(JSON.stringify({app:"escandallo", version:1, guardado:new Date().toISOString(), datos:D}, null, 2), `escandallo-${hoy()}.json`, "application/json");
@@ -843,13 +861,13 @@ document.addEventListener("change", e => {
   }
   if (el.id === "archivo" && el.files[0]) {
     const fr = new FileReader();
-    fr.onload = () => {
+    fr.onload = async () => {
       try {
         const o = JSON.parse(fr.result); const d = o.datos || o;
         if (!d.platos || !d.ingredientes) throw new Error();
-        if (!confirm("Se sustituirán los datos actuales por los de la copia. ¿Seguimos?")) return;
+        if (!(await confirmar("Se sustituirán los datos actuales por los de la copia. ¿Seguimos?"))) return;
         D = asegurar(d); D.ejemplo = false; platoActual = null; guardar(); pintarAjustes(); irA("platos");
-      } catch(err) { alert("Este archivo no es una copia del escandallo. Elige el archivo .json que guardaste con “Guardar copia”."); }
+      } catch(err) { avisar("Este archivo no es una copia del escandallo. Elige el archivo .json que guardaste con “Guardar copia”."); }
     };
     fr.readAsText(el.files[0]); el.value = "";
   }

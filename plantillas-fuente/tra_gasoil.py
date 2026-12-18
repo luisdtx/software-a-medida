@@ -144,21 +144,21 @@ T.pintar.vehiculos = function(){
 };
 
 T.init = function(){
-  $("#f-rep").addEventListener("submit", e => {
+  $("#f-rep").addEventListener("submit", async e => {
     e.preventDefault();
     const r = {id:uid(), fecha:$("#r-fecha").value || hoy(), veh:$("#r-veh").value, km:num($("#r-km").value), litros:num($("#r-lit").value), importe:num($("#r-imp").value), lugar:$("#r-lugar").value.trim(), lleno:$("#r-lleno").checked};
     if (!r.veh || !(r.litros > 0) || !(r.importe > 0)) { $("#r-msg").textContent = "Pon el vehículo, los litros y el importe."; return; }
     const ult = D.repostajes.filter(x => x.veh === r.veh).sort((a,b) => num(b.km) - num(a.km))[0];
-    if (r.km && ult && r.km < num(ult.km) && !confirm(`Los km (${fNum(r.km,0)}) son menos que en el último repostaje (${fNum(num(ult.km),0)}). ¿Los apunto igualmente?`)) return;
+    if (r.km && ult && r.km < num(ult.km) && !(await confirmar(`Los km (${fNum(r.km,0)}) son menos que en el último repostaje (${fNum(num(ult.km),0)}). ¿Los apunto igualmente?`))) return;
     D.repostajes.push(r); guardar(); ["#r-km","#r-lit","#r-imp"].forEach(s => $(s).value = ""); T.pintar.repostar();
     const t = tramos(r.veh).find(x => x.hasta.id === r.id), ref = num(vehPorId(r.veh)?.ref);
     $("#r-msg").textContent = t ? `Apuntado. Consumo del tramo: ${fNum(t.consumo)} l/100 km${ref && t.consumo > ref * 1.15 ? ". ¡Mucho más de lo normal!" : "."}` : "Apuntado.";
   });
-  document.addEventListener("click", e => {
+  document.addEventListener("click", async e => {
     const t = e.target.closest("button"); if (!t) return;
     if (t.dataset.quitarRep) { D.repostajes = D.repostajes.filter(r => r.id !== t.dataset.quitarRep); guardar(); T.pintar.repostar(); }
     if (t.id === "nuevo-veh") { D.vehiculos.push({id:uid(), nombre:"", matricula:"", ref:"", gasProf:false}); guardar(); T.pintar.vehiculos(); $$("#cuerpo-veh input[data-f=nombre]").pop()?.focus(); }
-    if (t.dataset.quitarVeh) { if (D.repostajes.some(r => r.veh === t.dataset.quitarVeh)) { alert("Este vehículo tiene repostajes apuntados."); return; } D.vehiculos = D.vehiculos.filter(v => v.id !== t.dataset.quitarVeh); guardar(); T.pintar.vehiculos(); }
+    if (t.dataset.quitarVeh) { if (D.repostajes.some(r => r.veh === t.dataset.quitarVeh)) { avisar("Este vehículo tiene repostajes apuntados."); return; } D.vehiculos = D.vehiculos.filter(v => v.id !== t.dataset.quitarVeh); guardar(); T.pintar.vehiculos(); }
   });
   document.addEventListener("input", e => {
     const el = e.target, tr = el.closest("tr[data-vehrow]");

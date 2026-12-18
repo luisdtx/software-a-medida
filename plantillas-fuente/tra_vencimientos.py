@@ -148,26 +148,26 @@ T.pintar.taller = function(){
 };
 
 T.init = function(){
-  $("#f-taller").addEventListener("submit", e => {
+  $("#f-taller").addEventListener("submit", async e => {
     e.preventDefault();
     const g = {id:uid(), fecha:$("#g-fecha").value || hoy(), veh:$("#g-veh").value, concepto:$("#g-con").value.trim(), km:num($("#g-km").value), importe:num($("#g-imp").value)};
     if (!g.veh || !(g.importe > 0)) { $("#g-msg").textContent = "Elige el vehículo y pon el importe."; return; }
     D.gastos.push(g); const v = D.vehiculos.find(x => x.id === g.veh); if (v && g.km > num(v.km)) v.km = g.km;
     guardar(); ["#g-con","#g-km","#g-imp"].forEach(s => $(s).value = ""); T.pintar.taller(); $("#g-msg").textContent = "Apuntado.";
   });
-  document.addEventListener("click", e => {
+  document.addEventListener("click", async e => {
     const t = e.target.closest("button"); if (!t) return;
     if (t.dataset.hecho !== undefined) {
       const x = T._lista[+t.dataset.hecho], col = D.vehiculos.find(v => v.id === x.ref) ? D.vehiculos : D.conductores, o = col.find(z => z.id === x.ref);
       if (x.accion === "hoy") o[x.campo] = hoy();
-      else if (x.accion === "km") { const r = prompt("¿A cuántos km toca el próximo cambio de aceite?", String(num(o.km) + 30000)); if (r === null) return; o.aceiteKm = num(r); }
-      else { const r = prompt(`Nueva fecha para «${x.que}» (dd/mm/aaaa):`, ""); if (r === null) return; const m = r.match(/(\d{1,2})\D(\d{1,2})\D(\d{2,4})/); if (!m) return alert("Escribe la fecha como 15/03/2027.");
+      else if (x.accion === "km") { const r = (await pedir("¿A cuántos km toca el próximo cambio de aceite?", String(num(o.km) + 30000))); if (r === null) return; o.aceiteKm = num(r); }
+      else { const r = (await pedir(`Nueva fecha para «${x.que}» (dd/mm/aaaa):`, "")); if (r === null) return; const m = r.match(/(\d{1,2})\D(\d{1,2})\D(\d{2,4})/); if (!m) return avisar("Escribe la fecha como 15/03/2027.");
         o[x.campo] = `${m[3].length === 2 ? "20" + m[3] : m[3]}-${m[2].padStart(2,"0")}-${m[1].padStart(2,"0")}`; }
       guardar(); T.pintar.vence();
     }
     if (t.id === "nuevo-veh") { D.vehiculos.push(T.vacio().vehiculos[0]); guardar(); T.pintar.vehiculos(); $$("#cuerpo-veh input[data-f=nombre]").pop()?.focus(); }
     if (t.id === "nuevo-cond") { D.conductores.push({id:uid(), nombre:"", carnet:"", cap:"", tarjeta:"", descarga:""}); guardar(); T.pintar.conductores(); $$("#cuerpo-cond input[data-f=nombre]").pop()?.focus(); }
-    if (t.dataset.quitar) { const [col, id] = t.dataset.quitar.split(":"); if (col !== "gastos" && !confirm("¿Quitarlo de la lista?")) return; D[col] = D[col].filter(x => x.id !== id); if (col === "vehiculos") D.gastos = D.gastos.filter(g => g.veh !== id); guardar(); repintar(); }
+    if (t.dataset.quitar) { const [col, id] = t.dataset.quitar.split(":"); if (col !== "gastos" && !(await confirmar("¿Quitarlo de la lista?"))) return; D[col] = D[col].filter(x => x.id !== id); if (col === "vehiculos") D.gastos = D.gastos.filter(g => g.veh !== id); guardar(); repintar(); }
   });
   document.addEventListener("input", e => {
     const el = e.target, tr = el.closest("tr[data-col]");
