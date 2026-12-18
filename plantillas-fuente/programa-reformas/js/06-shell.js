@@ -85,7 +85,7 @@ document.addEventListener("click", async e => {
   if (a === "exportar") return MOD[actual].exportar?.();
   if (a === "imprimir") return window.print();
   if (a === "abrir-obra") { e.preventDefault(); obraSel = t.dataset.id; obraTab = "resumen"; return ir("obras"); }
-  const NAVEGAR = ["presu-vista","ir-cobros-obra","obras-filtro","semana","obra-tab","aj-tab","plan-obra","plan-cerrar","presu-abrir","presu-volver","obra-volver","extra-imprimir","extra-imprimir-ya","presu-imprimir","pend-todos"];
+  const NAVEGAR = ["presu-vista","ir-cobros-obra","obras-filtro","semana","obra-tab","aj-tab","plan-obra","plan-cerrar","presu-abrir","presu-volver","obra-volver","extra-imprimir","extra-imprimir-ya","presu-imprimir","pend-todos","rv-ver","rv-hoy","rv-cerrar","rv-imprimir","obra-informe","resumen-mes","cal-tab","acta-ver","acta-cerrar","acta-imprimir","ficha-volver","ficha-presu","carta-ver","carta-cerrar","carta-imprimir","exportar"];
   if (soloLectura && !NAVEGAR.includes(a)) return;
   if (a === "empezar") {
     if (!await confirmar("Se borrará la empresa de ejemplo para que empieces con tus datos. ¿Seguimos?")) return;

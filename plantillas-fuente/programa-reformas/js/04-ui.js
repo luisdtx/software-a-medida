@@ -1,7 +1,8 @@
 /* ===== Componentes de interfaz (mismo estilo que la demo de la web) ===== */
 const UI = {
   cabecera(modulo, titulo, meta, acciones = ""){
-    return `<div class="vista-cab"><div><p class="miga">${SECTOR_TXT}${ico("chevron-right")}${modulo}</p><h1 class="vista-tit">${titulo}</h1><p class="vista-meta">${meta}</p></div>${acciones ? `<div class="vista-acc">${acciones}</div>` : ""}</div>`;
+    const aMedida = !/medida/i.test(modulo) ? ` <a href="#" data-ir="medida" class="a-medida">¿Lo quieres a tu manera?</a>` : "";
+    return `<div class="vista-cab"><div><p class="miga">${SECTOR_TXT}${ico("chevron-right")}${modulo}</p><h1 class="vista-tit">${titulo}</h1><p class="vista-meta">${meta}${aMedida}</p></div>${acciones ? `<div class="vista-acc">${acciones}</div>` : ""}</div>`;
   },
   pregunta(p, r, extra = ""){
     return `<div class="pregunta"><p class="preg-etq">${ico("message-square-text")}Tu pregunta</p><p class="preg-tit">${p}</p><p class="preg-resp"><span class="neg">Respuesta del programa: </span>${r}</p>${extra}</div>`;

@@ -24,7 +24,7 @@ MOD.planificacion = {
       + UI.pregunta("¿Qué obras van con retraso?", (() => { const r = obs.filter(o => (o.fin && o.fin < h) || (o.fases || []).some(f => f.fin < h && num(f.pct) < 100)); return r.length ? `<strong>${r.map(o => esc(corto(o.nombre, 40))).join(", ")}</strong> ${r.length === 1 ? "tiene" : "tienen"} fases que tenían que haber terminado y siguen abiertas.` : "Ninguna: todas las fases van en plazo."; })())
       + `<div class="bloques">`
       + UI.caja("Calendario de obras", gantt, {completo:true, nota:"Cada barra es una fase; la parte verde es lo hecho. En rojo, las fases que tenían que haber terminado. Pulsa una obra o sus barras para editar sus fases."})
-      + edit
+      + edit + cajaCarga()
       + UI.caja(`Quién va a qué obra (semana del ${fFecha(lunes)})`, UI.tabla([{t:"Persona"}, ...dias.map(d => ({t:`${DIAS_C[diaSem(d)]} ${d.slice(8)}`}))], cuad, {vacio:"Añade a tu equipo en Personal."})
           + `<div class="fila-btns" style="margin-top:12px">${hoyI < 5 ? UI.btn("Crear los partes de hoy con este cuadrante", "cuad-partes", {icono:"check", sec:true}) : ""}</div>`,
           {completo:true, nota:`${sinAsignar ? `<strong class="t-baja">${sinAsignar === 1 ? "1 persona sin obra asignada" : `${sinAsignar} personas sin obra asignada`} hoy.</strong> ` : ""}Con un clic se crean los partes de hoy (8 horas cada uno, en la obra asignada). Luego puedes corregirlos en Partes de horas.`})
@@ -37,10 +37,24 @@ MOD.planificacion = {
     "fase-quitar"(el){ const o = obraP(planObra); o.fases = o.fases.filter(f => f.id !== el.dataset.id); guardar(); pintar(); },
     "cuad-partes"(){ const h = hoy(), i = diaSem(h); let n = 0;
       Object.entries(D.cuadrante).forEach(([t, ds]) => { const ob = ds?.[i]; if (!ob || !trab(t) || D.partes.some(p => p.fecha === h && p.trabajador === t)) return; D.partes.push({id:uid(), fecha:h, trabajador:t, obra:ob, cap:"", horas:8, nota:"Desde el cuadrante"}); n++; });
-      guardar(); avisar(n ? `Creados ${n} partes de hoy.` : "No había nada que crear: o ya tienen parte o no están asignados."); pintar(); }
+      guardar(); avisar(n ? `${n === 1 ? "Creado 1 parte" : `Creados ${n} partes`} de hoy.` : "No había nada que crear: o ya tienen parte o no están asignados."); pintar(); }
   }
 };
 document.addEventListener("change", e => {
   const el = e.target; if (!D || soloLectura || !el.dataset.cuad) return;
   const [t, i] = el.dataset.cuad.split(":"); (D.cuadrante[t] ||= ["","","","",""])[+i] = el.value; guardar();
 });
+
+/* Carga de trabajo: ¿tengo gente para lo que viene, o me sobra? */
+function cajaCarga(){
+  const k = cargaTrabajo(12); if (!k.obreros) return "";
+  const maxV = Math.max(k.cap * 1.4, ...k.semanas.map(s => s.contratado + s.probable)), pct = v => `${Math.min(v / maxV * 100, 100)}%`;
+  const filas = k.semanas.map(s => { const t = s.contratado + s.probable, r = t / k.cap;
+    return `<div class="carga-fila"><span>Semana ${fFecha(s.ini).slice(0, 5)}</span><div class="carga-pista" title="${fNum(s.contratado, 0)} h contratadas + ${fNum(s.probable, 0)} h probables"><span class="carga-c" style="width:${pct(s.contratado)}"></span><span class="carga-p" style="left:${pct(s.contratado)};width:${pct(s.probable)}"></span><i class="carga-cap" style="left:${pct(k.cap)}"></i></div>
+      <span class="num">${r > 1.1 ? UI.estado("alto", `Te faltan ${fNum(t - k.cap, 0)} h`) : r < .6 ? UI.estado("medio", `Te sobran ${fNum(k.cap - t, 0)} h`) : UI.estado("ok", `${fPct(r, 0)} ocupado`)}</span></div>`; }).join("");
+  const huecos = k.semanas.filter(s => (s.contratado + s.probable) / k.cap < .6), faltas = k.semanas.filter(s => (s.contratado + s.probable) / k.cap > 1.1);
+  const frase = faltas.length ? `En <strong>${pl(faltas.length, "semana")}</strong> de las próximas 12 vas a tener más trabajo que gente: piensa en subcontratar o en mover fechas.` : huecos.length ? `A partir de la semana del <strong>${fFecha(huecos[0].ini)}</strong> te sobra gente: es el momento de cerrar presupuestos.` : "Las próximas 12 semanas tienen un trabajo parecido a lo que puede hacer tu equipo.";
+  return UI.caja("Carga de trabajo de las próximas 12 semanas", `<p class="caja-frase">${frase}</p><div class="carga">${filas}</div>
+    <div class="carga-ley"><span><i style="background:var(--tinta)"></i>Obras contratadas</span><span><i style="background:#C9BFB2"></i>Presupuestos enviados × ${fPct(k.tasa, 0)} que sueles cerrar</span><span><i style="border-left:2px solid var(--naranja);width:0;border-radius:0"></i>Lo que puede hacer tu equipo (${pl(k.obreros, "persona")}, ${fNum(k.cap, 0)} h/semana)</span></div>`,
+    {completo:true, nota:"Horas de mano de obra que quedan en cada obra (según sus partidas y lo hecho) repartidas hasta su fecha de fin. La capacidad tiene en cuenta las horas que de verdad llegan a obra. Orientativo."});
+}

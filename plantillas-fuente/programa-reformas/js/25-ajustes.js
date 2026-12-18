@@ -3,7 +3,7 @@ let ajTab = "empresa";
 REINICIAR.push(() => { ajTab = "empresa"; });
 MOD.ajustes = {
   render(){
-    const tabs = UI.tabs([["empresa","Tu empresa"],["modulos","Módulos"],["estructura","Gastos de estructura"],["clientes","Clientes"],["proveedores","Proveedores"]], ajTab, "aj-tab");
+    const tabs = UI.tabs([["empresa","Tu empresa"],["modulos","Módulos"],["panel","Cuadro de mando"],["listas","Listas y campos"],["estructura","Gastos de estructura"],["clientes","Clientes"],["proveedores","Proveedores"]], ajTab, "aj-tab");
     return UI.cabecera("Configuración", "Ajustes y módulos", "Tus datos, tus objetivos y los módulos que quieres ver. Todo se puede cambiar cuando quieras.")
       + tabs + `<div class="bloques">${(this[ajTab] || this.empresa).call(this)}</div>`;
   },
@@ -15,7 +15,28 @@ MOD.ajustes = {
         ${UI.campo("Horas de trabajo al mes por persona", "ajustes::horasMes", a.horasMes, {sufijo:"h"})}</div>`, {completo:true})
       + UI.caja("Para tus presupuestos y cobros", `<div class="form-g form-obra">${UI.campo("Costes indirectos", "ajustes::ci", a.ci, {sufijo:"%"})}${UI.campo("Gastos generales", "ajustes::gg", a.gg, {sufijo:"%"})}${UI.campo("Beneficio industrial", "ajustes::bi", a.bi, {sufijo:"%"})}
         ${UI.campo("IVA habitual", "ajustes::iva", a.iva, {sufijo:"%"})}${UI.campo("Retención de garantía habitual", "ajustes::retencion", a.retencion, {sufijo:"%"})}</div>`,
-        {completo:true, nota:"Son los valores con los que empieza cada presupuesto nuevo; luego los puedes cambiar en cada uno. El IVA de una reforma de vivienda puede ser del 10 %: confírmalo con tu gestoría en cada caso."});
+        {completo:true, nota:"Son los valores con los que empieza cada presupuesto nuevo; luego los puedes cambiar en cada uno. El IVA de una reforma de vivienda puede ser del 10 %: confírmalo con tu gestoría en cada caso."})
+      + UI.caja("Datos que salen en tus documentos", `<div class="form-g form-obra">${UI.texto("CIF o NIF", "ajustes::cif", a.cif)}${UI.texto("Teléfono", "ajustes::telefono", a.telefono)}${UI.texto("Dirección", "ajustes::direccion", a.direccion, {ancho2:true})}${UI.texto("Email", "ajustes::email", a.email)}
+          ${UI.campo("Avisarme de un presupuesto sin respuesta a los", "ajustes::avisoPresu", a.avisoPresu, {sufijo:"días"})}
+          ${UI.texto("Texto al pie de tus documentos", "ajustes::pieDoc", a.pieDoc, {ancho2:true, ph:"Inscrita en el Registro Mercantil de…, nº de REA…"})}
+          <div class="fcampo ancho2"><label>Tu logo</label><div class="fcampo-in">${a.logo ? `<img src="${a.logo}" alt="Tu logo" style="max-height:44px;max-width:160px;object-fit:contain;margin-right:10px">` : ""}<input type="file" accept="image/png,image/jpeg,image/svg+xml,image/webp" data-logo class="campo" style="max-width:280px"${soloLectura ? " disabled" : ""}>${a.logo ? `<button class="btn-sec btn-peq" type="button" data-accion="logo-quitar">Quitar</button>` : ""}</div></div></div>`,
+        {completo:true, nota:"Salen en los presupuestos, las relaciones valoradas, las actas, las cartas y los informes que imprimes. El logo se reduce a un tamaño pequeño para que el programa siga siendo rápido."});
+  },
+  panel(){
+    const sel = D.ajustes.panel?.length ? D.ajustes.panel : ajustesBase().panel, resto = Object.keys(KPIS).filter(k => !sel.includes(k));
+    const fila = (k, on, i) => `<div class="kpi-op"><input type="checkbox" data-kpi="${k}" ${on ? "checked" : ""} aria-label="${esc(KPIS[k][0])}"><span>${esc(KPIS[k][0])}</span>${on ? `<span class="fila-btns" style="margin:0 0 0 auto">${i > 0 ? `<button class="btn-sec btn-peq" type="button" data-accion="kpi-subir" data-v="${k}" aria-label="Subir">↑</button>` : ""}${i < sel.length - 1 ? `<button class="btn-sec btn-peq" type="button" data-accion="kpi-bajar" data-v="${k}" aria-label="Bajar">↓</button>` : ""}</span>` : ""}</div>`;
+    return UI.caja("Lo que ves arriba del todo en el cuadro de mando", `<div class="modulos-lista">${sel.map((k, i) => fila(k, true, i)).join("")}${resto.map(k => fila(k, false)).join("")}</div>`,
+      {completo:true, nota:"Marca las cifras que quieres ver y ordénalas con las flechas. Lo mejor son 4 u 8, para que queden en filas completas."});
+  },
+  listas(){
+    const L = [["tiposObra","Tipos de obra","Reforma integral, cocina, baño, obra nueva…"],["capitulos","Capítulos de tus presupuestos","Los que salen para elegir al añadir partidas."],["origenes","De dónde te llegan los clientes","Para saber qué canal te da más obras."],["motivos","Por qué pierdes un presupuesto","Precio, plazo, confianza…"]];
+    const cajas = L.map(([k, t, d]) => UI.caja(t, `<p class="caja-nota" style="margin:0 0 8px">${d} Una por línea.</p><textarea class="campo lista-edit" data-lista="${k}"${soloLectura ? " disabled" : ""}>${esc(lista(k).join("\n"))}</textarea>`)).join("");
+    const docs = UI.caja("Documentos de cada obra", `<p class="caja-nota" style="margin:0 0 8px">Los papeles que controlas en cada obra (licencia, contrato, seguro…). Uno por línea.</p><textarea class="campo lista-edit" data-lista="docsObra"${soloLectura ? " disabled" : ""}>${esc(lista("docsObra").map(d => d.nombre).join("\n"))}</textarea>`);
+    const T = [["obras","Obras"],["clientes","Clientes"],["presupuestos","Presupuestos"]];
+    const campos = T.map(([k, n]) => { const cs = D.campos?.[k] || [];
+      return `<div style="margin-bottom:14px"><p><strong>${n}</strong></p>${cs.length ? `<div class="fila-btns" style="justify-content:flex-start;margin:4px 0 6px">${cs.map(c => `<span class="chip-campo"><input class="campo campo-tabla" data-b="campos.${k}:${c.id}:nombre" data-t="txt" value="${esc(c.nombre)}" style="width:180px">${UI.quitar("campo-quitar", `${k}:${c.id}`)}</span>`).join("")}</div>` : `<p class="caja-nota" style="margin:2px 0 6px">Sin campos propios.</p>`}
+        <button class="btn-sec btn-peq" type="button" data-accion="campo-nuevo" data-v="${k}">${ico("plus")}Añadir un campo a ${n.toLowerCase()}</button></div>`; }).join("");
+    return cajas + docs + UI.caja("Tus propios campos", campos, {completo:true, nota:"Añade los datos que tú necesitas y que el programa no trae: nº de expediente, referencia catastral, comercial que lo lleva, póliza… Salen en la ficha y en el archivo que descargas."});
   },
   modulos(){
     const a = D.ajustes;
@@ -33,15 +54,21 @@ MOD.ajustes = {
       {completo:true, nota:"Todo lo que pagas aunque no tengas obra: oficina, nave, personal de oficina y técnico, vehículos que no se cargan a obra, seguros, gestoría, programas… Sin IVA. Sirve para calcular el resultado de la empresa y cuánto tienes que facturar para cubrirlo."});
   },
   clientes(){
-    const filas = D.clientes.map(c => { const r = `clientes:${c.id}`; return [UI.txtT(`${r}:nombre`, c.nombre, {ancho:"260px"}), UI.sel(`${r}:tipo`, c.tipo, TIPOS_CLIENTE, {clase:"campo campo-tabla"}), UI.txtT(`${r}:nif`, c.nif, {ancho:"110px", ph:"NIF"}), UI.txtT(`${r}:telefono`, c.telefono, {ancho:"120px", ph:"Teléfono"}), UI.numT(`${r}:diasPago`, c.diasPago, {ancho:"60px"}), UI.quitar("cli-quitar", c.id)]; });
+    const filas = D.clientes.map(c => { const r = `clientes:${c.id}`; return [UI.txtT(`${r}:nombre`, c.nombre, {ancho:"260px"}) + `<br><button class="enlace-btn" type="button" data-ficha="cliente:${c.id}">Ver ficha</button>`, UI.sel(`${r}:tipo`, c.tipo, TIPOS_CLIENTE, {clase:"campo campo-tabla"}), UI.txtT(`${r}:nif`, c.nif, {ancho:"110px", ph:"NIF"}), UI.txtT(`${r}:telefono`, c.telefono, {ancho:"120px", ph:"Teléfono"}), UI.numT(`${r}:diasPago`, c.diasPago, {ancho:"60px"}), UI.quitar("cli-quitar", c.id)]; });
     return UI.caja("Clientes", UI.tabla([{t:"Nombre"},{t:"Tipo"},{t:"NIF"},{t:"Teléfono"},{t:"Paga a (días)", num:true},{t:""}], filas, {vacio:"Sin clientes."}) + `<div class="fila-btns" style="margin-top:12px">${UI.btn("Añadir cliente", "cli-nuevo", {icono:"plus", sec:true})}</div>`, {completo:true, nota:"Los días de pago se usan para prever cuándo cobrarás."});
   },
   proveedores(){
-    const filas = D.proveedores.map(p => { const r = `proveedores:${p.id}`; return [UI.txtT(`${r}:nombre`, p.nombre, {ancho:"260px"}), UI.sel(`${r}:tipo`, p.tipo, [...TIPOS_COSTE], {clase:"campo campo-tabla"}), UI.txtT(`${r}:telefono`, p.telefono, {ancho:"120px", ph:"Teléfono"}), UI.numT(`${r}:diasPago`, p.diasPago, {ancho:"60px"}), UI.quitar("prov-quitar", p.id)]; });
-    return UI.caja("Proveedores y subcontratas", UI.tabla([{t:"Nombre"},{t:"Tipo"},{t:"Teléfono"},{t:"Les pagas a (días)", num:true},{t:""}], filas, {vacio:"Sin proveedores."}) + `<div class="fila-btns" style="margin-top:12px">${UI.btn("Añadir proveedor", "prov-nuevo-aj", {icono:"plus", sec:true})}</div>`, {completo:true});
+    const filas = D.proveedores.map(p => { const r = `proveedores:${p.id}`; return [UI.txtT(`${r}:nombre`, p.nombre, {ancho:"260px"}), UI.sel(`${r}:tipo`, p.tipo, [...TIPOS_COSTE], {clase:"campo campo-tabla"}), UI.txtT(`${r}:telefono`, p.telefono, {ancho:"120px", ph:"Teléfono"}), UI.numT(`${r}:diasPago`, p.diasPago, {ancho:"60px"}), UI.sel(`${r}:iva`, String(p.iva ?? 21), IVAS, {clase:"campo campo-tabla"}), `<button class="enlace-btn" type="button" data-ficha="proveedor:${p.id}">Ficha</button>`, UI.quitar("prov-quitar", p.id)]; });
+    return UI.caja("Proveedores y subcontratas", UI.tabla([{t:"Nombre"},{t:"Tipo"},{t:"Teléfono"},{t:"Les pagas a (días)", num:true},{t:"IVA habitual"},{t:""},{t:""}], filas, {vacio:"Sin proveedores."}) + `<div class="fila-btns" style="margin-top:12px">${UI.btn("Añadir proveedor", "prov-nuevo-aj", {icono:"plus", sec:true})}</div>`, {completo:true});
   },
   acciones:{
     "aj-tab"(el){ ajTab = el.dataset.v; pintar(); },
+    "logo-quitar"(){ D.ajustes.logo = ""; guardar(); pintar(); },
+    "kpi-subir"(el){ moverKpi(el.dataset.v, -1); }, "kpi-bajar"(el){ moverKpi(el.dataset.v, 1); },
+    async "campo-nuevo"(el){ const n = await pedir("¿Cómo se llama el campo?", "", {ph:"Nº de expediente, referencia catastral…"}); if (!n || !n.trim()) return;
+      ((D.campos ||= {})[el.dataset.v] ||= []).push({id:uid(), nombre:n.trim()}); guardar(); pintar(); },
+    async "campo-quitar"(el){ const [k, id] = el.dataset.id.split(":"); if (!await confirmar("Se quitará el campo y lo que hayas escrito en él. ¿Seguimos?")) return;
+      D.campos[k] = D.campos[k].filter(c => c.id !== id); guardar(); pintar(); },
     async "perfil"(el){ const k = el.dataset.v; if (!await confirmar(`Se activarán los módulos de «${PERFILES[k].nombre}». Luego puedes cambiarlos uno a uno. ¿Seguimos?`)) return;
       D.ajustes.tamano = k; D.ajustes.modulos = Object.fromEntries(MODULOS.map(([id]) => [id, !PERFILES[k].quitar.includes(id)])); guardar(); pintar(); },
     "estr-nuevo"(){ D.estructura.push({id:uid(), concepto:"", mensual:""}); guardar(); pintar(); },
@@ -52,6 +79,27 @@ MOD.ajustes = {
     "prov-quitar"(el){ if (D.costes.some(c => c.proveedor === el.dataset.id) || D.subcontratos.some(s => s.proveedor === el.dataset.id)) return avisar("Este proveedor tiene compras o contratos apuntados."); D.proveedores = D.proveedores.filter(p => p.id !== el.dataset.id); guardar(); pintar(); }
   }
 };
+function moverKpi(k, d){ const xs = [...(D.ajustes.panel?.length ? D.ajustes.panel : ajustesBase().panel)], i = xs.indexOf(k), j = i + d; if (i < 0 || j < 0 || j >= xs.length) return; [xs[i], xs[j]] = [xs[j], xs[i]]; D.ajustes.panel = xs; guardar(); pintar(); }
+document.addEventListener("change", e => {
+  const el = e.target; if (!D || soloLectura) return;
+  if (el.dataset.kpi) { let xs = [...(D.ajustes.panel?.length ? D.ajustes.panel : ajustesBase().panel)]; xs = el.checked ? [...xs.filter(k => k !== el.dataset.kpi), el.dataset.kpi] : xs.filter(k => k !== el.dataset.kpi); D.ajustes.panel = xs; guardar(); repintar(); return; }
+  if (el.dataset.lista) { const xs = [...new Set(el.value.split("\n").map(x => x.trim()).filter(Boolean))], k = el.dataset.lista;
+    D.listas ||= {}; D.listas[k] = k === "docsObra" ? xs.map(n => (lista("docsObra").find(d => d.nombre === n) || {k:"d" + uid().slice(0, 6), nombre:n})) : xs; guardar(); repintar(); return; }
+  if (el.dataset.logo !== undefined && el.files?.[0]) { leerLogo(el.files[0]); return; }
+});
+/* El logo se guarda pequeño (máx. ~50 KB) para no llenar el espacio de la prueba */
+function leerLogo(f){
+  if (f.size > 5e6) return avisar("La imagen es demasiado grande. Usa una de menos de 5 MB.");
+  const r = new FileReader();
+  r.onload = () => { if (f.type === "image/svg+xml") { if (r.result.length > 60000) return avisar("El logo en SVG ocupa demasiado. Prueba con un PNG o JPG."); D.ajustes.logo = r.result; guardar(); return pintar(); }
+    const img = new Image(); img.onload = () => { let w = img.width, h = img.height, k = Math.min(1, 320 / w, 120 / h); const c = document.createElement("canvas");
+      let q = .85, url = ""; for (let i = 0; i < 6; i++) { c.width = Math.max(1, Math.round(w * k)); c.height = Math.max(1, Math.round(h * k)); const x = c.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height); x.drawImage(img, 0, 0, c.width, c.height);
+        url = c.toDataURL("image/jpeg", q); if (url.length < 50000) break; k *= .8; q -= .1; }
+      if (url.length >= 50000) return avisar("No hemos podido reducir el logo lo suficiente. Prueba con otra imagen.");
+      D.ajustes.logo = url; guardar(); pintar(); };
+    img.onerror = () => avisar("No hemos podido leer esa imagen."); img.src = r.result; };
+  r.readAsDataURL(f);
+}
 document.addEventListener("change", e => {
   const el = e.target; if (!D || soloLectura || !el.dataset.modulo) return;
   (D.ajustes.modulos ||= {})[el.dataset.modulo] = el.checked; guardar(); aplicarModulos();

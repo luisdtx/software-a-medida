@@ -71,3 +71,30 @@ function dialogo({texto, campo = false, valor = "", si = "Aceptar", no = "Cancel
 const confirmar = texto => dialogo({texto, si:"Sí, seguir"});
 const pedir = (texto, valor = "") => dialogo({texto, campo:true, valor, si:"Aceptar"});
 const avisar = texto => dialogo({texto, no:"", si:"Entendido"});
+
+/* ===== Documentos para imprimir: cabecera con el logo y los datos de la empresa ===== */
+function cabDoc(titulo, sub = ""){
+  const a = D.ajustes, datos = [a.cif && `CIF ${esc(a.cif)}`, a.direccion && esc(a.direccion), a.telefono && esc(a.telefono), a.email && esc(a.email)].filter(Boolean).join(" · ");
+  return `<div class="doc-cab">${a.logo ? `<img class="doc-logo" src="${a.logo}" alt="">` : ""}<div><p class="presu-neg">${esc(a.negocio || "Tu empresa")}</p>${datos ? `<p class="doc-datos">${datos}</p>` : ""}</div></div>
+    <h3 class="presu-tit">${titulo}</h3>${sub ? `<p class="doc-sub">${sub}</p>` : ""}`;
+}
+const pieDoc = () => D.ajustes.pieDoc ? `<p class="presu-nota doc-pie">${esc(D.ajustes.pieDoc)}</p>` : "";
+
+/* ===== Campos propios: los que cada cliente añade a obras, clientes o presupuestos ===== */
+function camposPropios(tipo, obj, ruta){
+  const cs = D.campos?.[tipo] || []; if (!cs.length) return "";
+  return cs.map(c => UI.texto(esc(c.nombre), `${ruta}:extra@${c.id}`, obj.extra?.[c.id] || "")).join("");
+}
+const valorCampos = (tipo, obj) => (D.campos?.[tipo] || []).map(c => obj.extra?.[c.id] || "");
+const nombresCampos = tipo => (D.campos?.[tipo] || []).map(c => c.nombre);
+
+/* ===== Ficha de cliente o proveedor: se abre desde cualquier nombre ===== */
+let fichaTipo = null, fichaId = null, fichaVolver = "panel";
+REINICIAR.push(() => { fichaTipo = fichaId = null; });
+function abrirFicha(tipo, id){ fichaVolver = actual === "ficha" ? fichaVolver : actual; fichaTipo = tipo; fichaId = id; ir("ficha"); }
+const enlaceCli = id => id ? `<a href="#" class="enlace-ficha" data-ficha="cliente:${id}">${esc(nomCli(id))}</a>` : "Sin cliente";
+const enlaceProv = id => id ? `<a href="#" class="enlace-ficha" data-ficha="proveedor:${id}">${esc(nomProv(id))}</a>` : "Sin proveedor";
+document.addEventListener("click", e => {
+  const a = e.target.closest("[data-ficha]"); if (!a || !D) return;
+  e.preventDefault(); const [t, id] = a.dataset.ficha.split(":"); abrirFicha(t, id);
+});
