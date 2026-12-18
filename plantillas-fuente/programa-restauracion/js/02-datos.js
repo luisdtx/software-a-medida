@@ -1,5 +1,5 @@
 /* ===== Modelo de datos ===== */
-const VERSION = 3;
+const VERSION = 4;
 const UNI = {kg:{uso:"g", f:1000, txt:"kg"}, l:{uso:"ml", f:1000, txt:"litros"}, ud:{uso:"ud", f:1, txt:"unidades"}};
 const CATEGORIAS_PLATO = ["Raciones","Bocadillos","Principales","Postres","Bebidas"];
 const CATEGORIAS_GASTO = ["Local","Suministros","Servicios","Financieros","Otros"];
@@ -25,8 +25,13 @@ const IVAS = [4, 10, 21];
 
 function ajustesBase(){
   return {negocio:"", iva:10, abiertos:[true,true,true,true,true,true,true], comTarjeta:0.5, comDelivery:30, ss:32, diaNominas:30, ivaSoportado:10,
-    regimen:"general", cuotaModulos:"", impTrimestral:"", aforo:"", tipoLocal:"", tpv:"", tpvMapa:{}};
+    regimen:"general", cuotaModulos:"", impTrimestral:"", aforo:"", tipoLocal:"", tpv:"", tpvMapa:{},
+    plataformas:[{id:uid(), nombre:"Plataforma de delivery", comision:30}]};
 }
+/* Revisiones y documentos que suele pedir Sanidad o el seguro: nombre, cada cuántos meses (vacío = sin fecha fija) */
+const DOCUMENTOS_BASE = [["Control de plagas (visita de la empresa)", 3], ["Revisión de extintores", 12], ["Limpieza de campana y conductos de humos", 6],
+  ["Formación en higiene alimentaria del personal", ""], ["Seguro de responsabilidad civil", 12]];
+const documentosBase = () => DOCUMENTOS_BASE.map(([nombre, cada]) => ({id:uid(), nombre, cada, ultima:"", nota:""}));
 function vacio(){
   return {v:VERSION, ejemplo:false,
     ajustes:ajustesBase(),
@@ -36,8 +41,8 @@ function vacio(){
     tesoreria:{saldo:"", fecha:hoy(), movimientos:[]},
     appcc:{equipos:[["Cámara de cocina","frio",0,4],["Congelador","congelador",-25,-18]].map(([nombre,tipo,min,max]) => ({id:uid(), nombre, tipo, min, max})),
       tareas:[["Plancha, fogones y freidoras","diaria",""],["Suelos y superficies de cocina","diaria",""],["Baños","diaria",""],["Cámara por dentro","semanal",0]].map(([nombre,frecuencia,dia]) => ({id:uid(), nombre, frecuencia, dia})),
-      registros:[], limpiezas:[]},
-    fichajes:[], reservas:[], pedidos:[], eventos:[]
+      registros:[], limpiezas:[], documentos:documentosBase()},
+    fichajes:[], reservas:[], pedidos:[], eventos:[], grupos:[], lotes:[]
   };
 }
 /** Pone al día datos de versiones anteriores sin perder nada */
@@ -51,6 +56,12 @@ function normalizar(d){
     ["elaboraciones","fichajes","reservas","pedidos","eventos"].forEach(k => d[k] ||= []);
     d.appcc ||= b.appcc;
     d.v = 3;
+  }
+  if (d.v === 3) {
+    d.ajustes.plataformas ||= [{id:uid(), nombre:"Plataforma de delivery", comision:d.ajustes.comDelivery ?? 30}];
+    d.grupos ||= []; d.lotes ||= [];
+    if (d.appcc) d.appcc.documentos ||= documentosBase();
+    d.v = 4;
   }
   return d.v === VERSION ? d : null;
 }
@@ -79,8 +90,8 @@ function ejemplo(){
   const IV = {pan:4, harina:4, oliva:4, patata:4, huevo:4, cebolla:4, lechuga:4, tomate:4, leche:4, cerveza:21, refresco:21, vino:21};
   Object.entries(ing).forEach(([k,i]) => { i.alergenos = AL[k] || []; i.iva = IV[k] || 10; });
   // Elaboraciones intermedias (se hacen en cantidad y se usan en varios platos)
-  const EL = (nombre, unidad, rinde, receta) => ({id:uid(), nombre, unidad, rinde, lineas:receta.map(([k,c]) => ({id:uid(), ing:ing[k].id, cantidad:c}))});
-  const elab = {brava:EL("Salsa brava casera","kg",1,[["tomate",800],["cebolla",200],["oliva",100]]), masa:EL("Masa de croquetas de jamón","kg",1.5,[["leche",1000],["harina",120],["jamon",250],["oliva",50]])};
+  const EL = (nombre, unidad, rinde, receta, vida) => ({id:uid(), nombre, unidad, rinde, vida, conservacion:"En cámara, entre 0 y 4 ºC", lineas:receta.map(([k,c]) => ({id:uid(), ing:ing[k].id, cantidad:c}))});
+  const elab = {brava:EL("Salsa brava casera","kg",1,[["tomate",800],["cebolla",200],["oliva",100]],5), masa:EL("Masa de croquetas de jamón","kg",1.5,[["leche",1000],["harina",120],["jamon",250],["oliva",50]],3)};
   const L = (k, c) => ({id:uid(), ing:(ing[k] || elab[k]).id, cantidad:c});
   // nombre, categoría, precio con IVA, receta (cantidades en g, ml o ud), unidades al mes de base
   const P = (nombre, categoria, precio, receta, base) => ({id:uid(), nombre, categoria, precio, lineas:receta.map(([k,c]) => L(k,c)), vendidas:{}, _base:base});
@@ -201,15 +212,38 @@ function ejemplo(){
   for (let k = 0; k < 100; k++) { const f = sumaDias(hoyS, k), fs = FESTIVOS.find(x => x[0] === f.slice(5)); if (fs) eventos.push({id:uid(), fecha:f, nombre:fs[1], factor:fs[2]}); }
   // Un pedido enviado ayer a la frutería, pendiente de llegar
   const pedidos = [{id:uid(), fecha:sumaDias(hoyS, -1), proveedor:prov.fruta.id, estado:"enviado", lineas:[{ing:ing.patata.id, paquetes:6},{ing:ing.tomate.id, paquetes:8},{ing:ing.lechuga.id, paquetes:10},{ing:ing.cebolla.id, paquetes:2}]}];
+  // Grupos y eventos: una comunión con señal, un cumpleaños con un celíaco y una cena de empresa por cerrar
+  const pid = n => platos.find(p => p.nombre === n).id, M = (n, r) => ({id:uid(), plato:pid(n), raciones:r});
+  const primerDia = (k, wd) => { let f = sumaDias(hoyS, k); while (diaSem(f) !== wd || FESTIVOS.some(x => x[0] === f.slice(5))) f = sumaDias(f, 1); return f; };
+  const grupos = [
+    {id:uid(), fecha:primerDia(9, 6), turno:"comida", hora:"14:30", cliente:"Familia Lázaro", telefono:"", tipo:"Comunión", personas:34, estado:"confirmado", precio:55, extra:4.5, senal:300, senalCobrada:true, alergias:[], nota:"Mesa larga en el comedor. Tarta la traen ellos.",
+      menu:[M("Croquetas caseras de jamón",.5), M("Ensalada mixta",.5), M("Ración de calamares",.5), M("Entrecot a la brasa con patatas",1), M("Tarta de queso casera",1)]},
+    {id:uid(), fecha:primerDia(2, 5), turno:"cena", hora:"21:30", cliente:"Cumpleaños de Marta", telefono:"", tipo:"Cumpleaños", personas:12, estado:"confirmado", precio:28, extra:3, senal:60, senalCobrada:false, alergias:["gluten"], nota:"Una persona celíaca.",
+      menu:[M("Patatas bravas",.5), M("Croquetas caseras de jamón",.5), M("Huevos rotos con jamón",.5), M("Pollo al ajillo",1), M("Tarta de queso casera",1)]},
+    {id:uid(), fecha:primerDia(20, 4), turno:"cena", hora:"21:00", cliente:"Cena de empresa Talleres Ebro", telefono:"", tipo:"Cena de empresa", personas:22, estado:"presupuesto", precio:30, extra:5, senal:"", senalCobrada:false, alergias:[], nota:"Piden presupuesto con vino incluido.",
+      menu:[M("Croquetas caseras de jamón",.5), M("Ración de calamares",.5), M("Ensalada mixta",.5), M("Merluza a la romana",1), M("Tarta de queso casera",1)]}
+  ];
+  // Lotes de elaboraciones en cámara (uno ya caducado, para que salte el aviso)
+  const lotes = [
+    {id:uid(), elab:elab.brava.id, fecha:sumaDias(hoyS, -6), cantidad:.6, quien:"Jorge", estado:"activo", codigo:`SB-${sumaDias(hoyS, -6).slice(8,10)}${sumaDias(hoyS, -6).slice(5,7)}`},
+    {id:uid(), elab:elab.brava.id, fecha:sumaDias(hoyS, -1), cantidad:1, quien:"Jorge", estado:"activo", codigo:`SB-${sumaDias(hoyS, -1).slice(8,10)}${sumaDias(hoyS, -1).slice(5,7)}`},
+    {id:uid(), elab:elab.masa.id, fecha:sumaDias(hoyS, -1), cantidad:.5, quien:"Sergio", estado:"activo", codigo:`MC-${sumaDias(hoyS, -1).slice(8,10)}${sumaDias(hoyS, -1).slice(5,7)}`}
+  ];
+  // Delivery: precio en la plataforma y coste del envase
+  platos.forEach(p => { if (p.categoria === "Bebidas") return; p.envase = p.categoria === "Principales" ? .45 : .3; p.precioDelivery = p.nombre === "Patatas bravas" ? 6 : p.nombre === "Croquetas caseras de jamón" ? 9.9 : ""; });
+  // Revisiones y documentos
+  const documentos = documentosBase(), hace = (n, d) => { documentos[n].ultima = sumaDias(hoyS, -d); };
+  hace(0, 80); hace(1, 356); hace(2, 200); hace(3, 400); hace(4, 120);
+  documentos[0].nota = "Contrato con la empresa de control de plagas: visita cada 3 meses.";
   return {v:VERSION, ejemplo:true,
-    ajustes:{...ajustesBase(), negocio:"Bar Ejemplo", abiertos:[false,true,true,true,true,true,true], aforo:60, tipoLocal:"bar", tpv:"revo"},
+    ajustes:{...ajustesBase(), negocio:"Bar Ejemplo", abiertos:[false,true,true,true,true,true,true], aforo:60, tipoLocal:"bar", tpv:"revo", plataformas:[{id:uid(), nombre:"Glovo", comision:30}]},
     objetivos:{food:30, personal:32, prime:62, ebitda:10},
     proveedores:Object.values(prov).map(p => ({...p, telefono:""})), ingredientes:Object.values(ing), elaboraciones:Object.values(elab), platos, ventas, compras, recuentos, mermas, empleados,
     fijos:[F("Alquiler del local","Local",2100,1),F("SGAE y licencias","Local",45,1),F("Marketing y redes","Otros",80,3),F("Seguros","Servicios",110,5),F("Gestoría","Servicios",120,5),
            F("Internet y teléfono","Suministros",60,8),F("Luz","Suministros",520,10),F("Gas","Suministros",180,12),F("Agua","Suministros",70,15),
            F("Préstamo de la cocina","Financieros",280,20),F("Limpieza y mantenimiento","Servicios",150,25),F("Cuota de autónomo","Otros",315,30)],
     tesoreria:{saldo:6450, fecha:hoyS, movimientos:[{id:uid(), fecha:sumaDias(hoyS, 9), concepto:"Revisión anual de extintores", importe:-180}]},
-    appcc:{equipos, tareas, registros, limpiezas}, fichajes, reservas, pedidos, eventos
+    appcc:{equipos, tareas, registros, limpiezas, documentos}, fichajes, reservas, pedidos, eventos, grupos, lotes
   };
 }
 const valido = d => !!normalizar(d);
