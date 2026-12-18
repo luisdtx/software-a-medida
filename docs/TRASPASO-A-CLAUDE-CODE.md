@@ -57,7 +57,7 @@ Carpeta `plantillas-fuente/programa-reformas/` (restauración es igual en `progr
 - **Base:** cuadro de mando, obras (partidas por capítulo con avance, coste previsto frente a real, extras con hoja de firma, cobros por hitos o certificaciones con retención), presupuestos (coste descompuesto, CI, GG y BI, banco de precios, paso a obra), planificación, partes de horas, compras y pagos, subcontratas, maquinaria, certificaciones y cobros, tesorería a 13 semanas, resultados, personal, PRL, calidad y garantías, importar BC3 (Presto, Arquímedes) y ajustes.
 - **Fase 1 del informe:** IVA real (21/10/4 e inversión del sujeto pasivo), caja de cada obra y aviso de obras que financia la empresa, coste real de la hora, historial de avance y relación valorada a origen imprimible, ficha de cliente (riesgo, días reales de pago, carta de reclamación) y de proveedor, carga de trabajo a 12 semanas, seguimiento comercial de presupuestos, repasos y acta de recepción, documentos de obra con caducidad, informe de obra y resumen mensual imprimibles, personalización (listas, campos propios, cuadro de mando a elegir, logo y datos de empresa), buscador y botón «Volver».
 - **Fase 2 del informe:** pedidos y coste comprometido, comparativo de ofertas (módulo `pedidos`), contratos de subcontrata con líneas, ampliaciones y certificaciones frente al avance de su capítulo, revisión de precios del banco en bloque, mediciones detalladas (módulo `mediciones`), cuadrante por semanas con vacaciones y bajas, pólizas de crédito en tesorería. Perfiles: pequeña y mediana sin `pedidos` ni `mediciones`; constructora con todo.
-- **Fase 3 (no se hace en la prueba, es del programa a medida de cada cliente):** fotos de obra, usuarios y permisos, partes desde el móvil de cada trabajador, albaranes leídos con foto, conexión con el banco.
+- **Fase 3: encargada a Claude Code** (decisión de Luis del 19-12-2026). El informe la dejaba para el programa a medida, pero Luis quiere que se haga. Plan en el punto 7.
 - **Descartado:** facturación oficial, nóminas, registro de jornada legal, almacén completo, BIM y planificación tipo Project.
 
 Los informes están como documentos en el Claude de Luis: «Auditoría y plan del programa de construcción y reformas» y «Informe del sector de construcción y reformas» (datos clave: INE 2024, 427.982 empresas, resultado bruto 11,8 % de las ventas, compras 71,1 %, personal 20,4 %; plazo medio de cobro de las pymes de construcción 93,4 días según CEPYME; competencia: Trowel desde 269 €/mes, Holded 34-229 €/mes, PlanRadar desde 26 € por usuario). Si los necesitas enteros, pídeselos a Luis.
@@ -71,7 +71,23 @@ Los informes están como documentos en el Claude de Luis: «Auditoría y plan de
 
 ## 7. Siguientes pasos propuestos
 
-1. Que Luis fusione la PR #6 y después la #5. Revisar con él la PR #3 (SEPA).
+**Hecho el 19-12-2026:** Luis ha fusionado las PR #6 y #5 en `main` (la #4 iba dentro de la #5). Sigue abierta la **#3 (SEPA)**: revísala con él.
+
+### Fase 3 del programa de construcción (la terminas tú)
+
+Antes de programar, preséntale a Luis un **plan corto** con lo que cada punto necesita (servicios, coste aproximado al mes, límites) y espera su visto bueno en lo que cueste dinero o afecte a datos personales. Después, en este orden, de menos a más riesgo:
+
+1. **Albaranes leídos con foto.** Ya existe en restauración: `netlify/functions/prueba-leer.mjs` (lee la foto con la API de Anthropic, `ANTHROPIC_API_KEY`, máximo 40 lecturas por prueba) y `plantillas-fuente/programa-restauracion/js/07-lectura.js` (reduce la foto, la envía y enseña lo leído para revisarlo antes de guardar). La foto **no se guarda**: solo los datos, así que respeta `MAX_DATOS`. Añade un tipo `albaran-obra` (proveedor, nº, fecha, líneas con importe e IVA, y obra y capítulo propuestos) y úsalo en Compras y pagos y en «Llegó la factura» de Pedidos.
+2. **Partes desde el móvil de cada trabajador.** Un enlace personal por trabajador (token propio, revocable desde Personal) que abre una pantalla mínima: su obra de hoy según el cuadrante, horas, capítulo y nota. Necesita una función nueva que **añada** el parte en el servidor sin sobrescribir los datos de la empresa (hoy el programa guarda el objeto entero: cuidado con dos personas guardando a la vez). Sin geolocalización ni registro de jornada legal (descartado en el informe).
+3. **Usuarios y permisos.** Papeles: dueño (todo), oficina (todo salvo ajustes y borrar), jefe de obra (sus obras: partes, compras, avance, repasos; sin márgenes si el dueño lo elige) y trabajador (solo sus partes). Los permisos se comprueban **en el servidor**, no solo ocultando botones.
+4. **Fotos de obra.** No caben en los 400 KB de datos: guárdalas aparte (por ejemplo, Netlify Blobs), reducidas en el navegador (unos 150 KB), con un límite por prueba y borradas al terminar la prueba (`prueba-limpieza.mjs`). Usos: avance, repasos, acta de recepción e incidencias. Avisa en la pantalla de no subir fotos con personas reconocibles sin su permiso.
+5. **Conexión con el banco.** Primera versión sin terceros: **importar el extracto** (Excel/CSV del banco o el fichero Norma 43) y casar cada movimiento con los cobros y pagos pendientes, marcándolos como cobrados o pagados. La conexión automática (agregadores PSD2) tiene coste y contrato: déjala propuesta para el programa a medida y coméntasela a Luis.
+
+Cada punto, con sus pruebas en `pruebas/` (amplía `fase2.py` o crea `fase3.py`) y su PR.
+
+### Después
+
+1. Revisar con Luis la PR #3 (SEPA).
 2. **Informe del sector de talleres** (regla 1) y, cuando lo apruebe, su programa de prueba con la misma estructura que el de construcción.
 3. Lo mismo para **transporte** (Luis conoce el sector de primera mano: Grúas AISA, camiones rígidos de maquinaria y tráilers de mercancía).
 4. Aplicar a restauración lo que funcione de construcción (botón «Volver» y pestañas ya están; revisar si le falta personalización, buscador, fichas, informes imprimibles).
