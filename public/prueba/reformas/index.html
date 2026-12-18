@@ -551,6 +551,12 @@ input.campo-tabla[type=date]{width:138px;padding-right:4px}
 .volver-flot:hover{border-color:var(--tinta)}
 .volver-flot svg{width:16px;height:16px}
 @media print{.volver-barra,.volver-flot{display:none !important}}
+.carga-aus{position:absolute;right:4px;top:1px;font-size:.68rem;font-style:normal;color:var(--gris)}
+.h-sub{font-size:.95rem;margin:4px 0 8px}
+.celda-med{display:inline-flex;flex-direction:column;align-items:flex-end;gap:2px}
+.celda-med .enlace-btn{font-size:.74rem}
+.celda-med .enlace-btn.activo{color:var(--naranja-t);font-weight:700}
+.cuad-aus{display:inline-block;min-width:140px;padding:8px 10px;border-radius:8px;background:repeating-linear-gradient(45deg,#F3EEE6 0 6px,#ECE5DA 6px 12px);color:var(--gris);font-size:.82rem;font-weight:600}
 
 </style>
 </head>
@@ -581,6 +587,7 @@ input.campo-tabla[type=date]{width:138px;padding-right:4px}
         <p class="lat-tit">En la obra</p>
         <button class="pestana" type="button" data-ir="partes" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10" /> <path d="M12 6v6l4 2" /></svg>Partes de horas</button>
         <button class="pestana" type="button" data-ir="compras" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m2.05 2.05 1.099-.028a1 1 0 0 1 1.008.815l2.69 14.347A1 1 0 0 0 7.83 18H18" /> <path d="M4.563 5h16.435a1 1 0 0 1 .981 1.204l-1.026 6.226A2 2 0 0 1 18.962 14H6.25" /> <circle cx="18" cy="20" r="2" /> <circle cx="8" cy="20" r="2" /></svg>Compras y pagos</button>
+        <button class="pestana" type="button" data-ir="pedidos" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z" /> <path d="M12 22V12" /> <polyline points="3.29 7 12 12 20.71 7" /> <path d="m7.5 4.27 9 5.15" /></svg>Pedidos y comparativos</button>
         <button class="pestana" type="button" data-ir="subcontratas" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 12h.01" /> <path d="M16 6V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2" /> <path d="M22 13a18.15 18.15 0 0 1-20 0" /> <rect width="20" height="14" x="2" y="6" rx="2" /></svg>Subcontratas</button>
         <button class="pestana" type="button" data-ir="maquinaria" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2" /> <path d="M15 18H9" /> <path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14" /> <circle cx="17" cy="18" r="2" /> <circle cx="7" cy="18" r="2" /></svg>Maquinaria y vehículos</button>
         <p class="lat-tit">Dinero</p>
@@ -728,9 +735,11 @@ const CAPITULOS_BASE = ["Actuaciones previas y demoliciones","Movimiento de tier
 const MODULOS = [
   ["obras","Obras","El corazón: presupuesto frente a coste real, avance, extras y cobros de cada obra."],
   ["presupuestos","Presupuestos y banco de precios","Presupuestos por capítulos con su coste descompuesto, importación desde Presto o Arquímedes (BC3)."],
+  ["mediciones","Mediciones detalladas","Medir cada partida por líneas (unidades × largo × ancho × alto) en presupuestos y obras."],
   ["planificacion","Planificación","Fases de cada obra en el calendario y quién va a qué obra cada semana."],
   ["partes","Partes de horas","Las horas de cada trabajador, imputadas a su obra y a su capítulo."],
   ["compras","Compras y pagos","Albaranes y facturas de proveedores cargados a cada obra, y lo que tienes que pagar."],
+  ["pedidos","Pedidos y comparativos","Pedidos a proveedores, coste comprometido de cada obra y comparativo de ofertas antes de comprar o subcontratar."],
   ["subcontratas","Subcontratas","Contratos, lo certificado, lo pagado, retenciones y su documentación."],
   ["maquinaria","Maquinaria y vehículos","Coste de tus máquinas en cada obra, ITV, revisiones y seguros."],
   ["certificaciones","Certificaciones y cobros","Hitos y certificaciones, retenciones de garantía y lo que te deben."],
@@ -742,14 +751,14 @@ const MODULOS = [
   ["conectar","Importar datos","Presupuestos de Presto o Arquímedes (BC3) y tablas de Excel."]
 ];
 const PERFILES = {
-  pequena:{nombre:"Autónomo o empresa pequeña de reformas", quitar:["subcontratas","maquinaria","planificacion","prl","conectar"]},
-  mediana:{nombre:"Empresa mediana (de 500.000 € a 2 millones)", quitar:[]},
+  pequena:{nombre:"Autónomo o empresa pequeña de reformas", quitar:["subcontratas","maquinaria","planificacion","prl","conectar","pedidos","mediciones"]},
+  mediana:{nombre:"Empresa mediana (de 500.000 € a 2 millones)", quitar:["pedidos","mediciones"]},
   constructora:{nombre:"Constructora (obra nueva y obra pública)", quitar:[]}
 };
 
 function ajustesBase(){
   return {negocio:"", tamano:"mediana", modulos:{}, ci:3, gg:13, bi:6, iva:21, retencion:5, objetivoMargen:15, avisoDesvio:5, diasCobro:30,
-    saldo:"", horasMes:160, avisoSinFacturar:10000, avisoPresu:10, cif:"", direccion:"", telefono:"", email:"", logo:"", pieDoc:"",
+    saldo:"", horasMes:160, avisoSinFacturar:10000, avisoPresu:10, mesesPrecios:12, cif:"", direccion:"", telefono:"", email:"", logo:"", pieDoc:"",
     panel:["cartera","margen","deben","banco30","financias","costeHora","carga","facturarMes"]};
 }
 /* Listas que cada cliente adapta a su manera (Ajustes → Listas y campos) */
@@ -769,7 +778,7 @@ function vacio(){
       {id:uid(), nombre:"Concierto con el servicio de prevención", vence:"", nota:""},
       {id:uid(), nombre:"Certificado de estar al corriente con Hacienda", vence:"", nota:""},
       {id:uid(), nombre:"Certificado de estar al corriente con la Seguridad Social", vence:"", nota:""}],
-    cuadrante:{}, repasos:[], listas:listasBase(), campos:{obras:[], clientes:[], presupuestos:[]}};
+    cuadrante:{}, semanas:{}, ausencias:[], pedidos:[], comparativos:[], polizas:[], repasos:[], listas:listasBase(), campos:{obras:[], clientes:[], presupuestos:[]}};
 }
 function normalizar(d){
   if (!d || typeof d !== "object" || !Array.isArray(d.obras)) return null;
@@ -917,6 +926,13 @@ function ejemplo(){
   const S = (obra, proveedor, trabajo, importe, rea, seguro, tc, prl) => ({id:uid(), obra:OB(obra), proveedor:PV(proveedor), trabajo, importe, retencion:5, rea:en(rea), seguro:en(seguro), tc:mesMas(mesActual(), tc), prl, nota:""});
   const subcontratos = [S(3,"Cubiertas","Desmontaje de fibrocemento y nueva cubierta de panel",95700,20,200,-1,true), S(3,"Instalaciones","Fontanería, ACS y electricidad de vestuarios",53300,400,-6,-1,true),
     S(2,"Pinturas","Pintura de fachada al silicato",9890,300,150,-2,false), S(1,"Instalaciones","Climatización por conductos",9300,400,-6,-1,true), S(0,"Carpintería","Puertas interiores",2170,500,260,-1,true)];
+  /* Capítulo de la obra al que va cada contrato (para comparar lo que certifica con lo que lleva hecho la obra) */
+  const CAPN = (i, n) => obras[i].capitulos.find(c => c.nombre === n)?.id || "";
+  [[0,3,"Cubiertas"],[2,2,"Pintura"],[3,1,"Climatización"],[4,0,"Carpintería"]].forEach(([k, i, n]) => { subcontratos[k].cap = CAPN(i, n); });
+  subcontratos[0].ampliaciones = [{id:uid(), desc:"Refuerzo de correas en el faldón norte", importe:3800, fecha:hace(20)}];
+  subcontratos[2].lineas = [{id:uid(), desc:"Pintura al silicato en fachada", ud:"m²", med:860, precio:11.5}];
+  /* La climatización del local certifica por delante de lo que lleva hecho */
+  costes.push({id:uid(), fecha:hace(4), obra:OB(1), cap:subcontratos[3].cap, tipo:"sub", proveedor:subcontratos[3].proveedor, sub:subcontratos[3].id, concepto:"Certificación 2: climatización por conductos", doc:"CERT-2", importe:3100, iva:0, vence:en(56), pagado:""});
 
   /* Extras (trabajos fuera de presupuesto) */
   const extras = [
@@ -998,9 +1014,33 @@ function ejemplo(){
     R(5,"Silicona de la bañera","David Ruiz","hecho",38), R(5,"Cambiar embellecedor del grifo","Sergio Marco","hecho",37)];
   obras[5].recepcion = obras[5].finReal;
 
-  /* Cuadrante de esta semana (quién va a qué obra) */
-  const cuadrante = {};
+  /* Cuadrante: quién va a qué obra esta semana y las tres siguientes */
+  const cuadrante = {}, semanas = {}, lunes0 = sumaDias(h, -diaSem(h));
   obras.filter(o => o.estado === "curso").forEach(o => o.equipo.forEach(t => { if (!cuadrante[t]) cuadrante[t] = [0,1,2,3,4].map(() => o.id); }));
+  [0,1,2,3].forEach(k => { const sm = {}; Object.entries(cuadrante).forEach(([t, ds]) => { sm[t] = [...ds]; }); semanas[sumaDias(lunes0, k * 7)] = sm; });
+  /* Vacaciones y bajas */
+  const ausencias = [{id:uid(), trabajador:trab[4].id, tipo:"Vacaciones", desde:sumaDias(lunes0, 7), hasta:sumaDias(lunes0, 11), nota:""},
+    {id:uid(), trabajador:trab[6].id, tipo:"Baja", desde:hace(2), hasta:en(5), nota:"Esguince"}];
+  Object.entries(semanas).forEach(([l, sm]) => ausencias.forEach(a => { if (!sm[a.trabajador]) return; [0,1,2,3,4].forEach(i => { const d = sumaDias(l, i); if (d >= a.desde && d <= a.hasta) sm[a.trabajador][i] = ""; }); }));
+
+  /* Pedidos a proveedores pendientes de facturar y comparativo de ofertas */
+  const CAPO = (i, n) => obras[i].capitulos.find(c => c.nombre === n)?.id || "";
+  const PD = (dias, obra, cap, tipo, proveedor, desc, importe, entrega, estado) => ({id:uid(), fecha:hace(dias), obra:OB(obra), cap:CAPO(obra, cap), tipo, proveedor:PV(proveedor), desc, importe, entrega:en(entrega), estado});
+  const pedidos = [PD(6,4,"Cimentación y estructura","mat","Hormigones","Hormigón HA-25 para forjado de planta baja (42 m³)",4180,3,"pedido"),
+    PD(9,4,"Cimentación y estructura","mat","Materiales Ebro","Acero corrugado B500S y mallazo",3260,-2,"recibido"),
+    PD(4,1,"Alicatados y solados","mat","Cerámicas","Porcelánico 60×60 y rodapié (78 m²)",2390,6,"pedido"),
+    PD(12,3,"Fontanería y saneamiento","mat","Saneamientos","Platos de ducha, grifería y termos de vestuarios",5640,-4,"recibido"),
+    PD(3,0,"Fontanería y saneamiento","mat","Saneamientos","Mampara y accesorios de baño",610,4,"pedido")];
+  const OF = (proveedor, importe, plazo, nota = "") => ({id:uid(), proveedor:PV(proveedor), importe, plazo, nota});
+  const comparativos = [
+    {id:uid(), obra:OB(4), cap:CAPO(4, "Carpintería"), tipo:"sub", desc:"Carpintería exterior de aluminio con rotura de puente térmico", fecha:hace(5), estado:"abierto", elegida:"",
+      ofertas:[OF("Carpintería",18900,"5 semanas","Incluye persianas motorizadas"), OF("Instalaciones",21400,"4 semanas",""), OF("Cubiertas",19750,"6 semanas","Sin persianas")]},
+    {id:uid(), obra:OB(1), cap:CAPO(1, "Alicatados y solados"), tipo:"mat", desc:"Porcelánico 60×60 y rodapié", fecha:hace(8), estado:"adjudicado", elegida:"",
+      ofertas:[OF("Cerámicas",2390,"1 semana",""), OF("Materiales Ebro",2655,"2 semanas","")]}];
+  comparativos[1].elegida = comparativos[1].ofertas[0].id;
+
+  /* Póliza de crédito */
+  const polizas = [{id:uid(), banco:"Ibercaja", limite:60000, dispuesto:18000, interes:4.5, vence:en(48), nota:"Se renueva cada año"}];
 
   const incidencias = [
     {id:uid(), obra:OB(5), fecha:hace(10), desc:"Gotea el sifón del lavabo", estado:"abierta", coste:60, nota:""},
@@ -1009,11 +1049,20 @@ function ejemplo(){
     {id:uid(), concepto:"Vehículos, seguros y gestoría", mensual:2600}, {id:uid(), concepto:"Programas, teléfono y otros", mensual:700}];
   const documentos = vacio().documentos; documentos[0].vence = en(210); documentos[1].vence = en(95); documentos[2].vence = en(20); documentos[3].vence = en(-12); documentos[4].vence = en(140);
 
+  /* Fecha de la última revisión de cada precio del banco: algunos llevan más de un año sin tocar */
+  precios.forEach((x, i) => { x.rev = hace(i % 3 === 0 ? 420 + i * 5 : 40 + i * 12); });
+  /* Mediciones detalladas de ejemplo en un presupuesto y en una obra */
+  const medEj = l => { const m = num(l.med); if (!m) return; const r2 = v => Math.round(v * 100) / 100;
+    l.mediciones = [{id:uid(), desc:"Salón y pasillo", uds:1, l:r2(m * .6 / 2.5), a:2.5, h:""}, {id:uid(), desc:"Dormitorios", uds:2, l:r2(m * .2 / 2.5), a:2.5, h:""}];
+    l.med = r2(sum(l.mediciones, x => num(x.uds || 1) * (num(x.l) || 1) * (num(x.a) || 1) * (num(x.h) || 1))); };
+  const lPres = presupuestos[0]?.lineas.find(l => l.ud === "m²"); if (lPres) medEj(lPres);
+  const pObra = obras[1].partidas.find(p => p.ud === "m²" && num(p.av) < 100); if (pObra) medEj(pObra);
+
   /* Un campo propio de ejemplo: el número de expediente de las obras públicas */
   const campos = {obras:[{id:"exp", nombre:"Nº de expediente"}], clientes:[{id:"com", nombre:"Quién nos lo trajo"}], presupuestos:[]};
   obras[3].extra = {exp:"EXP-2026/184"}; cli[1].extra = {com:"Arquitecta Elena Sanz"};
   return {v:VERSION, ejemplo:true, ajustes:{...ajustesBase(), negocio:"Construcciones y Reformas Ebro", tamano:"mediana", saldo:48000, cif:"B-50123456", direccion:"Pol. Ind. Malpica, calle E, nave 12 · 50016 Zaragoza", telefono:"976 000 000", email:"oficina@reformasebro.es"},
-    trabajadores:trab, clientes:cli, proveedores:prov, obras, partes, costes, usos, subcontratos, extras, facturas, presupuestos, precios, maquinas, incidencias, estructura, documentos, cuadrante,
+    trabajadores:trab, clientes:cli, proveedores:prov, obras, partes, costes, usos, subcontratos, extras, facturas, presupuestos, precios, maquinas, incidencias, estructura, documentos, cuadrante, semanas, ausencias, pedidos, comparativos, polizas,
     repasos, listas:listasBase(), campos};
 }
 
@@ -1118,11 +1167,17 @@ function movimientos(dias = 91){
     const meses = Math.max(1, Math.round((deIso(f0) - deIso(h)) / 864e5 / 30));
     for (let i = 1; i <= meses; i++) { const f = sumaDias(sumaDias(h, Math.round(i * 30)), dc); if (f <= fin) M.push({fecha:f, tipo:"previsto", texto:`${corto(o.nombre, 30)} · facturación prevista`, importe:resta / meses * (1 + ivaObra(o) / 100), vencido:false}); }
   });
+  // Pedidos todavía sin factura: se pagarán al plazo de cada proveedor después de la entrega
+  (D.pedidos || []).filter(p => p.estado !== "facturado").forEach(p => { const f = sumaDias(p.entrega && p.entrega > h ? p.entrega : h, num(prov(p.proveedor)?.diasPago) || 60);
+    if (f <= fin) M.push({fecha:f, tipo:"pedido", texto:`${nomProv(p.proveedor)} · pedido: ${corto(p.desc, 34)}`, importe:-num(p.importe) * 1.21, vencido:false}); });
+  // Intereses de las pólizas de crédito, a fin de cada mes
+  const intPol = calcPolizas().interesMes;
   // Nóminas y gastos de estructura cada fin de mes
   for (let m = mesActual(); m <= mesDe(fin); m = mesMas(m, 1)) {
     const f = m + "-" + String(diasDelMes(m)).padStart(2, "0"); if (f < h || f > fin) continue;
     if (nominasMes() > 0) M.push({fecha:f, tipo:"nomina", texto:"Nóminas y Seguridad Social del equipo de obra", importe:-nominasMes(), vencido:false});
     if (estructuraMes() > 0) M.push({fecha:f, tipo:"estructura", texto:"Gastos de estructura", importe:-estructuraMes(), vencido:false});
+    if (intPol > 0) M.push({fecha:f, tipo:"poliza", texto:"Intereses de la póliza de crédito", importe:-intPol, vencido:false});
   }
   return M.filter(x => x.fecha <= fin).sort((a, b) => a.fecha.localeCompare(b.fecha));
 }
@@ -1162,7 +1217,19 @@ function avisos(){
     else if (p.estado === "enviado" && !p.proxima && p.fecha <= sumaDias(h, -num(D.ajustes.avisoPresu || 10))) A.push(["info", `Presupuesto sin respuesta: ${corto(p.nombre, 40)}`, `Lo enviaste el ${fFecha(p.fecha)}. Llama a ${nomCli(p.cliente)}.`, "presupuestos"]); });
   if (act("postventa")) D.incidencias.filter(i => i.estado === "abierta" && i.fecha <= sumaDias(h, -7)).forEach(i => A.push(["medio", `Incidencia sin resolver: ${corto(i.desc, 40)}`, `En ${corto(nomObra(i.obra), 34)} desde el ${fFecha(i.fecha)}.`, "postventa"]));
   if (act("tesoreria")) { let s = num(aj.saldo), min = s, fmin = null; movimientos(90).forEach(m => { s += m.importe; if (s < min) { min = s; fmin = m.fecha; } });
-    if (String(aj.saldo).trim() !== "" && min < 0) A.push(["alto", "Te vas a quedar sin dinero en el banco", `Con lo previsto, el ${fFecha(fmin)} estarías en ${fEur0(min)}. Adelanta cobros o retrasa pagos.`, "tesoreria"]); }
+    const pz = calcPolizas();
+    if (String(aj.saldo).trim() !== "" && min < -pz.disponible) A.push(["alto", pz.limite ? "Ni con la póliza te llega" : "Te vas a quedar sin dinero en el banco", `Con lo previsto, el ${fFecha(fmin)} estarías en ${fEur0(min)}${pz.limite ? ` y en la póliza solo te quedan ${fEur0(pz.disponible)}` : ""}. Adelanta cobros o retrasa pagos.`, "tesoreria"]);
+    else if (String(aj.saldo).trim() !== "" && min < 0) A.push(["medio", "Vas a tener que tirar de la póliza", `El ${fFecha(fmin)} estarías en ${fEur0(min)}: la póliza lo cubre, pero pagarás intereses.`, "tesoreria"]);
+    pz.vencen.forEach(p => A.push([p.vence < h ? "alto" : "medio", `Póliza de ${p.banco || "crédito"}: ${p.vence < h ? "vencida" : `vence el ${fFecha(p.vence)}`}`, `Tienes dispuestos ${fEur0(num(p.dispuesto))}. Habla con el banco con tiempo para renovarla.`, "tesoreria"])); }
+  /* Fase 2: lo comprometido, los contratos de subcontrata, los pedidos y los precios del banco */
+  if (act("pedidos")) obrasActivas().forEach(o => { const k = comprometidoObra(o);
+    if (k.previsto > 0 && k.total > k.previsto * 1.02) A.push(["alto", `${corto(o.nombre)}: ya tienes comprometido más de lo presupuestado`, `Entre lo gastado, los pedidos y los contratos pendientes son ${fEur0(k.total)}, frente a ${fEur0(k.previsto)} de coste previsto.`, "obras", o.id]); });
+  if (act("pedidos")) D.pedidos.filter(p => p.estado === "pedido" && p.entrega && p.entrega < h).forEach(p => A.push(["medio", `Pedido sin llegar: ${corto(p.desc, 40)}`, `${nomProv(p.proveedor)} tenía que entregarlo el ${fFecha(p.entrega)} en ${corto(nomObra(p.obra), 30)}.`, "pedidos"]));
+  if (act("subcontratas")) D.subcontratos.forEach(s => { const o = obraP(s.obra); if (!o || !ACTIVAS.includes(o.estado) || !s.proveedor) return; const k = calcSub(s);
+    if (k.exceso > 1) A.push(["alto", `${nomProv(s.proveedor)}: ha certificado más de lo contratado`, `${fEur0(k.cert)} frente a ${fEur0(k.contratado)} en ${corto(o.nombre, 30)}. No pagues el exceso sin una ampliación firmada.`, "subcontratas"]);
+    else if (k.contratado > 0 && k.adelanto > Math.max(k.contratado * .1, 500)) A.push(["medio", `${nomProv(s.proveedor)}: certifica por delante de la obra`, `Te ha certificado ${fEur0(k.cert)} y lo hecho en su capítulo vale ${fEur0(k.debido)}: ${fEur0(k.adelanto)} de más.`, "subcontratas"]); });
+  if (act("presupuestos") && D.precios.length) { const v = D.precios.filter(precioViejo).length;
+    if (v) A.push(["info", `${pl(v, "precio")} del banco sin revisar en ${fNum(num(aj.mesesPrecios || 12), 0)} meses`, "Los costes de construcción suben cada año: revísalos antes de presupuestar.", "presupuestos"]); }
   const orden = {alto:0, medio:1, info:2, ok:3};
   return A.map(([nivel, titulo, detalle, modulo, obra]) => ({nivel, titulo, detalle, modulo, obra})).filter(a => !a.modulo || activo(a.modulo) || ["obras"].includes(a.modulo)).sort((a, b) => orden[a.nivel] - orden[b.nivel]);
 }
@@ -1224,7 +1291,9 @@ function cargaTrabajo(semanas = 12){
   const obreros = D.trabajadores.filter(t => t.activo !== false && t.enObra !== false);
   const medio = obreros.length ? sum(obreros, t => num(t.costeHora)) / obreros.length : 22;
   const util = ch.horasPagadas > 0 ? Math.min(Math.max(ch.pct, .5), .95) : .85, cap = obreros.length * 40 * util;
-  const S = Array.from({length:semanas}, (_, i) => ({ini:sumaDias(lunes, i * 7), contratado:0, probable:0, cap}));
+  const S = Array.from({length:semanas}, (_, i) => { const ini = sumaDias(lunes, i * 7);
+    const fuera = sum(obreros, t => [0,1,2,3,4].filter(d => ausenteEl(t.id, sumaDias(ini, d))).length) * 8 * util;
+    return {ini, contratado:0, probable:0, cap:Math.max(cap - fuera, 0), ausencias:fuera}; });
   const reparte = (horas, desde, hasta, campo) => { const a = Math.max(0, Math.floor((deIso(desde) - deIso(lunes)) / 864e5 / 7)), b = Math.max(a, Math.floor((deIso(hasta) - deIso(lunes)) / 864e5 / 7));
     const n = b - a + 1; for (let i = a; i <= b; i++) if (S[i]) S[i][campo] += horas / n; };
   obrasActivas().forEach(o => { const pend = sum(o.partidas, p => num(p.med) * num(p.mo) * (1 - Math.min(num(p.av), 100) / 100)) / medio; if (pend <= 0) return;
@@ -1266,6 +1335,53 @@ function riesgoCliente(id){
   const peso = sum(cob, f => tFac(f).total), diasReales = peso > 0 ? sum(cob, f => tFac(f).total * Math.max(0, (deIso(f.cobrado) - deIso(f.fecha)) / 864e5)) / peso : NaN;
   const margen = sum(obs, o => calcObra(o).margenFin), venta = sum(obs, o => calcObra(o).ventaTot);
   return {obras:obs, debe, vencido, sinFacturar, retenido, exposicion:debe + sinFacturar, diasReales, cobros:cob.length, margen, venta, margenPct:venta > 0 ? margen / venta : NaN};
+}
+
+/* ===== Fase 2: contratos de subcontrata, pedidos, mediciones, precios, cuadrante y pólizas ===== */
+/* Contrato de subcontrata: lo contratado (con ampliaciones), lo certificado y lo que debería llevar certificado según el avance de su capítulo */
+function calcSub(s){
+  const lineas = s.lineas || [], porLineas = sum(lineas, l => num(l.med) * num(l.precio));
+  const base = lineas.length ? porLineas : num(s.importe), amp = sum(s.ampliaciones || [], a => num(a.importe)), contratado = base + amp;
+  const cs = D.costes.filter(c => c.obra === s.obra && c.proveedor === s.proveedor && c.tipo === "sub" && (c.sub ? c.sub === s.id : (!s.cap || (c.cap || "") === s.cap)));
+  const cert = sum(cs, c => num(c.importe)), pag = sum(cs.filter(c => c.pagado), c => num(c.importe));
+  const o = obraP(s.obra), ps = o && s.cap ? o.partidas.filter(p => p.cap === s.cap) : [];
+  const subPrev = sum(ps, p => num(p.med) * num(p.sub)), hecho = sum(ps, p => num(p.med) * num(p.sub) * Math.min(num(p.av), 100) / 100);
+  const avance = subPrev > 0 ? hecho / subPrev : NaN, debido = isFinite(avance) ? contratado * avance : NaN;
+  return {cs, base, amp, contratado, cert, pag, pend:Math.max(contratado - cert, 0), exceso:Math.max(cert - contratado, 0), avance, debido,
+    adelanto:isFinite(debido) ? cert - debido : 0, ret:cert * num(s.retencion) / 100, pct:contratado > 0 ? cert / contratado : 0};
+}
+/* Lo que ya tienes comprometido en una obra: gastado + pedidos sin facturar + contratos de subcontrata sin certificar */
+function comprometidoObra(o){
+  const ped = D.pedidos.filter(p => p.obra === o.id && p.estado !== "facturado"), pedidos = sum(ped, p => num(p.importe));
+  const subs = sum(D.subcontratos.filter(s => s.obra === o.id), s => calcSub(s).pend);
+  const c = calcObra(o), total = c.costeReal + pedidos + subs;
+  return {real:c.costeReal, pedidos, subs, total, previsto:c.costePrev, libre:c.costePrev - total, pct:c.costePrev > 0 ? total / c.costePrev : 0, nPed:ped.length};
+}
+/* Presupuesto de un capítulo por naturaleza (para comparar ofertas) */
+function presupuestadoCap(obraId, capId, tipo){
+  const o = obraP(obraId); if (!o || !capId) return NaN;
+  const k = tipo === "sub" ? "sub" : tipo === "maq" ? "maq" : "mat";
+  return sum(o.partidas.filter(p => p.cap === capId), p => num(p.med) * num(p[k]));
+}
+/* Mediciones detalladas: unidades × largo × ancho × alto (los vacíos cuentan como 1) */
+const parcialMed = x => (x.uds === "" || x.uds == null ? 1 : num(x.uds)) * (num(x.l) || 1) * (num(x.a) || 1) * (num(x.h) || 1) * ((x.l === "" || x.l == null) && (x.a === "" || x.a == null) && (x.h === "" || x.h == null) && (x.uds === "" || x.uds == null) ? 0 : 1);
+const totalMed = l => Math.round(sum(l.mediciones || [], parcialMed) * 100) / 100;
+/* Precios del banco sin revisar */
+const precioViejo = x => !x.rev || x.rev < sumaDias(hoy(), -Math.round(num(D.ajustes.mesesPrecios || 12) * 30.4));
+/* Ausencias: ¿está fuera ese día? */
+const ausenteEl = (t, f) => D.ausencias.find(a => a.trabajador === t && f >= a.desde && f <= (a.hasta || a.desde));
+/* Cuadrante por semanas: la semana empieza el lunes */
+function semanaCuad(lunes){
+  const sm = D.semanas[lunes]; if (sm) return sm;
+  if (lunes === lunesDe(hoy()) && Object.keys(D.cuadrante || {}).length) return D.cuadrante;   // cuadrante antiguo (una sola semana)
+  return {};
+}
+/* Pólizas de crédito: lo disponible y lo que cuestan */
+function calcPolizas(){
+  const ps = D.polizas || [];
+  const limite = sum(ps, p => num(p.limite)), dispuesto = sum(ps, p => num(p.dispuesto));
+  return {ps, limite, dispuesto, disponible:Math.max(limite - dispuesto, 0), interesMes:sum(ps, p => num(p.dispuesto) * num(p.interes) / 100 / 12),
+    vencen:ps.filter(p => p.vence && p.vence <= sumaDias(hoy(), 60))};
 }
 
 /* ===== Componentes de interfaz (mismo estilo que la demo de la web) ===== */
@@ -1517,7 +1633,7 @@ document.addEventListener("click", async e => {
   if (a === "exportar") return MOD[actual].exportar?.();
   if (a === "imprimir") return window.print();
   if (a === "abrir-obra") { e.preventDefault(); obraSel = t.dataset.id; obraTab = "resumen"; return ir("obras"); }
-  const NAVEGAR = ["presu-vista","ir-cobros-obra","obras-filtro","semana","obra-tab","aj-tab","plan-obra","plan-cerrar","presu-abrir","presu-volver","obra-volver","extra-imprimir","extra-imprimir-ya","presu-imprimir","pend-todos","rv-ver","rv-hoy","rv-cerrar","rv-imprimir","obra-informe","resumen-mes","cal-tab","acta-ver","acta-cerrar","acta-imprimir","ficha-volver","ficha-presu","carta-ver","carta-cerrar","carta-imprimir","exportar"];
+  const NAVEGAR = ["presu-vista","ir-cobros-obra","obras-filtro","semana","obra-tab","aj-tab","plan-obra","plan-cerrar","presu-abrir","presu-volver","obra-volver","extra-imprimir","extra-imprimir-ya","presu-imprimir","pend-todos","rv-ver","rv-hoy","rv-cerrar","rv-imprimir","obra-informe","resumen-mes","cal-tab","acta-ver","acta-cerrar","acta-imprimir","ficha-volver","ficha-presu","carta-ver","carta-cerrar","carta-imprimir","exportar","sub-abrir","sub-cerrar","ped-tab","ped-imprimir","med-abrir","med-cerrar","cuad-semana","banco-filtro"];
   if (soloLectura && !NAVEGAR.includes(a)) return;
   if (a === "empezar") {
     if (!await confirmar("Se borrará la empresa de ejemplo para que empieces con tus datos. ¿Seguimos?")) return;
@@ -1650,6 +1766,43 @@ document.addEventListener("click", e => {
   e.preventDefault(); const [t, id] = a.dataset.ficha.split(":"); abrirFicha(t, id);
 });
 
+/* ===== Mediciones detalladas (módulo «mediciones»): unidades × largo × ancho × alto ===== */
+let medSel = null;   // {col, id, linea}
+REINICIAR.push(() => { medSel = null; });
+const lineasDe = (col, id) => col === "presupuestos" ? porId(D.presupuestos, id)?.lineas : obraP(id)?.partidas;
+const lineaMed = () => medSel && (lineasDe(medSel.col, medSel.id) || []).find(l => l.id === medSel.linea);
+/* Celda de medición: con mediciones detalladas el total sale de ellas */
+function celdaMed(col, id, l, ruta, ancho){
+  if (!activo("mediciones")) return UI.numT(`${ruta}:med`, l.med, {ancho, re:true});
+  const n = (l.mediciones || []).length, sel = medSel && medSel.linea === l.id;
+  return `<span class="celda-med">${n ? `<strong class="num">${fNum(num(l.med), 2)}</strong>` : UI.numT(`${ruta}:med`, l.med, {ancho, re:true})}<button class="enlace-btn${sel ? " activo" : ""}" type="button" data-accion="med-abrir" data-id="${col}|${id}|${l.id}" title="Mediciones detalladas">${n ? `Medido (${n})` : "Medir"}</button></span>`;
+}
+function editorMed(col, id){
+  const l = lineaMed(); if (!l || medSel.col !== col || medSel.id !== id) return "";
+  const xs = l.mediciones || [], cel = (m, k, w, ph = "") => `<input class="campo campo-tabla dcha num" style="width:${w}" data-med="${m.id}:${k}" value="${esc(m[k] === "" || m[k] == null ? "" : String(m[k]).replace(".", ","))}" inputmode="decimal" placeholder="${ph}">`;
+  const filas = xs.map(m => [`<input class="campo campo-tabla" style="width:220px" data-med="${m.id}:desc" value="${esc(m.desc || "")}" placeholder="Salón, fachada norte…">`, cel(m, "uds", "64px", "1"), cel(m, "l", "74px"), cel(m, "a", "74px"), cel(m, "h", "74px"), `<strong class="num">${fNum(parcialMed(m), 2)}</strong>`, UI.quitar("med-quitar", m.id)]);
+  return `<div id="med-editor" class="completo-envoltorio">` + UI.caja(`Mediciones de «${esc(corto(l.desc || "partida", 60))}»`, UI.tabla([{t:"Dónde"},{t:"Uds.", num:true},{t:"Largo", num:true},{t:"Ancho", num:true},{t:"Alto", num:true},{t:`Parcial (${esc(l.ud || "")})`, num:true},{t:""}], filas, {vacio:"Sin líneas de medición."})
+    + `<p class="caja-frase" style="margin-top:10px">Total: <strong>${fNum(totalMed(l), 2)} ${esc(l.ud || "")}</strong></p>`
+    + `<div class="fila-btns" style="margin-top:8px">${UI.btn("Añadir línea", "med-nueva", {icono:"plus", sec:true})}${xs.length ? UI.btn("Quitar el detalle y escribir el total a mano", "med-borrar", {sec:true}) : ""}${UI.btn("Listo", "med-cerrar", {icono:"check"})}</div>`,
+    {completo:true, nota:"Cada línea multiplica unidades × largo × ancho × alto; lo que dejes vacío cuenta como 1. Para restar un hueco (una puerta, una ventana), pon las unidades en negativo."}) + `</div>`;
+}
+document.addEventListener("click", async e => {
+  const t = e.target.closest('[data-accion^="med-"]'); if (!t || !D) return;
+  const a = t.dataset.accion; e.preventDefault(); e.stopPropagation();
+  if (a === "med-abrir") { const [col, id, linea] = t.dataset.id.split("|"); medSel = medSel?.linea === linea ? null : {col, id, linea}; pintar(); if (medSel) requestAnimationFrame(() => $("#med-editor")?.scrollIntoView({behavior:"smooth", block:"start"})); return; }
+  if (a === "med-cerrar") { medSel = null; return pintar(); }
+  if (soloLectura) return;
+  const l = lineaMed(); if (!l) return;
+  if (a === "med-nueva") { (l.mediciones ||= []).push({id:uid(), desc:"", uds:"", l:"", a:"", h:""}); if (l.mediciones.length === 1 && num(l.med)) { l.mediciones[0].uds = num(l.med); } l.med = totalMed(l); guardar(); pintar(); requestAnimationFrame(() => [...document.querySelectorAll('#med-editor [data-med$=":desc"]')].pop()?.focus()); }
+  if (a === "med-quitar") { l.mediciones = l.mediciones.filter(m => m.id !== t.dataset.id); if (l.mediciones.length) l.med = totalMed(l); guardar(); pintar(); }
+  if (a === "med-borrar") { if (!await confirmar("Se quitan las líneas de medición y te queda el total para cambiarlo a mano. ¿Seguimos?")) return; delete l.mediciones; guardar(); pintar(); }
+}, true);
+document.addEventListener("change", e => {
+  const el = e.target; if (!D || soloLectura || !el.dataset.med) return;
+  const l = lineaMed(); if (!l) return; const [mid, k] = el.dataset.med.split(":"), m = (l.mediciones || []).find(x => x.id === mid); if (!m) return;
+  m[k] = k === "desc" ? el.value : (el.value.trim() === "" ? "" : num(el.value)); l.med = totalMed(l); guardar(); repintar();
+});
+
 const NAV_ESTADO = {
   leer:() => ({actual, obraSel, obraTab, presuSel, presuVista, fichaTipo, fichaId, fichaVolver, ajTab}),
   poner:s => { obraSel = s.obraSel; obraTab = s.obraTab; presuSel = s.presuSel; presuVista = s.presuVista; fichaTipo = s.fichaTipo; fichaId = s.fichaId; fichaVolver = s.fichaVolver; ajTab = s.ajTab; },
@@ -1743,7 +1896,7 @@ const KPIS = {
   banco30:["Banco dentro de 30 días", x => ({etq:"Banco dentro de 30 días", val:String(D.ajustes.saldo).trim() === "" ? "—" : fEur0(x.saldo), per:String(D.ajustes.saldo).trim() === "" ? "Pon tu saldo en Ajustes" : "Con cobros y pagos previstos", mal:x.saldo < 0})],
   financias:["Dinero tuyo puesto en obras", x => { const ns = x.cs.map(({o}) => cajaObra(o).saldo).filter(v => v < 0); return {etq:"Dinero tuyo puesto en obras", val:fEur0(-sum(ns, v => v)), per:ns.length ? `${pl(ns.length, "obra")} que financias tú` : "Ninguna obra en negativo", mal:ns.length > 0}; }],
   costeHora:["Coste real de la hora", () => { const c = costeHoraEmpresa(); return {etq:"Coste real de la hora", val:c.horasObra ? fEur(c.conEstructura) : "—", per:c.horasObra ? `${fPct(c.pct, 0)} de las horas llegan a obra` : "Apunta partes de horas", mal:c.horasObra > 0 && c.pct < .8}; }],
-  carga:["Carga de trabajo (4 semanas)", () => { const k = cargaTrabajo(4), t = sum(k.semanas, s => s.contratado + s.probable), cap = k.cap * 4; return {etq:"Carga de las próximas 4 semanas", val:cap ? fPct(t / cap, 0) : "—", per:cap ? (t > cap * 1.1 ? "Te falta gente" : t < cap * .6 ? "Te sobra gente: cierra presupuestos" : "De lo que puede hacer tu equipo") : "Añade a tu equipo", mal:cap > 0 && (t > cap * 1.1 || t < cap * .6)}; }],
+  carga:["Carga de trabajo (4 semanas)", () => { const k = cargaTrabajo(4), t = sum(k.semanas, s => s.contratado + s.probable), cap = sum(k.semanas, s => s.cap); return {etq:"Carga de las próximas 4 semanas", val:cap ? fPct(t / cap, 0) : "—", per:cap ? (t > cap * 1.1 ? "Te falta gente" : t < cap * .6 ? "Te sobra gente: cierra presupuestos" : "De lo que puede hacer tu equipo") : "Añade a tu equipo", mal:cap > 0 && (t > cap * 1.1 || t < cap * .6)}; }],
   facturarMes:["Facturado este mes", () => { const m = mesActual(), f = facturadoMes(m), e = estructuraMes() + sum(D.trabajadores.filter(t => t.activo !== false && t.enObra === false), t => num(t.costeHora) * num(D.ajustes.horasMes || 160)); return {etq:`Facturado en ${nombreMes(m).toLowerCase()}`, val:fEur0(f), per:`Tu estructura cuesta ${fEur0(e)} al mes`}; }],
   presus:["Presupuestos esperando respuesta", () => { const env = D.presupuestos.filter(p => p.estado === "enviado"); return {etq:"Presupuestos esperando", val:fEur0(sum(env, p => calcPresu(p).base)), per:pl(env.length, "presupuesto") + " enviados"}; }],
   cierre:["Presupuestos que cierras", () => ({etq:"Presupuestos que cierras", val:fPct(tasaCierre(), 0), per:"Último año"})],
@@ -1822,6 +1975,10 @@ MOD.obras = {
           <div><dt>Facturado y pendiente de cobro (con IVA)</dt><dd class="num"><strong>${fEur0(c.pendienteCobro)}</strong></dd></div>
           <div><dt>Retenciones de garantía</dt><dd class="num">${fEur0(c.retPend)}</dd></div></dl>`; })(),
           {nota:"Sin IVA. Si la obra va en negativo, la estás pagando con tu dinero o con tu póliza: factura lo hecho, pide un anticipo o ajusta los hitos de cobro."})
+      + (activo("pedidos") ? (() => { const k = comprometidoObra(o); return UI.caja("Lo que ya tienes comprometido", `<p class="caja-frase">${k.total > k.previsto * 1.02 ? `<span class="t-baja">Ya tienes comprometidos <strong>${fEur0(k.total)}</strong>, ${fEur0(k.total - k.previsto)} más que el coste previsto.</span>` : `Tienes comprometido el <strong>${fPct(k.pct, 0)}</strong> del coste previsto: te quedan <strong>${fEur0(k.libre)}</strong> por comprometer.`}</p>
+          <dl class="resumen-g"><div><dt>Gastado</dt><dd class="num">${fEur0(k.real)}</dd></div><div><dt>Pedidos sin facturar (${k.nPed})</dt><dd class="num">${fEur0(k.pedidos)}</dd></div><div><dt>Subcontratas por certificar</dt><dd class="num">${fEur0(k.subs)}</dd></div>
+          <div><dt><strong>Comprometido</strong></dt><dd class="num"><strong>${fEur0(k.total)}</strong></dd></div><div><dt>Coste previsto de la obra</dt><dd class="num">${fEur0(k.previsto)}</dd></div></dl>`,
+          {derecha:`<a href="#" data-ir="pedidos">Ver pedidos</a>`, nota:"Lo comprometido es lo que la obra va a costar seguro aunque aún no haya llegado la factura."}); })() : "")
       + `</div>`;
   },
   partidas(o, c){
@@ -1830,7 +1987,7 @@ MOD.obras = {
       const filas = ps.map(p => { const cu = num(p.mo) + num(p.mat) + num(p.maq) + num(p.sub), r = `obras:${o.id}:partidas:${p.id}`;
         return `<tr><td><input class="campo campo-tabla" style="width:64px" data-b="${r}:codigo" data-t="txt" value="${esc(p.codigo)}"${ro}></td>
           <td>${UI.txtT(`${r}:desc`, p.desc, {ancho:"220px"})}</td><td><input class="campo campo-tabla" style="width:48px" data-b="${r}:ud" data-t="txt" value="${esc(p.ud)}"${ro}></td>
-          <td class="dcha">${UI.numT(`${r}:med`, p.med, {ancho:"74px", re:true})}</td><td class="dcha">${UI.numT(`${r}:pv`, p.pv, {ancho:"80px", re:true})}</td>
+          <td class="dcha">${celdaMed("obras", o.id, p, r, "74px")}</td><td class="dcha">${UI.numT(`${r}:pv`, p.pv, {ancho:"80px", re:true})}</td>
           <td class="dcha num">${fEur0(num(p.med) * num(p.pv))}</td>
           <td class="dcha"><span class="av-in">${UI.numT(`${r}:av`, p.av, {ancho:"56px", re:true})}<span>%</span></span></td>
           <td class="dcha col-coste">${UI.numT(`${r}:mo`, p.mo, {ancho:"66px", re:true})}</td><td class="dcha">${UI.numT(`${r}:mat`, p.mat, {ancho:"66px", re:true})}</td>
@@ -1844,7 +2001,7 @@ MOD.obras = {
         <tfoot><tr><td colspan="5"><strong>Total presupuesto (sin extras)</strong></td><td class="dcha num"><strong>${fEur0(c.venta)}</strong></td><td class="dcha num"><strong>${fPct(c.avance, 0)}</strong></td><td colspan="6"></td></tr></tfoot></table></div>
         <div class="fila-btns" style="margin-top:12px"><select class="campo" style="max-width:320px" data-ui="cap-nuevo"><option value="">Añadir capítulo…</option>${lista("capitulos").filter(n => !o.capitulos.some(c => c.nombre === n)).map(n => `<option>${esc(n)}</option>`).join("")}<option value="__otro">Otro nombre…</option></select>
         <button class="btn-sec" type="button" data-accion="avance-guardar">${ico("check")}Guardar el avance de hoy</button></div>`,
-      {completo:true, nota:"Precio y costes son por unidad (sin IVA). «Hecho» es el porcentaje ejecutado de cada partida: actualízalo cada semana o cada certificación y el programa calcula lo que debería haber costado. Las partidas importadas de Presto o Arquímedes traen su coste descompuesto."}) + historialAvance(o) + `</div>`;
+      {completo:true, nota:"Precio y costes son por unidad (sin IVA). «Hecho» es el porcentaje ejecutado de cada partida: actualízalo cada semana o cada certificación y el programa calcula lo que debería haber costado. Las partidas importadas de Presto o Arquímedes traen su coste descompuesto."}) + editorMed("obras", o.id) + historialAvance(o) + `</div>`;
   },
   costes(o, c){
     const ps = D.partes.filter(p => p.obra === o.id), porT = {};
@@ -2166,8 +2323,10 @@ document.addEventListener("change", e => { const el = e.target; if (!compra || !
   if (["obra","pagada","proveedor"].includes(el.dataset.cs)) repintar(); });
 
 /* ===== Presupuestos y banco de precios ===== */
-let presuSel = null, presuVista = "lista", presuCap = "";
-REINICIAR.push(() => { presuSel = null; presuVista = "lista"; presuCap = ""; });
+let presuSel = null, presuVista = "lista", presuCap = "", bancoFiltro = "todos", subida_ = {filtro:"", mo:"", mat:"", maq:"", sub:"", borradores:true};
+document.addEventListener("input", e => { const el = e.target; if (el.dataset?.subida && el.type !== "checkbox") subida_[el.dataset.subida] = el.value; });
+document.addEventListener("change", e => { const el = e.target; if (el.dataset?.subida) subida_[el.dataset.subida] = el.type === "checkbox" ? el.checked : el.value; });
+REINICIAR.push(() => { presuSel = null; presuVista = "lista"; presuCap = ""; bancoFiltro = "todos"; });
 MOD.presupuestos = {
   render(){
     const p = presuSel && porId(D.presupuestos, presuSel);
@@ -2196,18 +2355,29 @@ MOD.presupuestos = {
       + (filasO.length ? UI.caja("¿De dónde vienen los presupuestos que cierras?", UI.tabla([{t:"Origen"},{t:"Presupuestos", num:true},{t:"Cierras", num:true},{t:"Contratado", num:true}], filasO), {completo:true, nota:"Último año. Te dice dónde merece la pena invertir: arquitectos, administradores, web, clientes que repiten… Los orígenes los cambias en Ajustes → Listas y campos."}) : "") + `</div>`;
   },
   banco(){
-    const filas = D.precios.map(x => { const r = `precios:${x.id}`, c = num(x.mo) + num(x.mat) + num(x.maq) + num(x.sub);
-      return [`<input class="campo campo-tabla" style="width:80px" data-b="${r}:codigo" data-t="txt" value="${esc(x.codigo)}">`, UI.txtT(`${r}:desc`, x.desc, {ancho:"260px"}), `<input class="campo campo-tabla" style="width:50px" data-b="${r}:ud" data-t="txt" value="${esc(x.ud)}">`,
-        UI.numT(`${r}:mo`, x.mo, {ancho:"70px", re:true}), UI.numT(`${r}:mat`, x.mat, {ancho:"70px", re:true}), UI.numT(`${r}:maq`, x.maq, {ancho:"64px", re:true}), UI.numT(`${r}:sub`, x.sub, {ancho:"70px", re:true}), fEur(c), UI.quitar("precio-quitar", x.id)]; });
-    return `<div class="bloques">` + UI.caja("Tu banco de precios", UI.tabla([{t:"Código"},{t:"Descripción"},{t:"Ud."},{t:"Mano de obra", num:true},{t:"Material", num:true},{t:"Máquinas", num:true},{t:"Subcontrata", num:true},{t:"Coste", num:true},{t:""}], filas, {vacio:"Sin precios todavía."})
-      + `<div class="fila-btns" style="margin-top:12px">${UI.btn("Añadir precio", "precio-nuevo", {icono:"plus", sec:true})}</div>`, {completo:true, nota:"Tus costes por unidad, sin IVA. Al hacer un presupuesto los añades con un clic y el precio de venta sale con tus porcentajes. Revísalos cuando suban los materiales o los sueldos."}) + `</div>`;
+    const h = hoy(), viejos = D.precios.filter(precioViejo), meses = num(D.ajustes.mesesPrecios || 12);
+    const xs = bancoFiltro === "viejos" ? viejos : D.precios;
+    const filas = xs.map(x => { const r = `precios:${x.id}`, c = num(x.mo) + num(x.mat) + num(x.maq) + num(x.sub), v = precioViejo(x);
+      return [`<input class="campo campo-tabla" style="width:80px" data-b="${r}:codigo" data-t="txt" value="${esc(x.codigo)}">`, UI.txtT(`${r}:desc`, x.desc, {ancho:"190px"}), `<input class="campo campo-tabla" style="width:50px" data-b="${r}:ud" data-t="txt" value="${esc(x.ud)}">`,
+        UI.numT(`${r}:mo`, x.mo, {ancho:"70px", re:true}), UI.numT(`${r}:mat`, x.mat, {ancho:"70px", re:true}), UI.numT(`${r}:maq`, x.maq, {ancho:"64px", re:true}), UI.numT(`${r}:sub`, x.sub, {ancho:"70px", re:true}), fEur(c),
+        `${v ? UI.estado("medio", x.rev ? `${Math.round((deIso(h) - deIso(x.rev)) / 864e5 / 30.4)} meses` : "Sin fecha") : UI.estado("ok", fFecha(x.rev))}${v ? `<br><button class="enlace-btn" type="button" data-accion="precio-revisado" data-id="${x.id}">Revisado hoy</button>` : ""}`, UI.quitar("precio-quitar", x.id)]; });
+    const subida = `<div class="form-g form-compra">
+        <div class="fcampo ancho2"><label>Solo los precios que contengan</label><div class="fcampo-in"><input class="campo" data-subida="filtro" value="${esc(subida_.filtro)}" placeholder="Código o palabra: ALI, alicatado… (vacío: todos)"></div></div>
+        ${[["mo","Mano de obra"],["mat","Material"],["maq","Máquinas"],["sub","Subcontrata"]].map(([k, t]) => `<div class="fcampo"><label>${t}</label><div class="fcampo-in"><input class="campo dcha num" data-subida="${k}" inputmode="decimal" value="${esc(subida_[k])}" placeholder="0"><span class="sufijo">%</span></div></div>`).join("")}
+        <div class="fcampo ancho2"><label>&nbsp;</label><div class="fcampo-in"><label class="chk" style="min-height:42px"><input type="checkbox" data-subida="borradores" ${subida_.borradores ? "checked" : ""}> Cambiar también las partidas con el mismo código en los presupuestos en borrador</label></div></div></div>
+      <div class="fila-btns" style="margin-top:12px">${UI.btn("Aplicar la subida", "precios-subir", {icono:"check"})}</div>`;
+    return UI.pregunta("¿Estoy presupuestando con precios del año pasado?", !D.precios.length ? "Cuando tengas precios en tu banco, aquí verás cuáles llevan tiempo sin revisar." : viejos.length ? `<strong>${pl(viejos.length, "precio")}</strong> de ${D.precios.length} llevan más de ${fNum(meses, 0)} meses sin revisar. Los costes directos de construcción subieron un 5,46 % en 2025 según el índice ACR: con un precio antiguo, presupuestas perdiendo dinero sin saberlo.` : `Todos tus precios están revisados en los últimos ${fNum(meses, 0)} meses.`)
+      + `<div class="bloques">` + UI.caja("Subir precios en bloque", subida, {completo:true, nota:"Pon el porcentaje de cada parte del coste que quieras subir (o bajar, en negativo). Los precios cambiados quedan como revisados hoy. Los presupuestos enviados no se tocan."})
+      + UI.caja("Tu banco de precios", `<div class="fila-btns" style="justify-content:flex-start;margin:0 0 10px">${UI.tabs([["todos",`Todos (${D.precios.length})`],["viejos",`Sin revisar (${viejos.length})`]], bancoFiltro, "banco-filtro").replace('class="subnav"', 'class="subnav" style="margin:0"')}</div>`
+        + UI.tabla([{t:"Código"},{t:"Descripción"},{t:"Ud."},{t:"Mano de obra", num:true},{t:"Material", num:true},{t:"Máquinas", num:true},{t:"Subcontrata", num:true},{t:"Coste", num:true},{t:"Revisado"},{t:""}], filas, {vacio:bancoFiltro === "viejos" ? "Ningún precio sin revisar." : "Sin precios todavía."})
+        + `<div class="fila-btns" style="margin-top:12px">${UI.btn("Añadir precio", "precio-nuevo", {icono:"plus", sec:true})}</div>`, {completo:true, nota:`Tus costes por unidad, sin IVA. Al hacer un presupuesto los añades con un clic y el precio de venta sale con tus porcentajes. Te avisamos de los que llevan más de ${fNum(meses, 0)} meses sin revisar (lo cambias en Ajustes).`}) + `</div>`;
   },
   editor(p){
     const c = calcPresu(p), r = `presupuestos:${p.id}`, caps = [...new Set(p.lineas.map(l => l.cap))], ro = soloLectura ? " disabled" : "", obj = num(D.ajustes.objetivoMargen) / 100;
     const filasCap = caps.map(cap => { const ls = p.lineas.filter(l => l.cap === cap), imp = sum(ls, l => num(l.med) * precioUnit(p, l));
       return `<tbody><tr class="fila-cap"><td colspan="5"><strong>${esc(cap)}</strong></td><td class="dcha num"><strong>${fEur0(imp)}</strong></td><td colspan="6"></td></tr>${ls.map(l => { const q = `${r}:lineas:${l.id}`, cu = num(l.mo) + num(l.mat) + num(l.maq) + num(l.sub);
         return `<tr><td><input class="campo campo-tabla" style="width:84px" data-b="${q}:codigo" data-t="txt" value="${esc(l.codigo)}"${ro}></td><td>${UI.txtT(`${q}:desc`, l.desc, {ancho:"190px"})}</td><td><input class="campo campo-tabla" style="width:46px" data-b="${q}:ud" data-t="txt" value="${esc(l.ud)}"${ro}></td>
-          <td class="dcha">${UI.numT(`${q}:med`, l.med, {ancho:"70px", re:true})}</td><td class="dcha num"><strong>${fEur(precioUnit(p, l))}</strong></td><td class="dcha num">${fEur0(num(l.med) * precioUnit(p, l))}</td><td class="dcha col-coste">${UI.numT(`${q}:mo`, l.mo, {ancho:"64px", re:true})}</td><td class="dcha">${UI.numT(`${q}:mat`, l.mat, {ancho:"64px", re:true})}</td><td class="dcha">${UI.numT(`${q}:maq`, l.maq, {ancho:"58px", re:true})}</td><td class="dcha">${UI.numT(`${q}:sub`, l.sub, {ancho:"64px", re:true})}</td>
+          <td class="dcha">${celdaMed("presupuestos", p.id, l, q, "70px")}</td><td class="dcha num"><strong>${fEur(precioUnit(p, l))}</strong></td><td class="dcha num">${fEur0(num(l.med) * precioUnit(p, l))}</td><td class="dcha col-coste">${UI.numT(`${q}:mo`, l.mo, {ancho:"64px", re:true})}</td><td class="dcha">${UI.numT(`${q}:mat`, l.mat, {ancho:"64px", re:true})}</td><td class="dcha">${UI.numT(`${q}:maq`, l.maq, {ancho:"58px", re:true})}</td><td class="dcha">${UI.numT(`${q}:sub`, l.sub, {ancho:"64px", re:true})}</td>
           <td class="dcha num">${fEur(cu)}</td>
           <td><span class="fila-btns">${l.codigo || l.desc ? `<button class="btn-sec btn-peq" type="button" data-accion="linea-banco" data-id="${l.id}" title="Guardar en tu banco de precios">${ico("copy")}</button>` : ""}${UI.quitar("linea-quitar", l.id)}</span></td></tr>`; }).join("")}</tbody>`; }).join("");
     const opCaps = [...new Set([...caps, ...lista("capitulos")])].map(n => `<option ${n === (presuCap || caps[0]) ? "selected" : ""}>${esc(n)}</option>`).join("");
@@ -2249,6 +2419,7 @@ MOD.presupuestos = {
           <div class="fila-btns" style="margin-top:12px"><select class="campo" data-ui="presu-cap" aria-label="Capítulo">${opCaps}</select>${UI.btn("Partida nueva", "linea-nueva", {icono:"plus", sec:true})}
           <select class="campo" data-ui="presu-banco" aria-label="Añadir desde el banco de precios"><option value="">Añadir desde tu banco de precios…</option>${D.precios.map(x => `<option value="${x.id}">${esc(x.codigo)} · ${esc(corto(x.desc, 50))}</option>`).join("")}</select></div>`,
           {completo:true, nota:"Costes por unidad, sin IVA. El precio de cada partida sale del coste más tus porcentajes de indirectos, gastos generales y beneficio."})
+      + editorMed("presupuestos", p.id)
       + UI.caja("Lo que vas a ganar", resumen)
       + UI.caja("Presupuesto para el cliente", imprimible + `<div class="fila-btns" style="margin-top:12px">${UI.btn("Imprimir o guardar en PDF", "presu-imprimir", {icono:"printer"})}</div>`, {nota:"Lo que ve el cliente: sin tus costes ni tus márgenes."})
       + `</div>`;
@@ -2266,7 +2437,7 @@ MOD.presupuestos = {
     "linea-nueva"(){ const p = porId(D.presupuestos, presuSel); p.lineas.push({id:uid(), cap:presuCap || [...new Set(p.lineas.map(l => l.cap))][0] || lista("capitulos")[0], codigo:"", desc:"", ud:"ud", med:1, mo:"", mat:"", maq:"", sub:""}); guardar(); pintar(); },
     "linea-quitar"(el){ const p = porId(D.presupuestos, presuSel); p.lineas = p.lineas.filter(l => l.id !== el.dataset.id); guardar(); pintar(); },
     "linea-banco"(el){ const p = porId(D.presupuestos, presuSel), l = porId(p.lineas, el.dataset.id), ya = D.precios.find(x => x.codigo && x.codigo === l.codigo);
-      const x = ya || {id:uid()}; Object.assign(x, {codigo:l.codigo, desc:l.desc, ud:l.ud, mo:l.mo, mat:l.mat, maq:l.maq, sub:l.sub}); if (!ya) D.precios.push(x); guardar(); avisar(ya ? "Precio actualizado en tu banco." : "Guardado en tu banco de precios."); },
+      const x = ya || {id:uid()}; Object.assign(x, {codigo:l.codigo, desc:l.desc, ud:l.ud, mo:l.mo, mat:l.mat, maq:l.maq, sub:l.sub, rev:hoy()}); if (!ya) D.precios.push(x); guardar(); avisar(ya ? "Precio actualizado en tu banco." : "Guardado en tu banco de precios."); },
     "presu-imprimir"(){ imprimirSolo("#presu-cliente"); },
     "presu-obra"(){
       const p = porId(D.presupuestos, presuSel), caps = {}, n = D.obras.length + 1;
@@ -2276,30 +2447,47 @@ MOD.presupuestos = {
         o.partidas.push({id:uid(), cap:caps[l.cap].id, codigo:l.codigo, desc:l.desc, ud:l.ud, med:num(l.med), pv:Math.round(precioUnit(p, l) * 100) / 100, mo:num(l.mo), mat:num(l.mat), maq:num(l.maq), sub:num(l.sub), av:0}); });
       D.obras.push(o); p.obra = o.id; guardar(); obraSel = o.id; obraTab = "datos"; ir("obras");
     },
-    "precio-nuevo"(){ D.precios.push({id:uid(), codigo:"", desc:"", ud:"ud", mo:"", mat:"", maq:"", sub:""}); guardar(); pintar(); },
+    "precio-nuevo"(){ D.precios.push({id:uid(), codigo:"", desc:"", ud:"ud", mo:"", mat:"", maq:"", sub:"", rev:hoy()}); bancoFiltro = "todos"; guardar(); pintar(); },
+    "banco-filtro"(el){ bancoFiltro = el.dataset.v; pintar(); },
+    "precio-revisado"(el){ porId(D.precios, el.dataset.id).rev = hoy(); guardar(); pintar(); },
+    async "precios-subir"(){ const k = {mo:num(subida_.mo), mat:num(subida_.mat), maq:num(subida_.maq), sub:num(subida_.sub)}, f = subida_.filtro.trim().toLowerCase();
+      if (!k.mo && !k.mat && !k.maq && !k.sub) return avisar("Pon el porcentaje que quieres subir en alguna parte del coste.");
+      const xs = D.precios.filter(x => !f || `${x.codigo} ${x.desc}`.toLowerCase().includes(f)); if (!xs.length) return avisar("Ningún precio coincide con lo que has escrito.");
+      const cods = new Set(xs.map(x => x.codigo).filter(Boolean)), lineas = subida_.borradores ? D.presupuestos.filter(p => p.estado === "borrador").flatMap(p => p.lineas.filter(l => l.codigo && cods.has(l.codigo))) : [];
+      const txt = ["mo","mat","maq","sub"].filter(x => k[x]).map(x => `${({mo:"mano de obra", mat:"material", maq:"máquinas", sub:"subcontrata"})[x]} ${k[x] > 0 ? "+" : ""}${fNum(k[x], 1)} %`).join(", ");
+      if (!await confirmar(`Se cambiarán ${pl(xs.length, "precio")} del banco${lineas.length ? ` y ${pl(lineas.length, "partida")} de presupuestos en borrador` : ""}: ${txt}. ¿Seguimos?`)) return;
+      const r2 = v => Math.round(v * 100) / 100, aplica = o => ["mo","mat","maq","sub"].forEach(x => { if (k[x] && num(o[x])) o[x] = r2(num(o[x]) * (1 + k[x] / 100)); });
+      xs.forEach(x => { aplica(x); x.rev = hoy(); }); lineas.forEach(aplica);
+      subida_ = {...subida_, mo:"", mat:"", maq:"", sub:""}; guardar(); pintar(); avisar(`Hecho: ${pl(xs.length, "precio")} actualizados${lineas.length ? ` y ${pl(lineas.length, "partida")} en borradores` : ""}.`); },
     "precio-quitar"(el){ D.precios = D.precios.filter(x => x.id !== el.dataset.id); guardar(); pintar(); }
   },
   ui(el){
     if (el.dataset.ui === "presu-cap") presuCap = el.value;
     if (el.dataset.ui === "presu-banco" && el.value) { const p = porId(D.presupuestos, presuSel), x = porId(D.precios, el.value);
-      p.lineas.push({id:uid(), cap:presuCap || [...new Set(p.lineas.map(l => l.cap))][0] || lista("capitulos")[0], codigo:x.codigo, desc:x.desc, ud:x.ud, med:1, mo:x.mo, mat:x.mat, maq:x.maq, sub:x.sub}); guardar(); pintar(); }
+      p.lineas.push({id:uid(), cap:presuCap || [...new Set(p.lineas.map(l => l.cap))][0] || lista("capitulos")[0], codigo:x.codigo, desc:x.desc, ud:x.ud, med:1, mo:x.mo, mat:x.mat, maq:x.maq, sub:x.sub}); guardar(); pintar();
+      if (precioViejo(x)) avisar(`Ojo: el precio de «${x.desc}» ${x.rev ? `es del ${fFecha(x.rev)}` : "no tiene fecha de revisión"}. Revisa que sigue valiendo antes de enviar el presupuesto.`); }
   }
 };
 
 /* ===== Subcontratas: contratos, certificado, pagado, retenciones y documentación ===== */
+let subSel = null, subCert = {fecha:"", doc:"", importe:"", iva:"0"};
+REINICIAR.push(() => { subSel = null; });
+document.addEventListener("input", e => { const el = e.target; if (el.dataset?.subcert) subCert[el.dataset.subcert] = el.value; });
+document.addEventListener("change", e => { const el = e.target; if (el.dataset?.subcert) subCert[el.dataset.subcert] = el.value; });
 MOD.subcontratas = {
   render(){
     const h = hoy();
-    const xs = D.subcontratos.map(s => { const cs = D.costes.filter(c => c.obra === s.obra && c.proveedor === s.proveedor && c.tipo === "sub");
-      const cert = sum(cs, c => num(c.importe)), pag = sum(cs.filter(c => c.pagado), c => num(c.importe));
+    const xs = D.subcontratos.map(s => { const k = calcSub(s), cert = k.cert, pag = k.pag;
       const docs = [["rea", s.rea], ["seguro", s.seguro]].map(([k, f]) => !f ? "falta" : f < h ? "caducado" : f <= sumaDias(h, 30) ? "pronto" : "ok");
       const tcOk = s.tc && s.tc >= mesMas(mesActual(), -1);
       const mal = docs.includes("caducado") || docs.includes("falta") || !tcOk || !s.prl;
-      return {s, cert, pag, ret:cert * num(s.retencion) / 100, docs, tcOk, mal, pct: num(s.importe) > 0 ? cert / num(s.importe) : 0}; });
+      return {s, k, cert, pag, ret:k.ret, docs, tcOk, mal, pct:k.pct}; });
     const estD = (st, f) => st === "ok" ? UI.estado("ok", fFecha(f)) : st === "pronto" ? UI.estado("medio", fFecha(f)) : st === "caducado" ? UI.estado("alto", `Caducado ${fFecha(f)}`) : UI.estado("alto", "Falta");
-    const filas = xs.map(({s, cert, pag, ret, docs, tcOk, pct}) => { const r = `subcontratos:${s.id}`;
-      return [`<span class="celda-sub">${UI.sel(`${r}:proveedor`, s.proveedor, opProv("sub"), {clase:"campo campo-tabla", ancho:"200px", vacio:"Elige la subcontrata…"})}<button class="enlace-btn" type="button" data-accion="sub-prov-nuevo" data-id="${s.id}">Nueva</button></span>${UI.sel(`${r}:obra`, s.obra, opObras(false), {clase:"campo campo-tabla", ancho:"200px"})}`, UI.txtT(`${r}:trabajo`, s.trabajo, {ancho:"200px"}), UI.numT(`${r}:importe`, s.importe, {re:true, ancho:"90px"}),
-        `${fEur0(cert)} ${UI.barra(pct, {mal:pct > 1})}`, fEur0(pag), ret ? fEur0(ret) : "—"]; });
+    const filas = xs.map(({s, k, cert, pag, ret, docs, tcOk, pct}) => { const r = `subcontratos:${s.id}`;
+      return [`<span class="celda-sub">${UI.sel(`${r}:proveedor`, s.proveedor, opProv("sub"), {clase:"campo campo-tabla", ancho:"175px", vacio:"Elige la subcontrata…"})}<button class="enlace-btn" type="button" data-accion="sub-prov-nuevo" data-id="${s.id}">Nueva</button></span>${UI.sel(`${r}:obra`, s.obra, opObras(false), {clase:"campo campo-tabla", ancho:"175px"})}`, UI.txtT(`${r}:trabajo`, s.trabajo, {ancho:"170px"}) + `<br><button class="enlace-btn" type="button" data-accion="sub-abrir" data-id="${s.id}">${subSel === s.id ? "Abierto abajo" : "Abrir el contrato"}</button>`,
+        (s.lineas?.length ? `<strong>${fEur0(k.base)}</strong><span class="sub">Por líneas</span>` : UI.numT(`${r}:importe`, s.importe, {re:true, ancho:"90px"})) + (k.amp ? `<span class="sub">+${fEur0(k.amp)} ampliado</span>` : ""),
+        `${fEur0(cert)} ${UI.barra(pct, {mal:pct > 1})}`, isFinite(k.avance) ? `${fPct(k.avance, 0)} hecho<br>${k.exceso > 1 ? UI.estado("alto", "Pasa de lo contratado") : k.adelanto > Math.max(k.contratado * .1, 500) ? UI.estado("medio", `${fEur0(k.adelanto)} por delante`) : UI.estado("ok", "Va con la obra")}` : `<span class="sub">Elige su capítulo en el contrato</span>`,
+        fEur0(pag), ret ? fEur0(ret) : "—"]; });
     const filasDoc = xs.map(({s, docs, tcOk}) => { const r = `subcontratos:${s.id}`;
       return [`<strong>${esc(s.proveedor ? nomProv(s.proveedor) : "Sin elegir")}</strong><span class="sub">${esc(corto(nomObra(s.obra), 36))}</span>`, `${estD(docs[0], s.rea)}<br>${UI.fechaT(`${r}:rea`, s.rea)}`, `${estD(docs[1], s.seguro)}<br>${UI.fechaT(`${r}:seguro`, s.seguro)}`,
         `${tcOk ? UI.estado("ok", s.tc ? mesAnio(s.tc) : "") : UI.estado("alto", s.tc ? `Último: ${mesAnio(s.tc)}` : "Falta")}<br><input class="campo campo-tabla" type="month" data-b="${r}:tc" data-t="txt" data-r="1" value="${esc(s.tc || "")}">`,
@@ -2309,12 +2497,54 @@ MOD.subcontratas = {
       + UI.pregunta("¿Alguna subcontrata trabaja sin los papeles en regla?", !xs.length ? "Apunta aquí cada subcontrata con su obra y su documentación." : mal.length ? `Sí: <strong>${[...new Set(mal.map(x => nomProv(x.s.proveedor)))].map(esc).join(", ")}</strong>. Si hay un accidente o una inspección, la responsabilidad también puede ser tuya: pídeles los documentos antes de que sigan.` : "No: todas tienen la documentación al día.")
       + `<div class="kpis">${UI.kpi({etq:"Contratado", val:fEur0(sum(xs, x => num(x.s.importe))), per:`${xs.length} subcontratas`})}${UI.kpi({etq:"Certificado", val:fEur0(sum(xs, x => x.cert)), per:"Lo que te han facturado"})}${UI.kpi({etq:"Pendiente de pagar", val:fEur0(sum(xs, x => x.cert - x.pag)), per:"Sin IVA"})}${UI.kpi({etq:"Con papeles por revisar", val:String(mal.length), per:"REA, seguro, seguros sociales o PRL", mal:mal.length > 0})}</div>`
       + `<div class="bloques">`
-      + UI.caja("Contratos", UI.tabla([{t:"Subcontrata"},{t:"Trabajo"},{t:"Contratado", num:true},{t:"Certificado"},{t:"Pagado", num:true},{t:"Retención", num:true}], filas, {vacio:"Sin subcontratas."}), {completo:true, nota:"Certificado y pagado salen de las compras de tipo «Subcontrata» de esa obra y esa empresa. Una barra roja: te ha certificado más de lo contratado."})
+      + UI.caja("Contratos", UI.tabla([{t:"Subcontrata"},{t:"Trabajo"},{t:"Contratado", num:true},{t:"Certificado"},{t:"Su parte de la obra"},{t:"Pagado", num:true},{t:"Retención", num:true}], filas, {vacio:"Sin subcontratas."}), {completo:true, nota:"Certificado y pagado salen de las compras de tipo «Subcontrata» de esa obra y esa empresa. «Su parte de la obra»: lo hecho en el capítulo que le has contratado, según el avance de tus partidas. Si certifica más de lo que lleva hecho, le estás pagando por adelantado."})
+      + this.contrato()
       + UI.caja("Documentación", UI.tabla([{t:"Subcontrata"},{t:"REA"},{t:"Seguro de responsabilidad civil"},{t:"Seguros sociales (último mes)"},{t:"Formación y PRL"},{t:""}], filasDoc, {vacio:"Sin subcontratas."}),
           {completo:true, nota:"En obras de construcción, cada subcontrata debe estar inscrita en el Registro de Empresas Acreditadas (REA) y las subcontrataciones se anotan en el libro de subcontratación. Es orientativo: confírmalo con tu servicio de prevención."})
       + `</div>`;
   },
+  contrato(){
+    const s = subSel && porId(D.subcontratos, subSel); if (!s) return "";
+    const k = calcSub(s), o = obraP(s.obra), r = `subcontratos:${s.id}`;
+    const filasL = (s.lineas || []).map(l => { const q = `${r}:lineas:${l.id}`; return [UI.txtT(`${q}:desc`, l.desc, {ancho:"260px"}), `<input class="campo campo-tabla" style="width:54px" data-b="${q}:ud" data-t="txt" value="${esc(l.ud || "")}">`, UI.numT(`${q}:med`, l.med, {ancho:"80px", re:true}), UI.numT(`${q}:precio`, l.precio, {ancho:"80px", re:true}), fEur(num(l.med) * num(l.precio)), UI.quitar("sub-linea-quitar", l.id)]; });
+    const filasA = (s.ampliaciones || []).map(a => { const q = `${r}:ampliaciones:${a.id}`; return [UI.fechaT(`${q}:fecha`, a.fecha), UI.txtT(`${q}:desc`, a.desc, {ancho:"280px"}), UI.numT(`${q}:importe`, a.importe, {ancho:"90px", re:true}), UI.quitar("sub-amp-quitar", a.id)]; });
+    let acum = 0;
+    const filasC = [...k.cs].sort((a, b) => a.fecha.localeCompare(b.fecha)).map(c => { acum += num(c.importe); return [fFecha(c.fecha), esc(c.doc || ""), esc(corto(c.concepto, 40)), fEur(num(c.importe)), `<strong>${fEur0(acum)}</strong> <span class="sub">${fPct(k.contratado > 0 ? acum / k.contratado : 0, 0)} de lo contratado</span>`, c.pagado ? UI.estado("ok", "Pagada") : UI.estado("medio", `Vence ${fFecha(c.vence)}`)]; }).reverse();
+    const frase = !k.contratado ? "Pon el importe contratado o las líneas del contrato." : k.exceso > 1 ? `Te ha certificado <strong class="t-baja">${fEur0(k.exceso)} más de lo contratado</strong>. No lo pagues sin una ampliación firmada.`
+      : isFinite(k.avance) ? `Lleva certificado el <strong>${fPct(k.pct, 0)}</strong> del contrato y su parte de la obra va al <strong>${fPct(k.avance, 0)}</strong>${k.adelanto > Math.max(k.contratado * .1, 500) ? `: te está certificando <strong class="t-baja">${fEur0(k.adelanto)} por delante</strong> de lo hecho.` : ". Va acompasado."}`
+      : `Lleva certificado el <strong>${fPct(k.pct, 0)}</strong> del contrato. Elige su capítulo para comparar con lo que lleva hecho la obra.`;
+    return `<div id="sub-contrato" class="completo-envoltorio">` + UI.caja(`Contrato: ${esc(nomProv(s.proveedor))} · ${esc(corto(nomObra(s.obra), 40))}`,
+      `<p class="caja-frase">${frase}</p>
+      <div class="form-g form-obra" style="margin-bottom:14px"><div class="fcampo ancho2"><label>Capítulo de la obra que hace</label><div class="fcampo-in">${UI.sel(`${r}:cap`, s.cap || "", (o?.capitulos || []).map(c => [c.id, c.nombre]), {vacio:"Sin capítulo (no se compara)", re:true})}</div></div>
+        ${UI.campo("Retención de garantía", `${r}:retencion`, s.retencion, {sufijo:"%"})}</div>
+      <dl class="resumen-g" style="margin-bottom:16px"><div><dt>Contrato${s.lineas?.length ? " (por líneas)" : ""}</dt><dd class="num">${fEur0(k.base)}</dd></div><div><dt>Ampliaciones aprobadas</dt><dd class="num">${fEur0(k.amp)}</dd></div>
+        <div><dt><strong>Total contratado</strong></dt><dd class="num"><strong>${fEur0(k.contratado)}</strong></dd></div><div><dt>Certificado</dt><dd class="num">${fEur0(k.cert)}</dd></div>
+        <div><dt>Debería llevar certificado según la obra</dt><dd class="num">${isFinite(k.debido) ? fEur0(k.debido) : "—"}</dd></div><div><dt>Le queda por certificar</dt><dd class="num">${fEur0(k.pend)}</dd></div></dl>
+      <h4 class="h-sub">Líneas del contrato</h4>${UI.tabla([{t:"Trabajo"},{t:"Ud."},{t:"Medición", num:true},{t:"Precio", num:true},{t:"Importe", num:true},{t:""}], filasL, {vacio:"Contrato a precio cerrado. Añade líneas si lo contratas por unidades."})}
+      <div class="fila-btns" style="margin:8px 0 16px">${UI.btn("Añadir línea", "sub-linea-nueva", {icono:"plus", sec:true})}</div>
+      <h4 class="h-sub">Ampliaciones aprobadas</h4>${UI.tabla([{t:"Fecha"},{t:"Qué se amplía"},{t:"Importe", num:true},{t:""}], filasA, {vacio:"Sin ampliaciones."})}
+      <div class="fila-btns" style="margin:8px 0 16px">${UI.btn("Añadir ampliación", "sub-amp-nueva", {icono:"plus", sec:true})}</div>
+      <h4 class="h-sub">Certificaciones que te ha pasado</h4>${UI.tabla([{t:"Fecha"},{t:"Nº"},{t:"Concepto"},{t:"Importe", num:true},{t:"A origen", num:true},{t:"Pago"}], filasC, {vacio:"Todavía no te ha certificado nada."})}
+      <div class="form-g form-compra" style="margin-top:12px"><div class="fcampo"><label>Fecha</label><div class="fcampo-in"><input class="campo" type="date" data-subcert="fecha" value="${subCert.fecha}"></div></div>
+        <div class="fcampo"><label>Nº de certificación o factura</label><div class="fcampo-in"><input class="campo" data-subcert="doc" value="${esc(subCert.doc)}"></div></div>
+        <div class="fcampo"><label>Importe sin IVA</label><div class="fcampo-in"><input class="campo dcha num" data-subcert="importe" inputmode="decimal" value="${esc(subCert.importe)}"><span class="sufijo">€</span></div></div>
+        <div class="fcampo"><label>IVA</label><div class="fcampo-in"><select class="campo" data-subcert="iva">${IVAS.map(([v, t]) => `<option value="${v}"${String(subCert.iva) === v ? " selected" : ""}>${t}</option>`).join("")}</select></div></div></div>
+      <div class="fila-btns" style="margin-top:12px">${UI.btn("Apuntar certificación", "sub-cert", {icono:"check"})}${UI.btn("Cerrar", "sub-cerrar", {sec:true})}</div>`,
+      {completo:true, nota:"La certificación se apunta en Compras y pagos como subcontrata de esta obra, con su vencimiento. En obras de construcción entre empresas suele ir con inversión del sujeto pasivo (IVA 0): confírmalo con tu gestoría."}) + `</div>`;
+  },
   acciones:{
+    "sub-abrir"(el){ subSel = el.dataset.id; subCert = {fecha:hoy(), doc:"", importe:"", iva:"0"}; pintar(); requestAnimationFrame(() => $("#sub-contrato")?.scrollIntoView({behavior:"smooth", block:"start"})); },
+    "sub-cerrar"(){ subSel = null; pintar(); },
+    "sub-linea-nueva"(){ const s = porId(D.subcontratos, subSel); (s.lineas ||= []).push({id:uid(), desc:"", ud:"m²", med:"", precio:""}); guardar(); pintar(); },
+    "sub-linea-quitar"(el){ const s = porId(D.subcontratos, subSel); s.lineas = s.lineas.filter(l => l.id !== el.dataset.id); guardar(); pintar(); },
+    "sub-amp-nueva"(){ const s = porId(D.subcontratos, subSel); (s.ampliaciones ||= []).push({id:uid(), fecha:hoy(), desc:"", importe:""}); guardar(); pintar(); },
+    "sub-amp-quitar"(el){ const s = porId(D.subcontratos, subSel); s.ampliaciones = s.ampliaciones.filter(a => a.id !== el.dataset.id); guardar(); pintar(); },
+    async "sub-cert"(){ const s = porId(D.subcontratos, subSel), k = calcSub(s), imp = num(subCert.importe);
+      if (!s.proveedor) return avisar("Elige primero la subcontrata en la tabla de contratos.");
+      if (!imp) return avisar("Pon el importe de la certificación.");
+      if (k.contratado > 0 && k.cert + imp > k.contratado + .5 && !await confirmar(`Con esta certificación te habría certificado ${fEur0(k.cert + imp)}, ${fEur0(k.cert + imp - k.contratado)} más de lo contratado. ¿La apuntas igualmente?`)) return;
+      D.costes.push({id:uid(), fecha:subCert.fecha || hoy(), obra:s.obra, cap:s.cap || "", tipo:"sub", proveedor:s.proveedor, sub:s.id, concepto:`Certificación ${s.trabajo ? "de " + s.trabajo.toLowerCase() : ""}`.trim(), doc:subCert.doc, importe:imp, iva:num(subCert.iva), vence:sumaDias(subCert.fecha || hoy(), num(prov(s.proveedor)?.diasPago) || 60), pagado:""});
+      subCert = {fecha:hoy(), doc:"", importe:"", iva:subCert.iva}; guardar(); pintar(); },
     "sub-nueva"(){ const o = obrasActivas()[0] || D.obras[0]; if (!o) return avisar("Primero crea una obra.");
       D.subcontratos.unshift({id:uid(), obra:o.id, proveedor:"", trabajo:"", importe:"", retencion:num(D.ajustes.retencion) || 5, rea:"", seguro:"", tc:"", prl:false, nota:""}); guardar(); pintar(); },
     async "sub-prov-nuevo"(el){ const p = await nuevoProveedor("sub"); if (!p) return; porId(D.subcontratos, el.dataset.id).proveedor = p.id; guardar(); pintar(); },
@@ -2400,19 +2630,29 @@ MOD.tesoreria = {
     let s = num(D.ajustes.saldo);
     const semanas = Array.from({length:13}, (_, i) => { const a = sumaDias(h, i * 7), b = sumaDias(h, i * 7 + 6), ms = M.filter(m => m.fecha >= a && m.fecha <= b);
       const ent = sum(ms.filter(m => m.importe > 0), m => m.importe), sal = sum(ms.filter(m => m.importe < 0), m => m.importe); s += ent + sal; return {a, ent, sal, saldo:s}; });
-    const min = semanas.reduce((m, x) => x.saldo < m.saldo ? x : m, semanas[0]);
+    const min = semanas.reduce((m, x) => x.saldo < m.saldo ? x : m, semanas[0]), pz = calcPolizas();
     const resp = !conSaldo ? "Pon en Ajustes cuánto tienes hoy en el banco y verás semana a semana cómo va a ir tu dinero."
+      : min.saldo < 0 && pz.limite && min.saldo >= -pz.disponible ? `La semana del <strong>${fFecha(min.a)}</strong> te quedarías en <strong class="t-baja">${fEur0(min.saldo)}</strong>: la póliza lo cubre (te quedan <strong>${fEur0(pz.disponible)}</strong> disponibles), pero pagarás intereses. Si puedes, adelanta algún cobro.`
       : min.saldo < 0 ? `Con los cobros y pagos previstos, la semana del <strong>${fFecha(min.a)}</strong> te quedarías en <strong class="t-baja">${fEur0(min.saldo)}</strong>. Reclama los cobros vencidos, factura lo hecho o habla con el banco antes de llegar ahí.`
       : `Tu peor momento es la semana del <strong>${fFecha(min.a)}</strong>, con <strong>${fEur0(min.saldo)}</strong>. Dentro de 90 días tendrías <strong>${fEur0(semanas.at(-1).saldo)}</strong>.`;
-    const tipoTxt = {cobro:"Cobro", pago:"Pago a proveedor", previsto:"Facturación prevista", nomina:"Nóminas", estructura:"Estructura"};
+    const tipoTxt = {cobro:"Cobro", pago:"Pago a proveedor", previsto:"Facturación prevista", nomina:"Nóminas", estructura:"Estructura", pedido:"Pedido sin factura", poliza:"Póliza"};
     const prox = M.filter(m => m.fecha <= sumaDias(h, 30));
     return UI.cabecera("Tesorería", "Tesorería", "Lo que vas a cobrar y pagar en las próximas 13 semanas, con el saldo que te quedaría cada semana.")
       + UI.pregunta("¿Voy a tener dinero para pagar?", resp)
-      + `<div class="kpis">${UI.kpi({etq:"En el banco hoy", val:conSaldo ? fEur0(num(D.ajustes.saldo)) : "—", per:"Lo actualizas en Ajustes"})}${UI.kpi({etq:"Entra en 30 días", val:fEur0(sum(prox.filter(m => m.importe > 0), m => m.importe)), per:"Cobros y facturación prevista"})}${UI.kpi({etq:"Sale en 30 días", val:fEur0(-sum(prox.filter(m => m.importe < 0), m => m.importe)), per:"Proveedores, nóminas y estructura"})}${UI.kpi({etq:"Saldo más bajo", val:conSaldo ? fEur0(min.saldo) : "—", per:conSaldo ? `Semana del ${fFecha(min.a)}` : "", mal:conSaldo && min.saldo < 0})}</div>`
+      + `<div class="kpis">${UI.kpi({etq:"En el banco hoy", val:conSaldo ? fEur0(num(D.ajustes.saldo)) : "—", per:pz.limite ? `Y ${fEur0(pz.disponible)} libres en la póliza` : "Lo actualizas en Ajustes"})}${UI.kpi({etq:"Entra en 30 días", val:fEur0(sum(prox.filter(m => m.importe > 0), m => m.importe)), per:"Cobros y facturación prevista"})}${UI.kpi({etq:"Sale en 30 días", val:fEur0(-sum(prox.filter(m => m.importe < 0), m => m.importe)), per:"Proveedores, nóminas y estructura"})}${UI.kpi({etq:"Saldo más bajo", val:conSaldo ? fEur0(min.saldo) : "—", per:conSaldo ? `Semana del ${fFecha(min.a)}` : "", mal:conSaldo && min.saldo < 0})}</div>`
       + `<div class="bloques">`
-      + UI.caja("Saldo previsto semana a semana", conSaldo ? G.linea({etq:semanas.map(x => fFecha(x.a).slice(0, 5)), series:[{nombre:"Saldo", vals:semanas.map(x => x.saldo), color:"#17140F", area:true}], cadaEtq:2, cero:true}) : `<p class="vacio-msg">Pon tu saldo de hoy en Ajustes.</p>`, {completo:true, nota:"Incluye los cobros pendientes, lo que queda por facturar de cada obra repartido hasta su fin previsto (cobrado según los días de pago del cliente), los pagos a proveedores, las nóminas del equipo de obra y los gastos de estructura. No incluye impuestos: pregunta a tu gestoría cuánto te toca pagar de IVA y de IRPF o Sociedades."})
+      + UI.caja("Saldo previsto semana a semana", conSaldo ? G.linea({etq:semanas.map(x => fFecha(x.a).slice(0, 5)), series:[{nombre:"Saldo", vals:semanas.map(x => x.saldo), color:"#17140F", area:true}], cadaEtq:2, cero:true, ...(pz.limite ? {ref:-pz.disponible, refTxt:"Hasta aquí llega tu póliza"} : {})}) : `<p class="vacio-msg">Pon tu saldo de hoy en Ajustes.</p>`, {completo:true, nota:"Incluye los cobros pendientes, lo que queda por facturar de cada obra repartido hasta su fin previsto (cobrado según los días de pago del cliente), los pagos a proveedores, las nóminas del equipo de obra y los gastos de estructura. No incluye impuestos: pregunta a tu gestoría cuánto te toca pagar de IVA y de IRPF o Sociedades."})
+      + UI.caja("Pólizas de crédito", UI.tabla([{t:"Banco"},{t:"Límite", num:true},{t:"Dispuesto hoy", num:true},{t:"Interés", num:true},{t:"Vence"},{t:"Notas"},{t:""}], pz.ps.map(p => { const r = `polizas:${p.id}`;
+          return [UI.txtT(`${r}:banco`, p.banco, {ancho:"150px"}), UI.numT(`${r}:limite`, p.limite, {ancho:"90px", re:true}), UI.numT(`${r}:dispuesto`, p.dispuesto, {ancho:"90px", re:true}), `<span class="av-in">${UI.numT(`${r}:interes`, p.interes, {ancho:"56px", re:true})}<span>%</span></span>`,
+            `${p.vence && p.vence <= sumaDias(h, 60) ? UI.estado(p.vence < h ? "alto" : "medio", p.vence < h ? "Vencida" : "Vence pronto") + "<br>" : ""}${UI.fechaT(`${r}:vence`, p.vence)}`, UI.txtT(`${r}:nota`, p.nota, {ancho:"160px"}), UI.quitar("poliza-quitar", p.id)]; }), {vacio:"Sin pólizas. Si tienes una, añádela: verás hasta dónde puedes llegar y cuánto te cuesta."})
+          + `<div class="fila-btns" style="margin-top:12px">${UI.btn("Añadir póliza", "poliza-nueva", {icono:"plus", sec:true})}</div>`,
+          {completo:true, nota:"«Dispuesto hoy»: lo que estás usando de la póliza ahora (el saldo de la cuenta de crédito en negativo). El saldo de arriba es el de tus cuentas sin la póliza. Los intereses son una estimación; el banco cobra también comisiones."})
       + UI.caja("Próximos 30 días", UI.tabla([{t:"Fecha"},{t:"Tipo"},{t:"Concepto"},{t:"Importe", num:true}], prox.map(m => [m.vencido ? `${UI.estado("alto", "Vencido")}` : fFecha(m.fecha), tipoTxt[m.tipo], esc(m.texto), `<span class="${m.importe < 0 ? "t-baja" : "t-sube"}">${m.importe > 0 ? "+" : ""}${fEur0(m.importe)}</span>`]), {vacio:"Nada previsto."}), {completo:true})
       + `</div>`;
+  },
+  acciones:{
+    "poliza-nueva"(){ D.polizas.push({id:uid(), banco:"", limite:"", dispuesto:"", interes:"", vence:"", nota:""}); guardar(); pintar(); },
+    async "poliza-quitar"(el){ if (!await confirmar("¿Quitar esta póliza?")) return; D.polizas = D.polizas.filter(p => p.id !== el.dataset.id); guardar(); pintar(); }
   }
 };
 
@@ -2516,8 +2756,8 @@ function cajaCosteHora(){
 }
 
 /* ===== Planificación: fases de cada obra y quién va a qué obra esta semana ===== */
-let planObra = null;
-REINICIAR.push(() => { planObra = null; });
+let planObra = null, cuadSemana = null;
+REINICIAR.push(() => { planObra = null; cuadSemana = null; });
 MOD.planificacion = {
   render(){
     const h = hoy(), obs = D.obras.filter(o => ACTIVAS.includes(o.estado));
@@ -2534,17 +2774,35 @@ MOD.planificacion = {
         return [UI.txtT(`${r}:nombre`, f.nombre, {ancho:"220px", re:true}), UI.fechaT(`${r}:inicio`, f.inicio), UI.fechaT(`${r}:fin`, f.fin), `<span class="av-in">${UI.numT(`${r}:pct`, f.pct, {ancho:"56px", re:true})}<span>%</span></span>`, UI.quitar("fase-quitar", f.id)]; }), {vacio:"Sin fases todavía."})
         + `<div class="fila-btns" style="margin-top:12px">${UI.btn("Añadir fase", "fase-nueva", {icono:"plus", sec:true})}${UI.btn("Listo", "plan-cerrar", {icono:"check"})}</div>`,
         {completo:true, nota:"Cambia las fechas y el porcentaje hecho de cada fase: el calendario de arriba se actualiza al momento. El fin previsto de la obra se cambia en Obras → Datos de la obra."}) + `</div>` : "";
-    const lunes = sumaDias(h, -diaSem(h)), dias = [0,1,2,3,4].map(i => sumaDias(lunes, i)), act = D.trabajadores.filter(t => t.activo !== false && t.enObra !== false), opO = opObras();
-    const cuad = act.map(t => [`<strong>${esc(t.nombre)}</strong><span class="sub">${esc(t.puesto)}</span>`, ...dias.map((d, i) => `<select class="campo campo-tabla" data-cuad="${t.id}:${i}" style="min-width:140px"><option value="">—</option>${opO.map(([v, tx]) => `<option value="${v}" ${(D.cuadrante[t.id] || [])[i] === v ? "selected" : ""}>${esc(corto(tx, 26))}</option>`).join("")}</select>`)]);
-    const hoyI = diaSem(h), sinAsignar = hoyI < 5 ? act.filter(t => !(D.cuadrante[t.id] || [])[hoyI]).length : 0;
+    const lunesHoy = lunesDe(h); cuadSemana ||= lunesHoy;
+    const lunes = cuadSemana, dias = [0,1,2,3,4].map(i => sumaDias(lunes, i)), act = D.trabajadores.filter(t => t.activo !== false && t.enObra !== false), opO = opObras(), sm = semanaCuad(lunes);
+    const cuad = act.map(t => [`<strong>${esc(t.nombre)}</strong><span class="sub">${esc(t.puesto)}</span>`, ...dias.map((d, i) => { const au = ausenteEl(t.id, d);
+      return au ? `<span class="cuad-aus">${esc(au.tipo)}</span>` : `<select class="campo campo-tabla" data-cuad="${lunes}|${t.id}|${i}" style="min-width:140px"><option value="">—</option>${opO.map(([v, tx]) => `<option value="${v}" ${(sm[t.id] || [])[i] === v ? "selected" : ""}>${esc(corto(tx, 26))}</option>`).join("")}</select>`; })]);
+    const hoyI = diaSem(h), smHoy = semanaCuad(lunesHoy), sinAsignar = hoyI < 5 ? act.filter(t => !(smHoy[t.id] || [])[hoyI] && !ausenteEl(t.id, h)).length : 0;
+    /* Las próximas 4 semanas de un vistazo */
+    const sem4 = [0,1,2,3].map(k => sumaDias(lunesHoy, k * 7));
+    const vista4 = act.map(t => [`<strong>${esc(t.nombre)}</strong>`, ...sem4.map(l => { const x = semanaCuad(l)[t.id] || [], fuera = [0,1,2,3,4].filter(i => ausenteEl(t.id, sumaDias(l, i))).length;
+      const obs4 = [...new Set(x.filter(Boolean))].map(id => obraP(id)?.codigo || corto(nomObra(id), 14));
+      return `${obs4.length ? obs4.map(esc).join(", ") : fuera < 5 ? `<span class="t-baja">Sin asignar</span>` : ""}${fuera ? `<span class="sub">${fuera === 5 ? (ausenteEl(t.id, sumaDias(l, 2))?.tipo || "Fuera") + " toda la semana" : `Fuera ${pl(fuera, "día")}`}</span>` : ""}`; })]);
+    const libres = sem4.map(l => act.filter(t => { const x = semanaCuad(l)[t.id] || []; return [0,1,2,3,4].some(i => !x[i] && !ausenteEl(t.id, sumaDias(l, i))); }).length);
+    const filasAus = [...D.ausencias].sort((a, b) => (b.hasta || b.desde).localeCompare(a.hasta || a.desde)).map(a => { const r = `ausencias:${a.id}`;
+      return [UI.sel(`${r}:trabajador`, a.trabajador, D.trabajadores.filter(t => t.activo !== false).map(t => [t.id, t.nombre]), {clase:"campo campo-tabla", ancho:"170px", re:true}), UI.sel(`${r}:tipo`, a.tipo, ["Vacaciones","Baja","Permiso","Formación","Otro"].map(x => [x, x]), {clase:"campo campo-tabla", re:true}),
+        UI.fechaT(`${r}:desde`, a.desde), UI.fechaT(`${r}:hasta`, a.hasta), UI.txtT(`${r}:nota`, a.nota, {ancho:"130px"}), (a.hasta || a.desde) < h ? UI.estado("info", "Pasada") : a.desde <= h ? UI.estado("medio", "Ahora") : UI.estado("ok", "Próxima"), UI.quitar("aus-quitar", a.id)]; });
     return UI.cabecera("Planificación", "Planificación", "Las fases de cada obra en el calendario y quién va a qué obra cada día de la semana.")
       + UI.pregunta("¿Qué obras van con retraso?", (() => { const r = obs.filter(o => (o.fin && o.fin < h) || (o.fases || []).some(f => f.fin < h && num(f.pct) < 100)); return r.length ? `<strong>${r.map(o => esc(corto(o.nombre, 40))).join(", ")}</strong> ${r.length === 1 ? "tiene" : "tienen"} fases que tenían que haber terminado y siguen abiertas.` : "Ninguna: todas las fases van en plazo."; })())
       + `<div class="bloques">`
       + UI.caja("Calendario de obras", gantt, {completo:true, nota:"Cada barra es una fase; la parte verde es lo hecho. En rojo, las fases que tenían que haber terminado. Pulsa una obra o sus barras para editar sus fases."})
       + edit + cajaCarga()
-      + UI.caja(`Quién va a qué obra (semana del ${fFecha(lunes)})`, UI.tabla([{t:"Persona"}, ...dias.map(d => ({t:`${DIAS_C[diaSem(d)]} ${d.slice(8)}`}))], cuad, {vacio:"Añade a tu equipo en Personal."})
-          + `<div class="fila-btns" style="margin-top:12px">${hoyI < 5 ? UI.btn("Crear los partes de hoy con este cuadrante", "cuad-partes", {icono:"check", sec:true}) : ""}</div>`,
-          {completo:true, nota:`${sinAsignar ? `<strong class="t-baja">${sinAsignar === 1 ? "1 persona sin obra asignada" : `${sinAsignar} personas sin obra asignada`} hoy.</strong> ` : ""}Con un clic se crean los partes de hoy (8 horas cada uno, en la obra asignada). Luego puedes corregirlos en Partes de horas.`})
+      + `<div id="cuadrante" class="completo-envoltorio">` + UI.caja(`Quién va a qué obra · semana del ${fFecha(lunes)}${lunes === lunesHoy ? " (esta semana)" : ""}`,
+          `<div class="fila-btns" style="justify-content:flex-start;margin:0 0 12px">${UI.btn("Semana anterior", "cuad-semana", {sec:true, extra:'data-v="-1"'})}${lunes !== lunesHoy ? UI.btn("Esta semana", "cuad-semana", {sec:true, extra:'data-v="0"'}) : ""}${UI.btn("Semana siguiente", "cuad-semana", {sec:true, extra:'data-v="1"'})}${UI.btn("Copiar la semana anterior", "cuad-copiar", {sec:true, icono:"copy"})}</div>`
+          + UI.tabla([{t:"Persona"}, ...dias.map(d => ({t:`${DIAS_C[diaSem(d)]} ${d.slice(8)}`}))], cuad, {vacio:"Añade a tu equipo en Personal."})
+          + `<div class="fila-btns" style="margin-top:12px">${hoyI < 5 && lunes === lunesHoy ? UI.btn("Crear los partes de hoy con este cuadrante", "cuad-partes", {icono:"check", sec:true}) : ""}</div>`,
+          {completo:true, nota:`${sinAsignar ? `<strong class="t-baja">${sinAsignar === 1 ? "1 persona sin obra asignada" : `${sinAsignar} personas sin obra asignada`} hoy.</strong> ` : ""}Con un clic se crean los partes de hoy (8 horas cada uno, en la obra asignada). Las vacaciones y bajas salen solas en su hueco.`}) + `</div>`
+      + UI.caja("Las próximas 4 semanas", UI.tabla([{t:"Persona"}, ...sem4.map((l, k) => ({t:`${k === 0 ? "Esta semana" : `Semana del ${fFecha(l).slice(0, 5)}`}${libres[k] ? ` · ${libres[k]} con huecos` : ""}`}))], vista4, {vacio:"Añade a tu equipo en Personal."}),
+          {completo:true, nota:"Las obras de cada persona en cada semana (por su código). «Sin asignar»: tiene días libres sin obra. Antes de comprometer una fecha con un cliente, mira aquí si tienes gente."})
+      + UI.caja("Vacaciones, bajas y permisos", UI.tabla([{t:"Persona"},{t:"Tipo"},{t:"Desde"},{t:"Hasta"},{t:"Notas"},{t:""},{t:""}], filasAus, {vacio:"Sin ausencias apuntadas."})
+          + `<div class="fila-btns" style="margin-top:12px">${UI.btn("Añadir ausencia", "aus-nueva", {icono:"plus", sec:true})}</div>`,
+          {completo:true, nota:"Lo que pongas aquí se descuenta de la carga de trabajo (lo que puede hacer tu equipo cada semana) y deja libre ese hueco en el cuadrante. No sustituye al registro de jornada ni a las bajas oficiales."})
       + `</div>`;
   },
   acciones:{
@@ -2552,24 +2810,31 @@ MOD.planificacion = {
     "plan-cerrar"(){ planObra = null; pintar(); },
     "fase-nueva"(){ const o = obraP(planObra), u = (o.fases || []).at(-1); (o.fases ||= []).push({id:uid(), nombre:"", inicio:u ? u.fin : hoy(), fin:sumaDias(u ? u.fin : hoy(), 14), pct:0}); guardar(); pintar(); },
     "fase-quitar"(el){ const o = obraP(planObra); o.fases = o.fases.filter(f => f.id !== el.dataset.id); guardar(); pintar(); },
+    "cuad-semana"(el){ const v = +el.dataset.v; cuadSemana = v === 0 ? lunesDe(hoy()) : sumaDias(cuadSemana || lunesDe(hoy()), v * 7); pintar(); requestAnimationFrame(() => $("#cuadrante")?.scrollIntoView({block:"start"})); },
+    "cuad-copiar"(){ const l = cuadSemana || lunesDe(hoy()), ant = semanaCuad(sumaDias(l, -7)), sm = {};
+      Object.entries(ant).forEach(([t, ds]) => { sm[t] = (ds || []).map((o, i) => ausenteEl(t, sumaDias(l, i)) ? "" : o); }); D.semanas[l] = sm; guardar(); pintar(); requestAnimationFrame(() => $("#cuadrante")?.scrollIntoView({block:"start"})); },
+    "aus-nueva"(){ const t = D.trabajadores.find(x => x.activo !== false); if (!t) return avisar("Añade primero a tu equipo en Personal."); D.ausencias.unshift({id:uid(), trabajador:t.id, tipo:"Vacaciones", desde:hoy(), hasta:sumaDias(hoy(), 4), nota:""}); guardar(); pintar(); },
+    "aus-quitar"(el){ D.ausencias = D.ausencias.filter(a => a.id !== el.dataset.id); guardar(); pintar(); },
     "cuad-partes"(){ const h = hoy(), i = diaSem(h); let n = 0;
-      Object.entries(D.cuadrante).forEach(([t, ds]) => { const ob = ds?.[i]; if (!ob || !trab(t) || D.partes.some(p => p.fecha === h && p.trabajador === t)) return; D.partes.push({id:uid(), fecha:h, trabajador:t, obra:ob, cap:"", horas:8, nota:"Desde el cuadrante"}); n++; });
+      Object.entries(semanaCuad(lunesDe(h))).forEach(([t, ds]) => { if (ausenteEl(t, h)) return; const ob = ds?.[i]; if (!ob || !trab(t) || D.partes.some(p => p.fecha === h && p.trabajador === t)) return; D.partes.push({id:uid(), fecha:h, trabajador:t, obra:ob, cap:"", horas:8, nota:"Desde el cuadrante"}); n++; });
       guardar(); avisar(n ? `${n === 1 ? "Creado 1 parte" : `Creados ${n} partes`} de hoy.` : "No había nada que crear: o ya tienen parte o no están asignados."); pintar(); }
   }
 };
 document.addEventListener("change", e => {
   const el = e.target; if (!D || soloLectura || !el.dataset.cuad) return;
-  const [t, i] = el.dataset.cuad.split(":"); (D.cuadrante[t] ||= ["","","","",""])[+i] = el.value; guardar();
+  const [l, t, i] = el.dataset.cuad.split("|");
+  if (!D.semanas[l]) { const base = semanaCuad(l); D.semanas[l] = JSON.parse(JSON.stringify(base)); }
+  (D.semanas[l][t] ||= ["","","","",""])[+i] = el.value; guardar();
 });
 
 /* Carga de trabajo: ¿tengo gente para lo que viene, o me sobra? */
 function cajaCarga(){
   const k = cargaTrabajo(12); if (!k.obreros) return "";
   const maxV = Math.max(k.cap * 1.4, ...k.semanas.map(s => s.contratado + s.probable)), pct = v => `${Math.min(v / maxV * 100, 100)}%`;
-  const filas = k.semanas.map(s => { const t = s.contratado + s.probable, r = t / k.cap;
-    return `<div class="carga-fila"><span>Semana ${fFecha(s.ini).slice(0, 5)}</span><div class="carga-pista" title="${fNum(s.contratado, 0)} h contratadas + ${fNum(s.probable, 0)} h probables"><span class="carga-c" style="width:${pct(s.contratado)}"></span><span class="carga-p" style="left:${pct(s.contratado)};width:${pct(s.probable)}"></span><i class="carga-cap" style="left:${pct(k.cap)}"></i></div>
-      <span class="num">${r > 1.1 ? UI.estado("alto", `Te faltan ${fNum(t - k.cap, 0)} h`) : r < .6 ? UI.estado("medio", `Te sobran ${fNum(k.cap - t, 0)} h`) : UI.estado("ok", `${fPct(r, 0)} ocupado`)}</span></div>`; }).join("");
-  const huecos = k.semanas.filter(s => (s.contratado + s.probable) / k.cap < .6), faltas = k.semanas.filter(s => (s.contratado + s.probable) / k.cap > 1.1);
+  const filas = k.semanas.map(s => { const t = s.contratado + s.probable, r = s.cap > 0 ? t / s.cap : 9;
+    return `<div class="carga-fila"><span>Semana ${fFecha(s.ini).slice(0, 5)}</span><div class="carga-pista" title="${fNum(s.contratado, 0)} h contratadas + ${fNum(s.probable, 0)} h probables"><span class="carga-c" style="width:${pct(s.contratado)}"></span><span class="carga-p" style="left:${pct(s.contratado)};width:${pct(s.probable)}"></span><i class="carga-cap" style="left:${pct(s.cap)}"></i>${s.ausencias > 0 ? `<em class="carga-aus" title="Vacaciones y bajas">−${fNum(s.ausencias, 0)} h</em>` : ""}</div>
+      <span class="num">${r > 1.1 ? UI.estado("alto", `Te faltan ${fNum(t - s.cap, 0)} h`) : r < .6 ? UI.estado("medio", `Te sobran ${fNum(s.cap - t, 0)} h`) : UI.estado("ok", `${fPct(r, 0)} ocupado`)}</span></div>`; }).join("");
+  const huecos = k.semanas.filter(s => (s.contratado + s.probable) / Math.max(s.cap, 1) < .6), faltas = k.semanas.filter(s => (s.contratado + s.probable) / Math.max(s.cap, 1) > 1.1);
   const frase = faltas.length ? `En <strong>${pl(faltas.length, "semana")}</strong> de las próximas 12 vas a tener más trabajo que gente: piensa en subcontratar o en mover fechas.` : huecos.length ? `A partir de la semana del <strong>${fFecha(huecos[0].ini)}</strong> te sobra gente: es el momento de cerrar presupuestos.` : "Las próximas 12 semanas tienen un trabajo parecido a lo que puede hacer tu equipo.";
   return UI.caja("Carga de trabajo de las próximas 12 semanas", `<p class="caja-frase">${frase}</p><div class="carga">${filas}</div>
     <div class="carga-ley"><span><i style="background:var(--tinta)"></i>Obras contratadas</span><span><i style="background:#C9BFB2"></i>Presupuestos enviados × ${fPct(k.tasa, 0)} que sueles cerrar</span><span><i style="border-left:2px solid var(--naranja);width:0;border-radius:0"></i>Lo que puede hacer tu equipo (${pl(k.obreros, "persona")}, ${fNum(k.cap, 0)} h/semana)</span></div>`,
@@ -2763,6 +3028,7 @@ MOD.ajustes = {
         {completo:true, nota:"Son los valores con los que empieza cada presupuesto nuevo; luego los puedes cambiar en cada uno. El IVA de una reforma de vivienda puede ser del 10 %: confírmalo con tu gestoría en cada caso."})
       + UI.caja("Datos que salen en tus documentos", `<div class="form-g form-obra">${UI.texto("CIF o NIF", "ajustes::cif", a.cif)}${UI.texto("Teléfono", "ajustes::telefono", a.telefono)}${UI.texto("Dirección", "ajustes::direccion", a.direccion, {ancho2:true})}${UI.texto("Email", "ajustes::email", a.email)}
           ${UI.campo("Avisarme de un presupuesto sin respuesta a los", "ajustes::avisoPresu", a.avisoPresu, {sufijo:"días"})}
+          ${UI.campo("Avisarme de los precios del banco sin revisar en", "ajustes::mesesPrecios", a.mesesPrecios, {sufijo:"meses"})}
           ${UI.texto("Texto al pie de tus documentos", "ajustes::pieDoc", a.pieDoc, {ancho2:true, ph:"Inscrita en el Registro Mercantil de…, nº de REA…"})}
           <div class="fcampo ancho2"><label>Tu logo</label><div class="fcampo-in">${a.logo ? `<img src="${a.logo}" alt="Tu logo" style="max-height:44px;max-width:160px;object-fit:contain;margin-right:10px">` : ""}<input type="file" accept="image/png,image/jpeg,image/svg+xml,image/webp" data-logo class="campo" style="max-width:280px"${soloLectura ? " disabled" : ""}>${a.logo ? `<button class="btn-sec btn-peq" type="button" data-accion="logo-quitar">Quitar</button>` : ""}</div></div></div>`,
         {completo:true, nota:"Salen en los presupuestos, las relaciones valoradas, las actas, las cartas y los informes que imprimes. El logo se reduce a un tamaño pequeño para que el programa siga siendo rápido."});
@@ -2981,6 +3247,118 @@ document.addEventListener("click", e => {
   else if (tipo === "presu") { presuSel = id; ir("presupuestos"); }
   else if (tipo === "compra") { obraSel = id; obraTab = "costes"; ir("obras"); }
 });
+
+/* ===== Pedidos y comparativos: lo que pides antes de comprar, lo que ya tienes comprometido en cada obra y qué oferta conviene ===== */
+let pedTab = "pedidos", pedNuevo = null, pedImprimir = null;
+const pedidoVacio = () => ({fecha:hoy(), obra:obrasActivas()[0]?.id || "", cap:"", tipo:"mat", proveedor:"", desc:"", importe:"", entrega:sumaDias(hoy(), 7)});
+REINICIAR.push(() => { pedTab = "pedidos"; pedNuevo = null; pedImprimir = null; });
+const ESTADOS_PED = [["pedido","Pedido"],["recibido","Recibido, sin factura"],["facturado","Facturado"]];
+
+MOD.pedidos = {
+  render(){
+    pedNuevo ||= pedidoVacio();
+    const tabs = UI.tabs([["pedidos","Pedidos"],["comparativos","Comparativos de ofertas"],["comprometido","Comprometido por obra"]], pedTab, "ped-tab");
+    return UI.cabecera("Pedidos y comparativos", "Pedidos y comparativos", "Lo que has pedido y aún no te han facturado, el coste que ya tienes comprometido en cada obra y la comparación de ofertas antes de comprar o subcontratar.")
+      + tabs + (pedTab === "comparativos" ? this.comparativos() : pedTab === "comprometido" ? this.comprometido() : this.pedidos());
+  },
+  pedidos(){
+    const h = hoy(), pend = D.pedidos.filter(p => p.estado !== "facturado"), tarde = pend.filter(p => p.estado === "pedido" && p.entrega && p.entrega < h), o = obraP(pedNuevo.obra);
+    const ro = soloLectura ? " disabled" : "";
+    const form = `<div class="form-g form-compra">
+      <div class="fcampo"><label>Fecha</label><div class="fcampo-in"><input class="campo" type="date" data-pn="fecha" value="${pedNuevo.fecha}"${ro}></div></div>
+      <div class="fcampo ancho2"><label>Obra</label><div class="fcampo-in"><select class="campo" data-pn="obra"${ro}><option value="">Elige la obra…</option>${opObras(false).map(([v, t]) => `<option value="${v}" ${v === pedNuevo.obra ? "selected" : ""}>${esc(t)}</option>`).join("")}</select></div></div>
+      <div class="fcampo"><label>Capítulo</label><div class="fcampo-in"><select class="campo" data-pn="cap"${ro}><option value="">General de la obra</option>${(o?.capitulos || []).map(c => `<option value="${c.id}" ${c.id === pedNuevo.cap ? "selected" : ""}>${esc(c.nombre)}</option>`).join("")}</select></div></div>
+      <div class="fcampo"><label>Tipo</label><div class="fcampo-in"><select class="campo" data-pn="tipo"${ro}>${TIPOS_COSTE.filter(t => t[0] !== "sub").map(([v, t]) => `<option value="${v}" ${v === pedNuevo.tipo ? "selected" : ""}>${t}</option>`).join("")}</select></div></div>
+      <div class="fcampo ancho2"><label>Proveedor</label><div class="fcampo-in"><select class="campo" data-pn="proveedor"${ro}><option value="">Elige…</option>${opProv("todos").map(([v, t]) => `<option value="${v}" ${v === pedNuevo.proveedor ? "selected" : ""}>${esc(t)}</option>`).join("")}</select></div></div>
+      <div class="fcampo ancho2"><label>Qué pides</label><div class="fcampo-in"><input class="campo" data-pn="desc" value="${esc(pedNuevo.desc)}" placeholder="Hormigón HA-25, 12 m³ para la losa…"${ro}></div></div>
+      <div class="fcampo"><label>Importe sin IVA</label><div class="fcampo-in"><input class="campo dcha num" data-pn="importe" inputmode="decimal" value="${esc(pedNuevo.importe)}"${ro}><span class="sufijo">€</span></div></div>
+      <div class="fcampo"><label>Entrega prevista</label><div class="fcampo-in"><input class="campo" type="date" data-pn="entrega" value="${pedNuevo.entrega}"${ro}></div></div></div>
+      <div class="fila-btns" style="margin-top:14px">${UI.btn("Apuntar pedido", "ped-guardar", {icono:"check"})}</div>`;
+    const xs = [...D.pedidos].sort((a, b) => (a.estado === "facturado") - (b.estado === "facturado") || (a.entrega || "").localeCompare(b.entrega || ""));
+    const filas = xs.slice(0, 60).map(p => { const r = `pedidos:${p.id}`, t = p.estado === "pedido" && p.entrega && p.entrega < h;
+      return [fFecha(p.fecha), `<strong>${esc(corto(p.desc, 46))}</strong><span class="sub">${esc(nombreTipoCoste(p.tipo))}${p.cap ? ` · ${esc(capNombre(obraP(p.obra), p.cap))}` : ""}</span>`, esc(corto(nomObra(p.obra), 30)), esc(nomProv(p.proveedor)),
+        fEur0(num(p.importe)), `${t ? UI.estado("alto", "Tarde") + "<br>" : ""}${fFecha(p.entrega)}`,
+        p.estado === "facturado" ? UI.estado("ok", "Facturado") : UI.sel(`${r}:estado`, p.estado, ESTADOS_PED.filter(e => e[0] !== "facturado"), {clase:"campo campo-tabla", re:true}),
+        `<span class="fila-btns" style="margin:0;flex-wrap:nowrap">${p.estado !== "facturado" ? `<button class="btn-sec btn-peq" type="button" data-accion="ped-factura" data-id="${p.id}">Llegó la factura</button>` : ""}<button class="btn-sec btn-peq" type="button" data-accion="ped-imprimir" data-id="${p.id}" title="Hoja de pedido para el proveedor">${ico("printer")}</button>${UI.quitar("ped-quitar", p.id)}</span>`]; });
+    const resp = !D.pedidos.length ? "Apunta aquí lo que pides antes de que llegue la factura: así sabes cuánto tienes comprometido en cada obra antes de que se convierta en gasto."
+      : `Tienes <strong>${pl(pend.length, "pedido")}</strong> sin facturar por <strong>${fEur0(sum(pend, p => num(p.importe)))}</strong>. ${tarde.length ? `<strong class="t-baja">${pl(tarde.length, "pedido")} ${tarde.length === 1 ? "llega" : "llegan"} tarde</strong>: llama al proveedor antes de que pare la obra.` : "Ninguno llega tarde."}`;
+    return UI.pregunta("¿Qué tengo pedido y todavía sin facturar?", resp)
+      + `<div class="bloques">` + UI.caja("Nuevo pedido", form, {completo:true})
+      + UI.caja("Tus pedidos", UI.tabla([{t:"Fecha"},{t:"Qué"},{t:"Obra"},{t:"Proveedor"},{t:"Importe", num:true},{t:"Entrega"},{t:"Estado"},{t:""}], filas, {vacio:"Sin pedidos."}),
+          {completo:true, nota:"Cuando llegue la factura, pulsa «Llegó la factura»: se apunta en Compras y pagos con su vencimiento y te avisa si viene más cara que el pedido."})
+      + this.hojaPedido() + `</div>`;
+  },
+  hojaPedido(){
+    const p = pedImprimir && porId(D.pedidos, pedImprimir); if (!p) return "";
+    const o = obraP(p.obra), pv = prov(p.proveedor);
+    return `<div class="solo-imp se-imprime-hoja" id="hoja-pedido"><div class="presu">${cabDoc(`Pedido a ${esc(pv?.nombre || "proveedor")}`, `Fecha: ${fFecha(p.fecha)}`)}
+      <p><strong>Obra:</strong> ${esc(o?.nombre || "")}${o?.direccion ? `<br><strong>Entregar en:</strong> ${esc(o.direccion)}` : ""}<br><strong>Entrega:</strong> ${p.entrega ? fFechaLarga(p.entrega) + " de " + p.entrega.slice(0, 4) : "a convenir"}</p>
+      <table class="presu-tabla"><thead><tr><th>Concepto</th><th class="dcha">Importe sin IVA</th></tr></thead><tbody><tr><td>${esc(p.desc)}</td><td class="dcha num">${fEur(num(p.importe))}</td></tr></tbody></table>
+      <p class="presu-nota">Indicad este pedido en el albarán y en la factura. Cualquier cambio de precio o de plazo, confirmadlo antes de servir.</p><div class="firmas"><p>Conforme, el proveedor</p><p>La empresa</p></div>${pieDoc()}</div></div>`;
+  },
+  comparativos(){
+    const cs = [...D.comparativos].sort((a, b) => (a.estado === "adjudicado") - (b.estado === "adjudicado") || b.fecha.localeCompare(a.fecha));
+    const ahorro = sum(D.comparativos.filter(c => c.estado === "adjudicado"), c => { const os = c.ofertas.filter(x => num(x.importe) > 0).map(x => num(x.importe)); const el = porId(c.ofertas, c.elegida); return os.length > 1 && el ? Math.max(...os) - num(el.importe) : 0; });
+    const cajas = cs.map(c => { const r = `comparativos:${c.id}`, o = obraP(c.obra), pres = presupuestadoCap(c.obra, c.cap, c.tipo), validas = c.ofertas.filter(x => num(x.importe) > 0), barata = validas.sort((a, b) => num(a.importe) - num(b.importe))[0];
+      const filas = c.ofertas.map(x => { const q = `${r}:ofertas:${x.id}`, d = isFinite(pres) && pres > 0 ? num(x.importe) - pres : NaN, el = c.elegida === x.id;
+        return [`${UI.sel(`${q}:proveedor`, x.proveedor, opProv(c.tipo === "sub" ? "sub" : "todos"), {clase:"campo campo-tabla", ancho:"200px", vacio:"Elige…"})}${el ? `<br>${UI.estado("ok", "Elegida")}` : x === barata && validas.length > 1 ? `<br>${UI.estado("info", "La más barata")}` : ""}`,
+          UI.numT(`${q}:importe`, x.importe, {ancho:"90px", re:true}), isFinite(d) && num(x.importe) ? `<span class="${d > 0 ? "t-baja" : "t-sube"}">${d > 0 ? "+" : ""}${fEur0(d)}</span>` : "—",
+          UI.txtT(`${q}:plazo`, x.plazo, {ancho:"110px"}), UI.txtT(`${q}:nota`, x.nota, {ancho:"200px"}),
+          `<span class="fila-btns" style="margin:0;flex-wrap:nowrap">${c.estado !== "adjudicado" && x.proveedor && num(x.importe) ? `<button class="btn-sec btn-peq" type="button" data-accion="comp-adjudicar" data-id="${c.id}:${x.id}">Elegir</button>` : ""}${c.estado !== "adjudicado" ? UI.quitar("comp-oferta-quitar", `${c.id}:${x.id}`) : ""}</span>`]; });
+      const resumen = !validas.length ? "Añade las ofertas que te han pasado." : isFinite(pres) && pres > 0
+        ? `Tenías presupuestados <strong>${fEur0(pres)}</strong>. La más barata, ${esc(nomProv(barata.proveedor))}, sale por <strong>${fEur0(num(barata.importe))}</strong>: ${num(barata.importe) <= pres ? `<span class="t-sube">${fEur0(pres - num(barata.importe))} por debajo</span>` : `<span class="t-baja">${fEur0(num(barata.importe) - pres)} por encima de lo presupuestado</span>`}.`
+        : `La más barata es ${esc(nomProv(barata.proveedor))}, con <strong>${fEur0(num(barata.importe))}</strong>. Elige un capítulo para compararla con lo presupuestado.`;
+      return UI.caja(`${esc(c.desc || "Comparativo sin nombre")}`, `<div class="form-g form-obra" style="margin-bottom:12px">${UI.texto("Qué se compra o se contrata", `${r}:desc`, c.desc, {ancho2:true})}
+          <div class="fcampo"><label>Obra</label><div class="fcampo-in">${UI.sel(`${r}:obra`, c.obra, opObras(false), {re:true})}</div></div>
+          <div class="fcampo"><label>Capítulo</label><div class="fcampo-in">${UI.sel(`${r}:cap`, c.cap || "", (o?.capitulos || []).map(k => [k.id, k.nombre]), {vacio:"Sin capítulo", re:true})}</div></div>
+          <div class="fcampo"><label>Es</label><div class="fcampo-in">${UI.sel(`${r}:tipo`, c.tipo, [["mat","Material (se hará un pedido)"],["sub","Subcontrata (se hará un contrato)"],["maq","Alquiler de maquinaria"]], {re:true})}</div></div></div>
+        <p class="caja-frase">${resumen}</p>
+        ${UI.tabla([{t:"Proveedor"},{t:"Oferta sin IVA", num:true},{t:"Frente a lo presupuestado", num:true},{t:"Plazo"},{t:"Notas"},{t:""}], filas, {vacio:"Sin ofertas."})}
+        <div class="fila-btns" style="margin-top:10px">${c.estado !== "adjudicado" ? UI.btn("Añadir oferta", "comp-oferta-nueva", {icono:"plus", sec:true, extra:`data-id="${c.id}"`}) : ""}${UI.btn("Quitar comparativo", "comp-quitar", {sec:true, extra:`data-id="${c.id}"`})}</div>`,
+        {completo:true, derecha:c.estado === "adjudicado" ? UI.estado("ok", `Elegida: ${esc(nomProv(porId(c.ofertas, c.elegida)?.proveedor))}`) : UI.estado("medio", `${pl(validas.length, "oferta")}`)}); }).join("");
+    return UI.pregunta("¿A quién le compro?", !D.comparativos.length ? "Antes de comprar algo grande o de contratar una subcontrata, apunta aquí las ofertas: verás cuál sale mejor y cuánto se separa de lo que presupuestaste." : `Llevas <strong>${pl(D.comparativos.filter(c => c.estado === "adjudicado").length, "compra")}</strong> decididas con comparativo. Frente a la oferta más cara, te has ahorrado <strong>${fEur0(ahorro)}</strong>.`)
+      + `<div class="fila-btns" style="justify-content:flex-start;margin:0 0 14px">${UI.btn("Nuevo comparativo", "comp-nuevo", {icono:"plus"})}</div>`
+      + `<div class="bloques">${cajas || UI.caja("", `<p class="vacio-msg">Sin comparativos todavía.</p>`, {completo:true})}</div>`;
+  },
+  comprometido(){
+    const obs = obrasActivas().map(o => ({o, k:comprometidoObra(o)})).sort((a, b) => b.k.pct - a.k.pct);
+    const filas = obs.map(({o, k}) => [`<a href="#" data-accion="abrir-obra" data-id="${o.id}"><strong>${esc(corto(o.nombre, 40))}</strong></a>`, fEur0(k.previsto), fEur0(k.real), fEur0(k.pedidos), fEur0(k.subs),
+      `<strong>${fEur0(k.total)}</strong> ${UI.barra(k.pct, {mal:k.pct > 1})}`, k.libre >= 0 ? fEur0(k.libre) : `<span class="t-baja">−${fEur0(-k.libre)}</span>`]);
+    const pasadas = obs.filter(x => x.k.pct > 1.02);
+    return UI.pregunta("¿En qué obra ya he comprometido más de lo que presupuesté?", !obs.length ? "Sin obras en marcha." : pasadas.length ? `En <strong>${pasadas.map(x => esc(corto(x.o.nombre, 34))).join(", ")}</strong>: entre lo gastado, lo pedido y lo contratado ya pasas del coste previsto. Lo sabes ahora, no cuando lleguen las facturas.` : "En ninguna: todas tienen margen por comprometer.")
+      + `<div class="bloques">` + UI.caja("Comprometido por obra", UI.tabla([{t:"Obra"},{t:"Coste previsto", num:true},{t:"Gastado", num:true},{t:"Pedidos sin facturar", num:true},{t:"Contratos sin certificar", num:true},{t:"Comprometido"},{t:"Te queda por comprometer", num:true}], filas, {vacio:"Sin obras en marcha."}),
+        {completo:true, nota:"Sin IVA. Comprometido = lo que ya has gastado + lo que has pedido y aún no te han facturado + lo que te queda por certificar de cada subcontrata. Es lo que va a costar la obra seguro, aunque todavía no haya llegado la factura."}) + `</div>`;
+  },
+  acciones:{
+    "ped-tab"(el){ pedTab = el.dataset.v; pintar(); },
+    "ped-guardar"(){ const p = pedNuevo;
+      if (!p.obra || !num(p.importe) || !p.desc.trim()) return avisar("Pon la obra, qué pides y el importe.");
+      D.pedidos.unshift({id:uid(), ...p, desc:p.desc.trim(), importe:num(p.importe), estado:"pedido"}); pedNuevo = {...pedidoVacio(), obra:p.obra, proveedor:p.proveedor}; guardar(); pintar(); },
+    async "ped-factura"(el){ const p = porId(D.pedidos, el.dataset.id);
+      const r = await pedir(`Importe de la factura sin IVA (el pedido era de ${fEur(num(p.importe))}):`, String(p.importe).replace(".", ",")); if (r === null) return;
+      const imp = num(r); if (!imp) return avisar("Pon el importe de la factura.");
+      const c = {id:uid(), fecha:hoy(), obra:p.obra, cap:p.cap || "", tipo:p.tipo || "mat", proveedor:p.proveedor, concepto:p.desc, doc:"", importe:imp, iva:num(prov(p.proveedor)?.iva ?? 21), vence:sumaDias(hoy(), num(prov(p.proveedor)?.diasPago) || 60), pagado:"", pedido:p.id};
+      D.costes.push(c); p.estado = "facturado"; p.coste = c.id; guardar(); pintar();
+      if (imp > num(p.importe) * 1.01) avisar(`Ojo: la factura viene ${fEur(imp - num(p.importe))} más cara que el pedido. Reclámalo al proveedor si no estaba acordado.`); },
+    "ped-imprimir"(el){ pedImprimir = el.dataset.id; pintar(); requestAnimationFrame(() => imprimirSolo("#hoja-pedido")); },
+    async "ped-quitar"(el){ if (!await confirmar("¿Quitar este pedido?")) return; D.pedidos = D.pedidos.filter(p => p.id !== el.dataset.id); guardar(); pintar(); },
+    "comp-nuevo"(){ const o = obrasActivas()[0]; D.comparativos.unshift({id:uid(), obra:o?.id || "", cap:"", tipo:"mat", desc:"", fecha:hoy(), estado:"abierto", elegida:"", ofertas:[{id:uid(), proveedor:"", importe:"", plazo:"", nota:""}, {id:uid(), proveedor:"", importe:"", plazo:"", nota:""}]}); guardar(); pintar(); },
+    "comp-oferta-nueva"(el){ porId(D.comparativos, el.dataset.id).ofertas.push({id:uid(), proveedor:"", importe:"", plazo:"", nota:""}); guardar(); pintar(); },
+    "comp-oferta-quitar"(el){ const [c, x] = el.dataset.id.split(":"), k = porId(D.comparativos, c); k.ofertas = k.ofertas.filter(o => o.id !== x); guardar(); pintar(); },
+    async "comp-quitar"(el){ if (!await confirmar("¿Quitar este comparativo?")) return; D.comparativos = D.comparativos.filter(c => c.id !== el.dataset.id); guardar(); pintar(); },
+    async "comp-adjudicar"(el){ const [cid, xid] = el.dataset.id.split(":"), c = porId(D.comparativos, cid), x = porId(c.ofertas, xid);
+      const que = c.tipo === "sub" ? "Se creará el contrato con esta subcontrata en Subcontratas." : "Se creará el pedido en Pedidos.";
+      if (!await confirmar(`Elegir a ${nomProv(x.proveedor)} por ${fEur0(num(x.importe))}. ${que} ¿Seguimos?`)) return;
+      c.estado = "adjudicado"; c.elegida = x.id;
+      if (c.tipo === "sub") D.subcontratos.unshift({id:uid(), obra:c.obra, proveedor:x.proveedor, trabajo:c.desc, importe:num(x.importe), cap:c.cap || "", retencion:num(D.ajustes.retencion) || 5, rea:"", seguro:"", tc:"", prl:false, nota:`Del comparativo del ${fFecha(c.fecha)}`});
+      else D.pedidos.unshift({id:uid(), fecha:hoy(), obra:c.obra, cap:c.cap || "", tipo:c.tipo === "maq" ? "maq" : "mat", proveedor:x.proveedor, desc:c.desc, importe:num(x.importe), entrega:sumaDias(hoy(), 7), estado:"pedido"});
+      guardar(); pintar(); }
+  }
+};
+document.addEventListener("input", e => { const el = e.target; if (D && el.dataset?.pn && el.type !== "date" && el.tagName !== "SELECT") pedNuevo[el.dataset.pn] = el.value; });
+document.addEventListener("change", e => { const el = e.target; if (!D || !el.dataset?.pn) return; pedNuevo[el.dataset.pn] = el.value;
+  if (el.dataset.pn === "obra") { pedNuevo.cap = ""; pintar(); }
+  if (el.dataset.pn === "proveedor") { const pv = prov(el.value); if (pv && ["mat","maq","otros"].includes(pv.tipo)) { pedNuevo.tipo = pv.tipo; pintar(); } } });
 
 /* ===== Arranque ===== */
 $("#f-reenvio").addEventListener("submit", async e => {

@@ -543,3 +543,9 @@ input.campo-tabla[type=date]{width:138px;padding-right:4px}
 .volver-flot:hover{border-color:var(--tinta)}
 .volver-flot svg{width:16px;height:16px}
 @media print{.volver-barra,.volver-flot{display:none !important}}
+.carga-aus{position:absolute;right:4px;top:1px;font-size:.68rem;font-style:normal;color:var(--gris)}
+.h-sub{font-size:.95rem;margin:4px 0 8px}
+.celda-med{display:inline-flex;flex-direction:column;align-items:flex-end;gap:2px}
+.celda-med .enlace-btn{font-size:.74rem}
+.celda-med .enlace-btn.activo{color:var(--naranja-t);font-weight:700}
+.cuad-aus{display:inline-block;min-width:140px;padding:8px 10px;border-radius:8px;background:repeating-linear-gradient(45deg,#F3EEE6 0 6px,#ECE5DA 6px 12px);color:var(--gris);font-size:.82rem;font-weight:600}

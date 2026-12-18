@@ -99,11 +99,17 @@ function movimientos(dias = 91){
     const meses = Math.max(1, Math.round((deIso(f0) - deIso(h)) / 864e5 / 30));
     for (let i = 1; i <= meses; i++) { const f = sumaDias(sumaDias(h, Math.round(i * 30)), dc); if (f <= fin) M.push({fecha:f, tipo:"previsto", texto:`${corto(o.nombre, 30)} · facturación prevista`, importe:resta / meses * (1 + ivaObra(o) / 100), vencido:false}); }
   });
+  // Pedidos todavía sin factura: se pagarán al plazo de cada proveedor después de la entrega
+  (D.pedidos || []).filter(p => p.estado !== "facturado").forEach(p => { const f = sumaDias(p.entrega && p.entrega > h ? p.entrega : h, num(prov(p.proveedor)?.diasPago) || 60);
+    if (f <= fin) M.push({fecha:f, tipo:"pedido", texto:`${nomProv(p.proveedor)} · pedido: ${corto(p.desc, 34)}`, importe:-num(p.importe) * 1.21, vencido:false}); });
+  // Intereses de las pólizas de crédito, a fin de cada mes
+  const intPol = calcPolizas().interesMes;
   // Nóminas y gastos de estructura cada fin de mes
   for (let m = mesActual(); m <= mesDe(fin); m = mesMas(m, 1)) {
     const f = m + "-" + String(diasDelMes(m)).padStart(2, "0"); if (f < h || f > fin) continue;
     if (nominasMes() > 0) M.push({fecha:f, tipo:"nomina", texto:"Nóminas y Seguridad Social del equipo de obra", importe:-nominasMes(), vencido:false});
     if (estructuraMes() > 0) M.push({fecha:f, tipo:"estructura", texto:"Gastos de estructura", importe:-estructuraMes(), vencido:false});
+    if (intPol > 0) M.push({fecha:f, tipo:"poliza", texto:"Intereses de la póliza de crédito", importe:-intPol, vencido:false});
   }
   return M.filter(x => x.fecha <= fin).sort((a, b) => a.fecha.localeCompare(b.fecha));
 }
@@ -143,7 +149,19 @@ function avisos(){
     else if (p.estado === "enviado" && !p.proxima && p.fecha <= sumaDias(h, -num(D.ajustes.avisoPresu || 10))) A.push(["info", `Presupuesto sin respuesta: ${corto(p.nombre, 40)}`, `Lo enviaste el ${fFecha(p.fecha)}. Llama a ${nomCli(p.cliente)}.`, "presupuestos"]); });
   if (act("postventa")) D.incidencias.filter(i => i.estado === "abierta" && i.fecha <= sumaDias(h, -7)).forEach(i => A.push(["medio", `Incidencia sin resolver: ${corto(i.desc, 40)}`, `En ${corto(nomObra(i.obra), 34)} desde el ${fFecha(i.fecha)}.`, "postventa"]));
   if (act("tesoreria")) { let s = num(aj.saldo), min = s, fmin = null; movimientos(90).forEach(m => { s += m.importe; if (s < min) { min = s; fmin = m.fecha; } });
-    if (String(aj.saldo).trim() !== "" && min < 0) A.push(["alto", "Te vas a quedar sin dinero en el banco", `Con lo previsto, el ${fFecha(fmin)} estarías en ${fEur0(min)}. Adelanta cobros o retrasa pagos.`, "tesoreria"]); }
+    const pz = calcPolizas();
+    if (String(aj.saldo).trim() !== "" && min < -pz.disponible) A.push(["alto", pz.limite ? "Ni con la póliza te llega" : "Te vas a quedar sin dinero en el banco", `Con lo previsto, el ${fFecha(fmin)} estarías en ${fEur0(min)}${pz.limite ? ` y en la póliza solo te quedan ${fEur0(pz.disponible)}` : ""}. Adelanta cobros o retrasa pagos.`, "tesoreria"]);
+    else if (String(aj.saldo).trim() !== "" && min < 0) A.push(["medio", "Vas a tener que tirar de la póliza", `El ${fFecha(fmin)} estarías en ${fEur0(min)}: la póliza lo cubre, pero pagarás intereses.`, "tesoreria"]);
+    pz.vencen.forEach(p => A.push([p.vence < h ? "alto" : "medio", `Póliza de ${p.banco || "crédito"}: ${p.vence < h ? "vencida" : `vence el ${fFecha(p.vence)}`}`, `Tienes dispuestos ${fEur0(num(p.dispuesto))}. Habla con el banco con tiempo para renovarla.`, "tesoreria"])); }
+  /* Fase 2: lo comprometido, los contratos de subcontrata, los pedidos y los precios del banco */
+  if (act("pedidos")) obrasActivas().forEach(o => { const k = comprometidoObra(o);
+    if (k.previsto > 0 && k.total > k.previsto * 1.02) A.push(["alto", `${corto(o.nombre)}: ya tienes comprometido más de lo presupuestado`, `Entre lo gastado, los pedidos y los contratos pendientes son ${fEur0(k.total)}, frente a ${fEur0(k.previsto)} de coste previsto.`, "obras", o.id]); });
+  if (act("pedidos")) D.pedidos.filter(p => p.estado === "pedido" && p.entrega && p.entrega < h).forEach(p => A.push(["medio", `Pedido sin llegar: ${corto(p.desc, 40)}`, `${nomProv(p.proveedor)} tenía que entregarlo el ${fFecha(p.entrega)} en ${corto(nomObra(p.obra), 30)}.`, "pedidos"]));
+  if (act("subcontratas")) D.subcontratos.forEach(s => { const o = obraP(s.obra); if (!o || !ACTIVAS.includes(o.estado) || !s.proveedor) return; const k = calcSub(s);
+    if (k.exceso > 1) A.push(["alto", `${nomProv(s.proveedor)}: ha certificado más de lo contratado`, `${fEur0(k.cert)} frente a ${fEur0(k.contratado)} en ${corto(o.nombre, 30)}. No pagues el exceso sin una ampliación firmada.`, "subcontratas"]);
+    else if (k.contratado > 0 && k.adelanto > Math.max(k.contratado * .1, 500)) A.push(["medio", `${nomProv(s.proveedor)}: certifica por delante de la obra`, `Te ha certificado ${fEur0(k.cert)} y lo hecho en su capítulo vale ${fEur0(k.debido)}: ${fEur0(k.adelanto)} de más.`, "subcontratas"]); });
+  if (act("presupuestos") && D.precios.length) { const v = D.precios.filter(precioViejo).length;
+    if (v) A.push(["info", `${pl(v, "precio")} del banco sin revisar en ${fNum(num(aj.mesesPrecios || 12), 0)} meses`, "Los costes de construcción suben cada año: revísalos antes de presupuestar.", "presupuestos"]); }
   const orden = {alto:0, medio:1, info:2, ok:3};
   return A.map(([nivel, titulo, detalle, modulo, obra]) => ({nivel, titulo, detalle, modulo, obra})).filter(a => !a.modulo || activo(a.modulo) || ["obras"].includes(a.modulo)).sort((a, b) => orden[a.nivel] - orden[b.nivel]);
 }
@@ -205,7 +223,9 @@ function cargaTrabajo(semanas = 12){
   const obreros = D.trabajadores.filter(t => t.activo !== false && t.enObra !== false);
   const medio = obreros.length ? sum(obreros, t => num(t.costeHora)) / obreros.length : 22;
   const util = ch.horasPagadas > 0 ? Math.min(Math.max(ch.pct, .5), .95) : .85, cap = obreros.length * 40 * util;
-  const S = Array.from({length:semanas}, (_, i) => ({ini:sumaDias(lunes, i * 7), contratado:0, probable:0, cap}));
+  const S = Array.from({length:semanas}, (_, i) => { const ini = sumaDias(lunes, i * 7);
+    const fuera = sum(obreros, t => [0,1,2,3,4].filter(d => ausenteEl(t.id, sumaDias(ini, d))).length) * 8 * util;
+    return {ini, contratado:0, probable:0, cap:Math.max(cap - fuera, 0), ausencias:fuera}; });
   const reparte = (horas, desde, hasta, campo) => { const a = Math.max(0, Math.floor((deIso(desde) - deIso(lunes)) / 864e5 / 7)), b = Math.max(a, Math.floor((deIso(hasta) - deIso(lunes)) / 864e5 / 7));
     const n = b - a + 1; for (let i = a; i <= b; i++) if (S[i]) S[i][campo] += horas / n; };
   obrasActivas().forEach(o => { const pend = sum(o.partidas, p => num(p.med) * num(p.mo) * (1 - Math.min(num(p.av), 100) / 100)) / medio; if (pend <= 0) return;
@@ -247,4 +267,51 @@ function riesgoCliente(id){
   const peso = sum(cob, f => tFac(f).total), diasReales = peso > 0 ? sum(cob, f => tFac(f).total * Math.max(0, (deIso(f.cobrado) - deIso(f.fecha)) / 864e5)) / peso : NaN;
   const margen = sum(obs, o => calcObra(o).margenFin), venta = sum(obs, o => calcObra(o).ventaTot);
   return {obras:obs, debe, vencido, sinFacturar, retenido, exposicion:debe + sinFacturar, diasReales, cobros:cob.length, margen, venta, margenPct:venta > 0 ? margen / venta : NaN};
+}
+
+/* ===== Fase 2: contratos de subcontrata, pedidos, mediciones, precios, cuadrante y pólizas ===== */
+/* Contrato de subcontrata: lo contratado (con ampliaciones), lo certificado y lo que debería llevar certificado según el avance de su capítulo */
+function calcSub(s){
+  const lineas = s.lineas || [], porLineas = sum(lineas, l => num(l.med) * num(l.precio));
+  const base = lineas.length ? porLineas : num(s.importe), amp = sum(s.ampliaciones || [], a => num(a.importe)), contratado = base + amp;
+  const cs = D.costes.filter(c => c.obra === s.obra && c.proveedor === s.proveedor && c.tipo === "sub" && (c.sub ? c.sub === s.id : (!s.cap || (c.cap || "") === s.cap)));
+  const cert = sum(cs, c => num(c.importe)), pag = sum(cs.filter(c => c.pagado), c => num(c.importe));
+  const o = obraP(s.obra), ps = o && s.cap ? o.partidas.filter(p => p.cap === s.cap) : [];
+  const subPrev = sum(ps, p => num(p.med) * num(p.sub)), hecho = sum(ps, p => num(p.med) * num(p.sub) * Math.min(num(p.av), 100) / 100);
+  const avance = subPrev > 0 ? hecho / subPrev : NaN, debido = isFinite(avance) ? contratado * avance : NaN;
+  return {cs, base, amp, contratado, cert, pag, pend:Math.max(contratado - cert, 0), exceso:Math.max(cert - contratado, 0), avance, debido,
+    adelanto:isFinite(debido) ? cert - debido : 0, ret:cert * num(s.retencion) / 100, pct:contratado > 0 ? cert / contratado : 0};
+}
+/* Lo que ya tienes comprometido en una obra: gastado + pedidos sin facturar + contratos de subcontrata sin certificar */
+function comprometidoObra(o){
+  const ped = D.pedidos.filter(p => p.obra === o.id && p.estado !== "facturado"), pedidos = sum(ped, p => num(p.importe));
+  const subs = sum(D.subcontratos.filter(s => s.obra === o.id), s => calcSub(s).pend);
+  const c = calcObra(o), total = c.costeReal + pedidos + subs;
+  return {real:c.costeReal, pedidos, subs, total, previsto:c.costePrev, libre:c.costePrev - total, pct:c.costePrev > 0 ? total / c.costePrev : 0, nPed:ped.length};
+}
+/* Presupuesto de un capítulo por naturaleza (para comparar ofertas) */
+function presupuestadoCap(obraId, capId, tipo){
+  const o = obraP(obraId); if (!o || !capId) return NaN;
+  const k = tipo === "sub" ? "sub" : tipo === "maq" ? "maq" : "mat";
+  return sum(o.partidas.filter(p => p.cap === capId), p => num(p.med) * num(p[k]));
+}
+/* Mediciones detalladas: unidades × largo × ancho × alto (los vacíos cuentan como 1) */
+const parcialMed = x => (x.uds === "" || x.uds == null ? 1 : num(x.uds)) * (num(x.l) || 1) * (num(x.a) || 1) * (num(x.h) || 1) * ((x.l === "" || x.l == null) && (x.a === "" || x.a == null) && (x.h === "" || x.h == null) && (x.uds === "" || x.uds == null) ? 0 : 1);
+const totalMed = l => Math.round(sum(l.mediciones || [], parcialMed) * 100) / 100;
+/* Precios del banco sin revisar */
+const precioViejo = x => !x.rev || x.rev < sumaDias(hoy(), -Math.round(num(D.ajustes.mesesPrecios || 12) * 30.4));
+/* Ausencias: ¿está fuera ese día? */
+const ausenteEl = (t, f) => D.ausencias.find(a => a.trabajador === t && f >= a.desde && f <= (a.hasta || a.desde));
+/* Cuadrante por semanas: la semana empieza el lunes */
+function semanaCuad(lunes){
+  const sm = D.semanas[lunes]; if (sm) return sm;
+  if (lunes === lunesDe(hoy()) && Object.keys(D.cuadrante || {}).length) return D.cuadrante;   // cuadrante antiguo (una sola semana)
+  return {};
+}
+/* Pólizas de crédito: lo disponible y lo que cuestan */
+function calcPolizas(){
+  const ps = D.polizas || [];
+  const limite = sum(ps, p => num(p.limite)), dispuesto = sum(ps, p => num(p.dispuesto));
+  return {ps, limite, dispuesto, disponible:Math.max(limite - dispuesto, 0), interesMes:sum(ps, p => num(p.dispuesto) * num(p.interes) / 100 / 12),
+    vencen:ps.filter(p => p.vence && p.vence <= sumaDias(hoy(), 60))};
 }

@@ -1,6 +1,8 @@
 /* ===== Presupuestos y banco de precios ===== */
-let presuSel = null, presuVista = "lista", presuCap = "";
-REINICIAR.push(() => { presuSel = null; presuVista = "lista"; presuCap = ""; });
+let presuSel = null, presuVista = "lista", presuCap = "", bancoFiltro = "todos", subida_ = {filtro:"", mo:"", mat:"", maq:"", sub:"", borradores:true};
+document.addEventListener("input", e => { const el = e.target; if (el.dataset?.subida && el.type !== "checkbox") subida_[el.dataset.subida] = el.value; });
+document.addEventListener("change", e => { const el = e.target; if (el.dataset?.subida) subida_[el.dataset.subida] = el.type === "checkbox" ? el.checked : el.value; });
+REINICIAR.push(() => { presuSel = null; presuVista = "lista"; presuCap = ""; bancoFiltro = "todos"; });
 MOD.presupuestos = {
   render(){
     const p = presuSel && porId(D.presupuestos, presuSel);
@@ -29,18 +31,29 @@ MOD.presupuestos = {
       + (filasO.length ? UI.caja("¿De dónde vienen los presupuestos que cierras?", UI.tabla([{t:"Origen"},{t:"Presupuestos", num:true},{t:"Cierras", num:true},{t:"Contratado", num:true}], filasO), {completo:true, nota:"Último año. Te dice dónde merece la pena invertir: arquitectos, administradores, web, clientes que repiten… Los orígenes los cambias en Ajustes → Listas y campos."}) : "") + `</div>`;
   },
   banco(){
-    const filas = D.precios.map(x => { const r = `precios:${x.id}`, c = num(x.mo) + num(x.mat) + num(x.maq) + num(x.sub);
-      return [`<input class="campo campo-tabla" style="width:80px" data-b="${r}:codigo" data-t="txt" value="${esc(x.codigo)}">`, UI.txtT(`${r}:desc`, x.desc, {ancho:"260px"}), `<input class="campo campo-tabla" style="width:50px" data-b="${r}:ud" data-t="txt" value="${esc(x.ud)}">`,
-        UI.numT(`${r}:mo`, x.mo, {ancho:"70px", re:true}), UI.numT(`${r}:mat`, x.mat, {ancho:"70px", re:true}), UI.numT(`${r}:maq`, x.maq, {ancho:"64px", re:true}), UI.numT(`${r}:sub`, x.sub, {ancho:"70px", re:true}), fEur(c), UI.quitar("precio-quitar", x.id)]; });
-    return `<div class="bloques">` + UI.caja("Tu banco de precios", UI.tabla([{t:"Código"},{t:"Descripción"},{t:"Ud."},{t:"Mano de obra", num:true},{t:"Material", num:true},{t:"Máquinas", num:true},{t:"Subcontrata", num:true},{t:"Coste", num:true},{t:""}], filas, {vacio:"Sin precios todavía."})
-      + `<div class="fila-btns" style="margin-top:12px">${UI.btn("Añadir precio", "precio-nuevo", {icono:"plus", sec:true})}</div>`, {completo:true, nota:"Tus costes por unidad, sin IVA. Al hacer un presupuesto los añades con un clic y el precio de venta sale con tus porcentajes. Revísalos cuando suban los materiales o los sueldos."}) + `</div>`;
+    const h = hoy(), viejos = D.precios.filter(precioViejo), meses = num(D.ajustes.mesesPrecios || 12);
+    const xs = bancoFiltro === "viejos" ? viejos : D.precios;
+    const filas = xs.map(x => { const r = `precios:${x.id}`, c = num(x.mo) + num(x.mat) + num(x.maq) + num(x.sub), v = precioViejo(x);
+      return [`<input class="campo campo-tabla" style="width:80px" data-b="${r}:codigo" data-t="txt" value="${esc(x.codigo)}">`, UI.txtT(`${r}:desc`, x.desc, {ancho:"190px"}), `<input class="campo campo-tabla" style="width:50px" data-b="${r}:ud" data-t="txt" value="${esc(x.ud)}">`,
+        UI.numT(`${r}:mo`, x.mo, {ancho:"70px", re:true}), UI.numT(`${r}:mat`, x.mat, {ancho:"70px", re:true}), UI.numT(`${r}:maq`, x.maq, {ancho:"64px", re:true}), UI.numT(`${r}:sub`, x.sub, {ancho:"70px", re:true}), fEur(c),
+        `${v ? UI.estado("medio", x.rev ? `${Math.round((deIso(h) - deIso(x.rev)) / 864e5 / 30.4)} meses` : "Sin fecha") : UI.estado("ok", fFecha(x.rev))}${v ? `<br><button class="enlace-btn" type="button" data-accion="precio-revisado" data-id="${x.id}">Revisado hoy</button>` : ""}`, UI.quitar("precio-quitar", x.id)]; });
+    const subida = `<div class="form-g form-compra">
+        <div class="fcampo ancho2"><label>Solo los precios que contengan</label><div class="fcampo-in"><input class="campo" data-subida="filtro" value="${esc(subida_.filtro)}" placeholder="Código o palabra: ALI, alicatado… (vacío: todos)"></div></div>
+        ${[["mo","Mano de obra"],["mat","Material"],["maq","Máquinas"],["sub","Subcontrata"]].map(([k, t]) => `<div class="fcampo"><label>${t}</label><div class="fcampo-in"><input class="campo dcha num" data-subida="${k}" inputmode="decimal" value="${esc(subida_[k])}" placeholder="0"><span class="sufijo">%</span></div></div>`).join("")}
+        <div class="fcampo ancho2"><label>&nbsp;</label><div class="fcampo-in"><label class="chk" style="min-height:42px"><input type="checkbox" data-subida="borradores" ${subida_.borradores ? "checked" : ""}> Cambiar también las partidas con el mismo código en los presupuestos en borrador</label></div></div></div>
+      <div class="fila-btns" style="margin-top:12px">${UI.btn("Aplicar la subida", "precios-subir", {icono:"check"})}</div>`;
+    return UI.pregunta("¿Estoy presupuestando con precios del año pasado?", !D.precios.length ? "Cuando tengas precios en tu banco, aquí verás cuáles llevan tiempo sin revisar." : viejos.length ? `<strong>${pl(viejos.length, "precio")}</strong> de ${D.precios.length} llevan más de ${fNum(meses, 0)} meses sin revisar. Los costes directos de construcción subieron un 5,46 % en 2025 según el índice ACR: con un precio antiguo, presupuestas perdiendo dinero sin saberlo.` : `Todos tus precios están revisados en los últimos ${fNum(meses, 0)} meses.`)
+      + `<div class="bloques">` + UI.caja("Subir precios en bloque", subida, {completo:true, nota:"Pon el porcentaje de cada parte del coste que quieras subir (o bajar, en negativo). Los precios cambiados quedan como revisados hoy. Los presupuestos enviados no se tocan."})
+      + UI.caja("Tu banco de precios", `<div class="fila-btns" style="justify-content:flex-start;margin:0 0 10px">${UI.tabs([["todos",`Todos (${D.precios.length})`],["viejos",`Sin revisar (${viejos.length})`]], bancoFiltro, "banco-filtro").replace('class="subnav"', 'class="subnav" style="margin:0"')}</div>`
+        + UI.tabla([{t:"Código"},{t:"Descripción"},{t:"Ud."},{t:"Mano de obra", num:true},{t:"Material", num:true},{t:"Máquinas", num:true},{t:"Subcontrata", num:true},{t:"Coste", num:true},{t:"Revisado"},{t:""}], filas, {vacio:bancoFiltro === "viejos" ? "Ningún precio sin revisar." : "Sin precios todavía."})
+        + `<div class="fila-btns" style="margin-top:12px">${UI.btn("Añadir precio", "precio-nuevo", {icono:"plus", sec:true})}</div>`, {completo:true, nota:`Tus costes por unidad, sin IVA. Al hacer un presupuesto los añades con un clic y el precio de venta sale con tus porcentajes. Te avisamos de los que llevan más de ${fNum(meses, 0)} meses sin revisar (lo cambias en Ajustes).`}) + `</div>`;
   },
   editor(p){
     const c = calcPresu(p), r = `presupuestos:${p.id}`, caps = [...new Set(p.lineas.map(l => l.cap))], ro = soloLectura ? " disabled" : "", obj = num(D.ajustes.objetivoMargen) / 100;
     const filasCap = caps.map(cap => { const ls = p.lineas.filter(l => l.cap === cap), imp = sum(ls, l => num(l.med) * precioUnit(p, l));
       return `<tbody><tr class="fila-cap"><td colspan="5"><strong>${esc(cap)}</strong></td><td class="dcha num"><strong>${fEur0(imp)}</strong></td><td colspan="6"></td></tr>${ls.map(l => { const q = `${r}:lineas:${l.id}`, cu = num(l.mo) + num(l.mat) + num(l.maq) + num(l.sub);
         return `<tr><td><input class="campo campo-tabla" style="width:84px" data-b="${q}:codigo" data-t="txt" value="${esc(l.codigo)}"${ro}></td><td>${UI.txtT(`${q}:desc`, l.desc, {ancho:"190px"})}</td><td><input class="campo campo-tabla" style="width:46px" data-b="${q}:ud" data-t="txt" value="${esc(l.ud)}"${ro}></td>
-          <td class="dcha">${UI.numT(`${q}:med`, l.med, {ancho:"70px", re:true})}</td><td class="dcha num"><strong>${fEur(precioUnit(p, l))}</strong></td><td class="dcha num">${fEur0(num(l.med) * precioUnit(p, l))}</td><td class="dcha col-coste">${UI.numT(`${q}:mo`, l.mo, {ancho:"64px", re:true})}</td><td class="dcha">${UI.numT(`${q}:mat`, l.mat, {ancho:"64px", re:true})}</td><td class="dcha">${UI.numT(`${q}:maq`, l.maq, {ancho:"58px", re:true})}</td><td class="dcha">${UI.numT(`${q}:sub`, l.sub, {ancho:"64px", re:true})}</td>
+          <td class="dcha">${celdaMed("presupuestos", p.id, l, q, "70px")}</td><td class="dcha num"><strong>${fEur(precioUnit(p, l))}</strong></td><td class="dcha num">${fEur0(num(l.med) * precioUnit(p, l))}</td><td class="dcha col-coste">${UI.numT(`${q}:mo`, l.mo, {ancho:"64px", re:true})}</td><td class="dcha">${UI.numT(`${q}:mat`, l.mat, {ancho:"64px", re:true})}</td><td class="dcha">${UI.numT(`${q}:maq`, l.maq, {ancho:"58px", re:true})}</td><td class="dcha">${UI.numT(`${q}:sub`, l.sub, {ancho:"64px", re:true})}</td>
           <td class="dcha num">${fEur(cu)}</td>
           <td><span class="fila-btns">${l.codigo || l.desc ? `<button class="btn-sec btn-peq" type="button" data-accion="linea-banco" data-id="${l.id}" title="Guardar en tu banco de precios">${ico("copy")}</button>` : ""}${UI.quitar("linea-quitar", l.id)}</span></td></tr>`; }).join("")}</tbody>`; }).join("");
     const opCaps = [...new Set([...caps, ...lista("capitulos")])].map(n => `<option ${n === (presuCap || caps[0]) ? "selected" : ""}>${esc(n)}</option>`).join("");
@@ -82,6 +95,7 @@ MOD.presupuestos = {
           <div class="fila-btns" style="margin-top:12px"><select class="campo" data-ui="presu-cap" aria-label="Capítulo">${opCaps}</select>${UI.btn("Partida nueva", "linea-nueva", {icono:"plus", sec:true})}
           <select class="campo" data-ui="presu-banco" aria-label="Añadir desde el banco de precios"><option value="">Añadir desde tu banco de precios…</option>${D.precios.map(x => `<option value="${x.id}">${esc(x.codigo)} · ${esc(corto(x.desc, 50))}</option>`).join("")}</select></div>`,
           {completo:true, nota:"Costes por unidad, sin IVA. El precio de cada partida sale del coste más tus porcentajes de indirectos, gastos generales y beneficio."})
+      + editorMed("presupuestos", p.id)
       + UI.caja("Lo que vas a ganar", resumen)
       + UI.caja("Presupuesto para el cliente", imprimible + `<div class="fila-btns" style="margin-top:12px">${UI.btn("Imprimir o guardar en PDF", "presu-imprimir", {icono:"printer"})}</div>`, {nota:"Lo que ve el cliente: sin tus costes ni tus márgenes."})
       + `</div>`;
@@ -99,7 +113,7 @@ MOD.presupuestos = {
     "linea-nueva"(){ const p = porId(D.presupuestos, presuSel); p.lineas.push({id:uid(), cap:presuCap || [...new Set(p.lineas.map(l => l.cap))][0] || lista("capitulos")[0], codigo:"", desc:"", ud:"ud", med:1, mo:"", mat:"", maq:"", sub:""}); guardar(); pintar(); },
     "linea-quitar"(el){ const p = porId(D.presupuestos, presuSel); p.lineas = p.lineas.filter(l => l.id !== el.dataset.id); guardar(); pintar(); },
     "linea-banco"(el){ const p = porId(D.presupuestos, presuSel), l = porId(p.lineas, el.dataset.id), ya = D.precios.find(x => x.codigo && x.codigo === l.codigo);
-      const x = ya || {id:uid()}; Object.assign(x, {codigo:l.codigo, desc:l.desc, ud:l.ud, mo:l.mo, mat:l.mat, maq:l.maq, sub:l.sub}); if (!ya) D.precios.push(x); guardar(); avisar(ya ? "Precio actualizado en tu banco." : "Guardado en tu banco de precios."); },
+      const x = ya || {id:uid()}; Object.assign(x, {codigo:l.codigo, desc:l.desc, ud:l.ud, mo:l.mo, mat:l.mat, maq:l.maq, sub:l.sub, rev:hoy()}); if (!ya) D.precios.push(x); guardar(); avisar(ya ? "Precio actualizado en tu banco." : "Guardado en tu banco de precios."); },
     "presu-imprimir"(){ imprimirSolo("#presu-cliente"); },
     "presu-obra"(){
       const p = porId(D.presupuestos, presuSel), caps = {}, n = D.obras.length + 1;
@@ -109,12 +123,24 @@ MOD.presupuestos = {
         o.partidas.push({id:uid(), cap:caps[l.cap].id, codigo:l.codigo, desc:l.desc, ud:l.ud, med:num(l.med), pv:Math.round(precioUnit(p, l) * 100) / 100, mo:num(l.mo), mat:num(l.mat), maq:num(l.maq), sub:num(l.sub), av:0}); });
       D.obras.push(o); p.obra = o.id; guardar(); obraSel = o.id; obraTab = "datos"; ir("obras");
     },
-    "precio-nuevo"(){ D.precios.push({id:uid(), codigo:"", desc:"", ud:"ud", mo:"", mat:"", maq:"", sub:""}); guardar(); pintar(); },
+    "precio-nuevo"(){ D.precios.push({id:uid(), codigo:"", desc:"", ud:"ud", mo:"", mat:"", maq:"", sub:"", rev:hoy()}); bancoFiltro = "todos"; guardar(); pintar(); },
+    "banco-filtro"(el){ bancoFiltro = el.dataset.v; pintar(); },
+    "precio-revisado"(el){ porId(D.precios, el.dataset.id).rev = hoy(); guardar(); pintar(); },
+    async "precios-subir"(){ const k = {mo:num(subida_.mo), mat:num(subida_.mat), maq:num(subida_.maq), sub:num(subida_.sub)}, f = subida_.filtro.trim().toLowerCase();
+      if (!k.mo && !k.mat && !k.maq && !k.sub) return avisar("Pon el porcentaje que quieres subir en alguna parte del coste.");
+      const xs = D.precios.filter(x => !f || `${x.codigo} ${x.desc}`.toLowerCase().includes(f)); if (!xs.length) return avisar("Ningún precio coincide con lo que has escrito.");
+      const cods = new Set(xs.map(x => x.codigo).filter(Boolean)), lineas = subida_.borradores ? D.presupuestos.filter(p => p.estado === "borrador").flatMap(p => p.lineas.filter(l => l.codigo && cods.has(l.codigo))) : [];
+      const txt = ["mo","mat","maq","sub"].filter(x => k[x]).map(x => `${({mo:"mano de obra", mat:"material", maq:"máquinas", sub:"subcontrata"})[x]} ${k[x] > 0 ? "+" : ""}${fNum(k[x], 1)} %`).join(", ");
+      if (!await confirmar(`Se cambiarán ${pl(xs.length, "precio")} del banco${lineas.length ? ` y ${pl(lineas.length, "partida")} de presupuestos en borrador` : ""}: ${txt}. ¿Seguimos?`)) return;
+      const r2 = v => Math.round(v * 100) / 100, aplica = o => ["mo","mat","maq","sub"].forEach(x => { if (k[x] && num(o[x])) o[x] = r2(num(o[x]) * (1 + k[x] / 100)); });
+      xs.forEach(x => { aplica(x); x.rev = hoy(); }); lineas.forEach(aplica);
+      subida_ = {...subida_, mo:"", mat:"", maq:"", sub:""}; guardar(); pintar(); avisar(`Hecho: ${pl(xs.length, "precio")} actualizados${lineas.length ? ` y ${pl(lineas.length, "partida")} en borradores` : ""}.`); },
     "precio-quitar"(el){ D.precios = D.precios.filter(x => x.id !== el.dataset.id); guardar(); pintar(); }
   },
   ui(el){
     if (el.dataset.ui === "presu-cap") presuCap = el.value;
     if (el.dataset.ui === "presu-banco" && el.value) { const p = porId(D.presupuestos, presuSel), x = porId(D.precios, el.value);
-      p.lineas.push({id:uid(), cap:presuCap || [...new Set(p.lineas.map(l => l.cap))][0] || lista("capitulos")[0], codigo:x.codigo, desc:x.desc, ud:x.ud, med:1, mo:x.mo, mat:x.mat, maq:x.maq, sub:x.sub}); guardar(); pintar(); }
+      p.lineas.push({id:uid(), cap:presuCap || [...new Set(p.lineas.map(l => l.cap))][0] || lista("capitulos")[0], codigo:x.codigo, desc:x.desc, ud:x.ud, med:1, mo:x.mo, mat:x.mat, maq:x.maq, sub:x.sub}); guardar(); pintar();
+      if (precioViejo(x)) avisar(`Ojo: el precio de «${x.desc}» ${x.rev ? `es del ${fFecha(x.rev)}` : "no tiene fecha de revisión"}. Revisa que sigue valiendo antes de enviar el presupuesto.`); }
   }
 };

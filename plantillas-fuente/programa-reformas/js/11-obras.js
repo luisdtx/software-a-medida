@@ -53,6 +53,10 @@ MOD.obras = {
           <div><dt>Facturado y pendiente de cobro (con IVA)</dt><dd class="num"><strong>${fEur0(c.pendienteCobro)}</strong></dd></div>
           <div><dt>Retenciones de garantía</dt><dd class="num">${fEur0(c.retPend)}</dd></div></dl>`; })(),
           {nota:"Sin IVA. Si la obra va en negativo, la estás pagando con tu dinero o con tu póliza: factura lo hecho, pide un anticipo o ajusta los hitos de cobro."})
+      + (activo("pedidos") ? (() => { const k = comprometidoObra(o); return UI.caja("Lo que ya tienes comprometido", `<p class="caja-frase">${k.total > k.previsto * 1.02 ? `<span class="t-baja">Ya tienes comprometidos <strong>${fEur0(k.total)}</strong>, ${fEur0(k.total - k.previsto)} más que el coste previsto.</span>` : `Tienes comprometido el <strong>${fPct(k.pct, 0)}</strong> del coste previsto: te quedan <strong>${fEur0(k.libre)}</strong> por comprometer.`}</p>
+          <dl class="resumen-g"><div><dt>Gastado</dt><dd class="num">${fEur0(k.real)}</dd></div><div><dt>Pedidos sin facturar (${k.nPed})</dt><dd class="num">${fEur0(k.pedidos)}</dd></div><div><dt>Subcontratas por certificar</dt><dd class="num">${fEur0(k.subs)}</dd></div>
+          <div><dt><strong>Comprometido</strong></dt><dd class="num"><strong>${fEur0(k.total)}</strong></dd></div><div><dt>Coste previsto de la obra</dt><dd class="num">${fEur0(k.previsto)}</dd></div></dl>`,
+          {derecha:`<a href="#" data-ir="pedidos">Ver pedidos</a>`, nota:"Lo comprometido es lo que la obra va a costar seguro aunque aún no haya llegado la factura."}); })() : "")
       + `</div>`;
   },
   partidas(o, c){
@@ -61,7 +65,7 @@ MOD.obras = {
       const filas = ps.map(p => { const cu = num(p.mo) + num(p.mat) + num(p.maq) + num(p.sub), r = `obras:${o.id}:partidas:${p.id}`;
         return `<tr><td><input class="campo campo-tabla" style="width:64px" data-b="${r}:codigo" data-t="txt" value="${esc(p.codigo)}"${ro}></td>
           <td>${UI.txtT(`${r}:desc`, p.desc, {ancho:"220px"})}</td><td><input class="campo campo-tabla" style="width:48px" data-b="${r}:ud" data-t="txt" value="${esc(p.ud)}"${ro}></td>
-          <td class="dcha">${UI.numT(`${r}:med`, p.med, {ancho:"74px", re:true})}</td><td class="dcha">${UI.numT(`${r}:pv`, p.pv, {ancho:"80px", re:true})}</td>
+          <td class="dcha">${celdaMed("obras", o.id, p, r, "74px")}</td><td class="dcha">${UI.numT(`${r}:pv`, p.pv, {ancho:"80px", re:true})}</td>
           <td class="dcha num">${fEur0(num(p.med) * num(p.pv))}</td>
           <td class="dcha"><span class="av-in">${UI.numT(`${r}:av`, p.av, {ancho:"56px", re:true})}<span>%</span></span></td>
           <td class="dcha col-coste">${UI.numT(`${r}:mo`, p.mo, {ancho:"66px", re:true})}</td><td class="dcha">${UI.numT(`${r}:mat`, p.mat, {ancho:"66px", re:true})}</td>
@@ -75,7 +79,7 @@ MOD.obras = {
         <tfoot><tr><td colspan="5"><strong>Total presupuesto (sin extras)</strong></td><td class="dcha num"><strong>${fEur0(c.venta)}</strong></td><td class="dcha num"><strong>${fPct(c.avance, 0)}</strong></td><td colspan="6"></td></tr></tfoot></table></div>
         <div class="fila-btns" style="margin-top:12px"><select class="campo" style="max-width:320px" data-ui="cap-nuevo"><option value="">Añadir capítulo…</option>${lista("capitulos").filter(n => !o.capitulos.some(c => c.nombre === n)).map(n => `<option>${esc(n)}</option>`).join("")}<option value="__otro">Otro nombre…</option></select>
         <button class="btn-sec" type="button" data-accion="avance-guardar">${ico("check")}Guardar el avance de hoy</button></div>`,
-      {completo:true, nota:"Precio y costes son por unidad (sin IVA). «Hecho» es el porcentaje ejecutado de cada partida: actualízalo cada semana o cada certificación y el programa calcula lo que debería haber costado. Las partidas importadas de Presto o Arquímedes traen su coste descompuesto."}) + historialAvance(o) + `</div>`;
+      {completo:true, nota:"Precio y costes son por unidad (sin IVA). «Hecho» es el porcentaje ejecutado de cada partida: actualízalo cada semana o cada certificación y el programa calcula lo que debería haber costado. Las partidas importadas de Presto o Arquímedes traen su coste descompuesto."}) + editorMed("obras", o.id) + historialAvance(o) + `</div>`;
   },
   costes(o, c){
     const ps = D.partes.filter(p => p.obra === o.id), porT = {};

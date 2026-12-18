@@ -19,9 +19,11 @@ const CAPITULOS_BASE = ["Actuaciones previas y demoliciones","Movimiento de tier
 const MODULOS = [
   ["obras","Obras","El corazón: presupuesto frente a coste real, avance, extras y cobros de cada obra."],
   ["presupuestos","Presupuestos y banco de precios","Presupuestos por capítulos con su coste descompuesto, importación desde Presto o Arquímedes (BC3)."],
+  ["mediciones","Mediciones detalladas","Medir cada partida por líneas (unidades × largo × ancho × alto) en presupuestos y obras."],
   ["planificacion","Planificación","Fases de cada obra en el calendario y quién va a qué obra cada semana."],
   ["partes","Partes de horas","Las horas de cada trabajador, imputadas a su obra y a su capítulo."],
   ["compras","Compras y pagos","Albaranes y facturas de proveedores cargados a cada obra, y lo que tienes que pagar."],
+  ["pedidos","Pedidos y comparativos","Pedidos a proveedores, coste comprometido de cada obra y comparativo de ofertas antes de comprar o subcontratar."],
   ["subcontratas","Subcontratas","Contratos, lo certificado, lo pagado, retenciones y su documentación."],
   ["maquinaria","Maquinaria y vehículos","Coste de tus máquinas en cada obra, ITV, revisiones y seguros."],
   ["certificaciones","Certificaciones y cobros","Hitos y certificaciones, retenciones de garantía y lo que te deben."],
@@ -33,14 +35,14 @@ const MODULOS = [
   ["conectar","Importar datos","Presupuestos de Presto o Arquímedes (BC3) y tablas de Excel."]
 ];
 const PERFILES = {
-  pequena:{nombre:"Autónomo o empresa pequeña de reformas", quitar:["subcontratas","maquinaria","planificacion","prl","conectar"]},
-  mediana:{nombre:"Empresa mediana (de 500.000 € a 2 millones)", quitar:[]},
+  pequena:{nombre:"Autónomo o empresa pequeña de reformas", quitar:["subcontratas","maquinaria","planificacion","prl","conectar","pedidos","mediciones"]},
+  mediana:{nombre:"Empresa mediana (de 500.000 € a 2 millones)", quitar:["pedidos","mediciones"]},
   constructora:{nombre:"Constructora (obra nueva y obra pública)", quitar:[]}
 };
 
 function ajustesBase(){
   return {negocio:"", tamano:"mediana", modulos:{}, ci:3, gg:13, bi:6, iva:21, retencion:5, objetivoMargen:15, avisoDesvio:5, diasCobro:30,
-    saldo:"", horasMes:160, avisoSinFacturar:10000, avisoPresu:10, cif:"", direccion:"", telefono:"", email:"", logo:"", pieDoc:"",
+    saldo:"", horasMes:160, avisoSinFacturar:10000, avisoPresu:10, mesesPrecios:12, cif:"", direccion:"", telefono:"", email:"", logo:"", pieDoc:"",
     panel:["cartera","margen","deben","banco30","financias","costeHora","carga","facturarMes"]};
 }
 /* Listas que cada cliente adapta a su manera (Ajustes → Listas y campos) */
@@ -60,7 +62,7 @@ function vacio(){
       {id:uid(), nombre:"Concierto con el servicio de prevención", vence:"", nota:""},
       {id:uid(), nombre:"Certificado de estar al corriente con Hacienda", vence:"", nota:""},
       {id:uid(), nombre:"Certificado de estar al corriente con la Seguridad Social", vence:"", nota:""}],
-    cuadrante:{}, repasos:[], listas:listasBase(), campos:{obras:[], clientes:[], presupuestos:[]}};
+    cuadrante:{}, semanas:{}, ausencias:[], pedidos:[], comparativos:[], polizas:[], repasos:[], listas:listasBase(), campos:{obras:[], clientes:[], presupuestos:[]}};
 }
 function normalizar(d){
   if (!d || typeof d !== "object" || !Array.isArray(d.obras)) return null;
@@ -208,6 +210,13 @@ function ejemplo(){
   const S = (obra, proveedor, trabajo, importe, rea, seguro, tc, prl) => ({id:uid(), obra:OB(obra), proveedor:PV(proveedor), trabajo, importe, retencion:5, rea:en(rea), seguro:en(seguro), tc:mesMas(mesActual(), tc), prl, nota:""});
   const subcontratos = [S(3,"Cubiertas","Desmontaje de fibrocemento y nueva cubierta de panel",95700,20,200,-1,true), S(3,"Instalaciones","Fontanería, ACS y electricidad de vestuarios",53300,400,-6,-1,true),
     S(2,"Pinturas","Pintura de fachada al silicato",9890,300,150,-2,false), S(1,"Instalaciones","Climatización por conductos",9300,400,-6,-1,true), S(0,"Carpintería","Puertas interiores",2170,500,260,-1,true)];
+  /* Capítulo de la obra al que va cada contrato (para comparar lo que certifica con lo que lleva hecho la obra) */
+  const CAPN = (i, n) => obras[i].capitulos.find(c => c.nombre === n)?.id || "";
+  [[0,3,"Cubiertas"],[2,2,"Pintura"],[3,1,"Climatización"],[4,0,"Carpintería"]].forEach(([k, i, n]) => { subcontratos[k].cap = CAPN(i, n); });
+  subcontratos[0].ampliaciones = [{id:uid(), desc:"Refuerzo de correas en el faldón norte", importe:3800, fecha:hace(20)}];
+  subcontratos[2].lineas = [{id:uid(), desc:"Pintura al silicato en fachada", ud:"m²", med:860, precio:11.5}];
+  /* La climatización del local certifica por delante de lo que lleva hecho */
+  costes.push({id:uid(), fecha:hace(4), obra:OB(1), cap:subcontratos[3].cap, tipo:"sub", proveedor:subcontratos[3].proveedor, sub:subcontratos[3].id, concepto:"Certificación 2: climatización por conductos", doc:"CERT-2", importe:3100, iva:0, vence:en(56), pagado:""});
 
   /* Extras (trabajos fuera de presupuesto) */
   const extras = [
@@ -289,9 +298,33 @@ function ejemplo(){
     R(5,"Silicona de la bañera","David Ruiz","hecho",38), R(5,"Cambiar embellecedor del grifo","Sergio Marco","hecho",37)];
   obras[5].recepcion = obras[5].finReal;
 
-  /* Cuadrante de esta semana (quién va a qué obra) */
-  const cuadrante = {};
+  /* Cuadrante: quién va a qué obra esta semana y las tres siguientes */
+  const cuadrante = {}, semanas = {}, lunes0 = sumaDias(h, -diaSem(h));
   obras.filter(o => o.estado === "curso").forEach(o => o.equipo.forEach(t => { if (!cuadrante[t]) cuadrante[t] = [0,1,2,3,4].map(() => o.id); }));
+  [0,1,2,3].forEach(k => { const sm = {}; Object.entries(cuadrante).forEach(([t, ds]) => { sm[t] = [...ds]; }); semanas[sumaDias(lunes0, k * 7)] = sm; });
+  /* Vacaciones y bajas */
+  const ausencias = [{id:uid(), trabajador:trab[4].id, tipo:"Vacaciones", desde:sumaDias(lunes0, 7), hasta:sumaDias(lunes0, 11), nota:""},
+    {id:uid(), trabajador:trab[6].id, tipo:"Baja", desde:hace(2), hasta:en(5), nota:"Esguince"}];
+  Object.entries(semanas).forEach(([l, sm]) => ausencias.forEach(a => { if (!sm[a.trabajador]) return; [0,1,2,3,4].forEach(i => { const d = sumaDias(l, i); if (d >= a.desde && d <= a.hasta) sm[a.trabajador][i] = ""; }); }));
+
+  /* Pedidos a proveedores pendientes de facturar y comparativo de ofertas */
+  const CAPO = (i, n) => obras[i].capitulos.find(c => c.nombre === n)?.id || "";
+  const PD = (dias, obra, cap, tipo, proveedor, desc, importe, entrega, estado) => ({id:uid(), fecha:hace(dias), obra:OB(obra), cap:CAPO(obra, cap), tipo, proveedor:PV(proveedor), desc, importe, entrega:en(entrega), estado});
+  const pedidos = [PD(6,4,"Cimentación y estructura","mat","Hormigones","Hormigón HA-25 para forjado de planta baja (42 m³)",4180,3,"pedido"),
+    PD(9,4,"Cimentación y estructura","mat","Materiales Ebro","Acero corrugado B500S y mallazo",3260,-2,"recibido"),
+    PD(4,1,"Alicatados y solados","mat","Cerámicas","Porcelánico 60×60 y rodapié (78 m²)",2390,6,"pedido"),
+    PD(12,3,"Fontanería y saneamiento","mat","Saneamientos","Platos de ducha, grifería y termos de vestuarios",5640,-4,"recibido"),
+    PD(3,0,"Fontanería y saneamiento","mat","Saneamientos","Mampara y accesorios de baño",610,4,"pedido")];
+  const OF = (proveedor, importe, plazo, nota = "") => ({id:uid(), proveedor:PV(proveedor), importe, plazo, nota});
+  const comparativos = [
+    {id:uid(), obra:OB(4), cap:CAPO(4, "Carpintería"), tipo:"sub", desc:"Carpintería exterior de aluminio con rotura de puente térmico", fecha:hace(5), estado:"abierto", elegida:"",
+      ofertas:[OF("Carpintería",18900,"5 semanas","Incluye persianas motorizadas"), OF("Instalaciones",21400,"4 semanas",""), OF("Cubiertas",19750,"6 semanas","Sin persianas")]},
+    {id:uid(), obra:OB(1), cap:CAPO(1, "Alicatados y solados"), tipo:"mat", desc:"Porcelánico 60×60 y rodapié", fecha:hace(8), estado:"adjudicado", elegida:"",
+      ofertas:[OF("Cerámicas",2390,"1 semana",""), OF("Materiales Ebro",2655,"2 semanas","")]}];
+  comparativos[1].elegida = comparativos[1].ofertas[0].id;
+
+  /* Póliza de crédito */
+  const polizas = [{id:uid(), banco:"Ibercaja", limite:60000, dispuesto:18000, interes:4.5, vence:en(48), nota:"Se renueva cada año"}];
 
   const incidencias = [
     {id:uid(), obra:OB(5), fecha:hace(10), desc:"Gotea el sifón del lavabo", estado:"abierta", coste:60, nota:""},
@@ -300,10 +333,19 @@ function ejemplo(){
     {id:uid(), concepto:"Vehículos, seguros y gestoría", mensual:2600}, {id:uid(), concepto:"Programas, teléfono y otros", mensual:700}];
   const documentos = vacio().documentos; documentos[0].vence = en(210); documentos[1].vence = en(95); documentos[2].vence = en(20); documentos[3].vence = en(-12); documentos[4].vence = en(140);
 
+  /* Fecha de la última revisión de cada precio del banco: algunos llevan más de un año sin tocar */
+  precios.forEach((x, i) => { x.rev = hace(i % 3 === 0 ? 420 + i * 5 : 40 + i * 12); });
+  /* Mediciones detalladas de ejemplo en un presupuesto y en una obra */
+  const medEj = l => { const m = num(l.med); if (!m) return; const r2 = v => Math.round(v * 100) / 100;
+    l.mediciones = [{id:uid(), desc:"Salón y pasillo", uds:1, l:r2(m * .6 / 2.5), a:2.5, h:""}, {id:uid(), desc:"Dormitorios", uds:2, l:r2(m * .2 / 2.5), a:2.5, h:""}];
+    l.med = r2(sum(l.mediciones, x => num(x.uds || 1) * (num(x.l) || 1) * (num(x.a) || 1) * (num(x.h) || 1))); };
+  const lPres = presupuestos[0]?.lineas.find(l => l.ud === "m²"); if (lPres) medEj(lPres);
+  const pObra = obras[1].partidas.find(p => p.ud === "m²" && num(p.av) < 100); if (pObra) medEj(pObra);
+
   /* Un campo propio de ejemplo: el número de expediente de las obras públicas */
   const campos = {obras:[{id:"exp", nombre:"Nº de expediente"}], clientes:[{id:"com", nombre:"Quién nos lo trajo"}], presupuestos:[]};
   obras[3].extra = {exp:"EXP-2026/184"}; cli[1].extra = {com:"Arquitecta Elena Sanz"};
   return {v:VERSION, ejemplo:true, ajustes:{...ajustesBase(), negocio:"Construcciones y Reformas Ebro", tamano:"mediana", saldo:48000, cif:"B-50123456", direccion:"Pol. Ind. Malpica, calle E, nave 12 · 50016 Zaragoza", telefono:"976 000 000", email:"oficina@reformasebro.es"},
-    trabajadores:trab, clientes:cli, proveedores:prov, obras, partes, costes, usos, subcontratos, extras, facturas, presupuestos, precios, maquinas, incidencias, estructura, documentos, cuadrante,
+    trabajadores:trab, clientes:cli, proveedores:prov, obras, partes, costes, usos, subcontratos, extras, facturas, presupuestos, precios, maquinas, incidencias, estructura, documentos, cuadrante, semanas, ausencias, pedidos, comparativos, polizas,
     repasos, listas:listasBase(), campos};
 }

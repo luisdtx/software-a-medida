@@ -98,3 +98,40 @@ document.addEventListener("click", e => {
   const a = e.target.closest("[data-ficha]"); if (!a || !D) return;
   e.preventDefault(); const [t, id] = a.dataset.ficha.split(":"); abrirFicha(t, id);
 });
+
+/* ===== Mediciones detalladas (módulo «mediciones»): unidades × largo × ancho × alto ===== */
+let medSel = null;   // {col, id, linea}
+REINICIAR.push(() => { medSel = null; });
+const lineasDe = (col, id) => col === "presupuestos" ? porId(D.presupuestos, id)?.lineas : obraP(id)?.partidas;
+const lineaMed = () => medSel && (lineasDe(medSel.col, medSel.id) || []).find(l => l.id === medSel.linea);
+/* Celda de medición: con mediciones detalladas el total sale de ellas */
+function celdaMed(col, id, l, ruta, ancho){
+  if (!activo("mediciones")) return UI.numT(`${ruta}:med`, l.med, {ancho, re:true});
+  const n = (l.mediciones || []).length, sel = medSel && medSel.linea === l.id;
+  return `<span class="celda-med">${n ? `<strong class="num">${fNum(num(l.med), 2)}</strong>` : UI.numT(`${ruta}:med`, l.med, {ancho, re:true})}<button class="enlace-btn${sel ? " activo" : ""}" type="button" data-accion="med-abrir" data-id="${col}|${id}|${l.id}" title="Mediciones detalladas">${n ? `Medido (${n})` : "Medir"}</button></span>`;
+}
+function editorMed(col, id){
+  const l = lineaMed(); if (!l || medSel.col !== col || medSel.id !== id) return "";
+  const xs = l.mediciones || [], cel = (m, k, w, ph = "") => `<input class="campo campo-tabla dcha num" style="width:${w}" data-med="${m.id}:${k}" value="${esc(m[k] === "" || m[k] == null ? "" : String(m[k]).replace(".", ","))}" inputmode="decimal" placeholder="${ph}">`;
+  const filas = xs.map(m => [`<input class="campo campo-tabla" style="width:220px" data-med="${m.id}:desc" value="${esc(m.desc || "")}" placeholder="Salón, fachada norte…">`, cel(m, "uds", "64px", "1"), cel(m, "l", "74px"), cel(m, "a", "74px"), cel(m, "h", "74px"), `<strong class="num">${fNum(parcialMed(m), 2)}</strong>`, UI.quitar("med-quitar", m.id)]);
+  return `<div id="med-editor" class="completo-envoltorio">` + UI.caja(`Mediciones de «${esc(corto(l.desc || "partida", 60))}»`, UI.tabla([{t:"Dónde"},{t:"Uds.", num:true},{t:"Largo", num:true},{t:"Ancho", num:true},{t:"Alto", num:true},{t:`Parcial (${esc(l.ud || "")})`, num:true},{t:""}], filas, {vacio:"Sin líneas de medición."})
+    + `<p class="caja-frase" style="margin-top:10px">Total: <strong>${fNum(totalMed(l), 2)} ${esc(l.ud || "")}</strong></p>`
+    + `<div class="fila-btns" style="margin-top:8px">${UI.btn("Añadir línea", "med-nueva", {icono:"plus", sec:true})}${xs.length ? UI.btn("Quitar el detalle y escribir el total a mano", "med-borrar", {sec:true}) : ""}${UI.btn("Listo", "med-cerrar", {icono:"check"})}</div>`,
+    {completo:true, nota:"Cada línea multiplica unidades × largo × ancho × alto; lo que dejes vacío cuenta como 1. Para restar un hueco (una puerta, una ventana), pon las unidades en negativo."}) + `</div>`;
+}
+document.addEventListener("click", async e => {
+  const t = e.target.closest('[data-accion^="med-"]'); if (!t || !D) return;
+  const a = t.dataset.accion; e.preventDefault(); e.stopPropagation();
+  if (a === "med-abrir") { const [col, id, linea] = t.dataset.id.split("|"); medSel = medSel?.linea === linea ? null : {col, id, linea}; pintar(); if (medSel) requestAnimationFrame(() => $("#med-editor")?.scrollIntoView({behavior:"smooth", block:"start"})); return; }
+  if (a === "med-cerrar") { medSel = null; return pintar(); }
+  if (soloLectura) return;
+  const l = lineaMed(); if (!l) return;
+  if (a === "med-nueva") { (l.mediciones ||= []).push({id:uid(), desc:"", uds:"", l:"", a:"", h:""}); if (l.mediciones.length === 1 && num(l.med)) { l.mediciones[0].uds = num(l.med); } l.med = totalMed(l); guardar(); pintar(); requestAnimationFrame(() => [...document.querySelectorAll('#med-editor [data-med$=":desc"]')].pop()?.focus()); }
+  if (a === "med-quitar") { l.mediciones = l.mediciones.filter(m => m.id !== t.dataset.id); if (l.mediciones.length) l.med = totalMed(l); guardar(); pintar(); }
+  if (a === "med-borrar") { if (!await confirmar("Se quitan las líneas de medición y te queda el total para cambiarlo a mano. ¿Seguimos?")) return; delete l.mediciones; guardar(); pintar(); }
+}, true);
+document.addEventListener("change", e => {
+  const el = e.target; if (!D || soloLectura || !el.dataset.med) return;
+  const l = lineaMed(); if (!l) return; const [mid, k] = el.dataset.med.split(":"), m = (l.mediciones || []).find(x => x.id === mid); if (!m) return;
+  m[k] = k === "desc" ? el.value : (el.value.trim() === "" ? "" : num(el.value)); l.med = totalMed(l); guardar(); repintar();
+});
