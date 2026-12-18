@@ -4,7 +4,7 @@ import { sitio, precios, etiquetaIva } from '../config';
 import { titular as T } from '../lib/legal';
 const e = precios.empresas, t = precios.trabajadores, c = sitio.condiciones, pr = sitio.prueba;
 ---
-<Legal titulo="Condiciones de contratación" descripcion={`Precios, prueba gratuita, ampliaciones y baja del servicio de ${sitio.marca.nombre}.`} ruta="/condiciones-de-contratacion/">
+<Legal titulo="Condiciones de contratación" descripcion={`Precios, prueba gratuita, cambios en tu programa y baja del servicio de ${sitio.marca.nombre}.`} ruta="/condiciones-de-contratacion/">
   <h2>1. Quién presta el servicio</h2>
   <p>{T.nombre} ({sitio.marca.nombre}), con NIF/CIF {T.nif} y domicilio en {T.domicilio}. Email: {T.email_legal}.</p>
 
@@ -32,8 +32,8 @@ const e = precios.empresas, t = precios.trabajadores, c = sitio.condiciones, pr 
   <h3>Qué incluye la cuota mensual</h3>
   <ul>{sitio.precios.cuota_incluye.map((x) => <li>{x}</li>)}</ul>
 
-  <h3>Ampliaciones</h3>
-  <p>{sitio.precios.ampliaciones} Las ampliaciones se presupuestan por escrito y solo se hacen si aceptas el presupuesto.</p>
+  <h3>Cambios y módulos nuevos</h3>
+  <p>{sitio.precios.ampliaciones} Nos dices qué necesitas y lo añadimos a tu programa.</p>
 
   {pr.activa && (
     <>

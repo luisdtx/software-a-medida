@@ -60,10 +60,10 @@ precios:
     - "Acceso a tu programa desde el navegador y el móvil, sin instalar nada"
     - "Tus datos guardados en la nube, en servidores de la Unión Europea"
     - "Copias de seguridad automáticas"
-    - "Mejoras y ajustes del día a día: un dato nuevo, otro informe, cambiar una pantalla"
+    - "Mejoras y ajustes: un dato nuevo, otro informe, cambiar una pantalla, añadir o quitar módulos"
     - "Ayuda por email y WhatsApp"
-  # Qué se presupuesta aparte, siempre antes de hacerlo
-  ampliaciones: "Si un día necesitas algo grande, como un módulo o un programa nuevo, te lo presupuestamos antes. Tú decides si lo hacemos. Sin sorpresas."
+  # Cambios y módulos nuevos: van incluidos en la cuota (decisión de Luis, 17 dic. 2026)
+  ampliaciones: "Añadir un módulo nuevo, quitar uno que no usas o cambiar cómo funciona va incluido en tu cuota. No pagas nada más."
 
 condiciones:
   permanencia: false     # false = sin permanencia

@@ -169,7 +169,7 @@ def venta(h2, intro, prueba, programa, extras):
         <h3>Con tu programa de Software a Medida</h3>
         <ul>
 {li(programa)}
-          <li><strong>Y lo que tú quieras:</strong> {extras} Se añade a tu medida cuando lo pidas (las ampliaciones grandes se presupuestan aparte).</li>
+          <li><strong>Y lo que tú quieras:</strong> {extras} Se añade a tu medida cuando lo pidas, sin pagar más: va incluido en la cuota.</li>
         </ul>
       </div>
     </div>

@@ -118,7 +118,7 @@ MOD.medida = {
         <div><h3>Tu programa de Software a Medida</h3><ul>
           <li>Para siempre, con tus datos de la prueba ya cargados.</li><li>Cada trabajador apunta sus horas desde el móvil y los albaranes se leen con una foto.</li>
           <li>Tus capítulos, tus tipos de obra, tus formatos de presupuesto y de certificación.</li><li>Accesos para encargados, oficina y dirección, cada uno con lo suyo.</li>
-          <li><strong>Y lo que necesites:</strong> se añade a tu medida cuando lo pidas (las ampliaciones grandes se presupuestan aparte).</li></ul></div></div>`, {completo:true})
+          <li><strong>Y lo que necesites:</strong> se añade a tu medida cuando lo pidas, sin pagar más: añadir, quitar o cambiar módulos va incluido en la cuota.</li></ul></div></div>`, {completo:true})
       + `</div><div class="oferta"><div class="precio-of num">100 € + 25 €/mes<small>Puesta en marcha y cuota mensual. Precios sin IVA.</small></div>
         <p>Cuéntanos qué te ha gustado y qué echas de menos, y te preparamos tu programa con tus datos de la prueba.</p>
         <a class="btn" href="/contacto/?tipo=empresa&amp;sector=reformas">Quiero mi programa a medida</a></div>`;

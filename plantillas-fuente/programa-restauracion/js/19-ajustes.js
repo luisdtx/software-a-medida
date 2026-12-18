@@ -51,7 +51,7 @@ MOD.medida = {
           <li>Conexión directa con tu TPV si lo permite: las ventas entran solas.</li>
           <li>Tus pantallas, tus informes y tus avisos al móvil.</li>
           <li>Encargados y cocina con su propio acceso, y varios locales.</li>
-          <li><strong>Y lo que necesites:</strong> se añade a tu medida cuando lo pidas (las ampliaciones grandes se presupuestan aparte).</li></ul></div></div>`, {completo:true})
+          <li><strong>Y lo que necesites:</strong> se añade a tu medida cuando lo pidas, sin pagar más: añadir, quitar o cambiar módulos va incluido en la cuota.</li></ul></div></div>`, {completo:true})
       + `</div><div class="oferta"><div class="precio-of num">100 € + 25 €/mes<small>Puesta en marcha y cuota mensual. Precios sin IVA.</small></div>
         <p>Cuéntanos qué te ha gustado y qué echas de menos, y te preparamos tu programa con tus datos de la prueba.</p>
         <a class="btn" href="/contacto/?tipo=empresa&amp;sector=restauracion">Quiero mi programa a medida</a></div>`;

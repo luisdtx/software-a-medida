@@ -69,7 +69,7 @@ export const preguntas: Pregunta[] = [
     id: 'ampliaciones', grupo: 'Precios y contratación', portada: true,
     pregunta: '¿Y si más adelante quiero añadir cosas?',
     respuesta:
-      `Tu programa crece cuando tú quieras. Los ajustes y mejoras del día a día (un dato nuevo, otro informe, cambiar una pantalla) van incluidos en la cuota. ${sitio.precios.ampliaciones}`,
+      `Tu programa crece cuando tú quieras: un dato nuevo, otro informe, cambiar una pantalla o un módulo entero. ${sitio.precios.ampliaciones}`,
   },
   {
     id: 'permanencia', grupo: 'Precios y contratación',
