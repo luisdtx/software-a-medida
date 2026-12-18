@@ -1,0 +1,100 @@
+/* ===== Estructura del programa: módulos, navegación y edición ===== */
+const MOD = {};
+const REINICIAR = [];   // cada módulo añade aquí cómo vaciar su estado de pantalla
+let actual = "panel", MES = null;
+
+function abrirPrograma(){
+  pantalla(null);
+  $("#app-shell").classList.remove("oculto");
+  document.body.classList.toggle("solo-lectura", soloLectura);
+  MES = mesActual();
+  const n = estado.diasRestantes;
+  $("#dias").textContent = soloLectura ? "Prueba terminada" : (n <= 1 ? "Prueba gratis · último día" : `Prueba gratis · quedan ${n} días`);
+  $("#franja-texto").innerHTML = soloLectura ? `<strong>Tu prueba ha terminado.</strong> Puedes ver tus datos, pero ya no se guardan cambios.`
+    : `<strong>Prueba gratis hasta el ${fFechaLarga(String(estado.fin).slice(0,10))}.</strong>${MODO === "local" ? " (Vista previa: los datos se guardan solo en este navegador.)" : ""}`;
+  ir(location.hash.slice(1) && MOD[location.hash.slice(1)] ? location.hash.slice(1) : "panel");
+}
+/* Módulos activados: los que el cliente no usa no salen en el menú (Ajustes → Módulos) */
+const activo = id => !(D.ajustes.modulos && D.ajustes.modulos[id] === false);
+function aplicarModulos(){
+  $$("#nav .pestana[data-ir]").forEach(b => { b.hidden = !activo(b.dataset.ir); });
+  $$("#nav .lat-tit").forEach(t => { let n = t.nextElementSibling, alguno = false; while (n && !n.classList.contains("lat-tit")) { if (n.matches(".pestana") && !n.hidden) alguno = true; n = n.nextElementSibling; } t.hidden = !alguno; });
+}
+
+function ir(id){
+  if (!MOD[id] || (!activo(id) && !["panel","ajustes","medida"].includes(id))) id = "panel";
+  actual = id;
+  $$("#nav .pestana").forEach(b => b.setAttribute("aria-selected", b.dataset.ir === id ? "true" : "false"));
+  pintar();
+  try { history.replaceState(null, "", "#" + id); } catch(e) {}
+  $("#contenido").scrollTop = 0; window.scrollTo({top:0});
+}
+function pintar(){
+  $("#titulo").textContent = D.ajustes.negocio || "Tu empresa";
+  aplicarModulos();
+  const av = avisos().filter(a => a.nivel === "alto" || a.nivel === "medio").length;
+  $("#campana-n").textContent = av; $("#campana-n").classList.toggle("oculto", !av);
+  const ejemploAviso = D.ejemplo && !soloLectura ? `<div class="aviso-ejemplo"><p>Tu programa viene con una empresa de ejemplo, con sus obras, presupuestos, partes y cobros, para que veas todo funcionando. Cuando quieras, bórralo y empieza con lo tuyo.</p>${UI.btn("Empezar con mis datos", "empezar")}</div>` : "";
+  // Si había un campo con el foco, se lo devolvemos tras repintar (para poder seguir tecleando con Tab)
+  const a = document.activeElement, claves = ["b","pt","cs","pp","f"];
+  const k = a && a.closest?.("#contenido") ? claves.find(c => a.dataset?.[c] != null) : null, sel = k ? `[data-${k}="${CSS.escape(a.dataset[k])}"]` : null;
+  $("#contenido").innerHTML = ejemploAviso + MOD[actual].render();
+  MOD[actual].despues?.();
+  if (sel) { const n = $("#contenido " + sel); n?.focus({preventScroll:true}); }
+}
+/* Repintar después de que el foco haya pasado al siguiente campo */
+const repintar = () => setTimeout(pintar, 0);
+
+/* Edición genérica: data-b="coleccion:id:campo" | "objeto::campo" | "coleccion:id:sub:subid:campo"
+   Campos especiales: "vendidas@2026-12" (unidades de un mes) y "turnos#3" (posición de una lista). */
+function ponerCampo(obj, campo, valor){
+  if (campo.includes("@")) { const [c, k] = campo.split("@"); (obj[c] ||= {})[k] = valor; return; }
+  if (campo.includes("#")) { const [c, k] = campo.split("#"); obj[c][+k] = valor; return; }
+  obj[campo] = valor;
+}
+const coleccion = nombre => nombre.split(".").reduce((o, k) => o?.[k], D);
+function setRuta(ruta, valor){
+  const p = ruta.split(":");
+  if (p[1] === "") return ponerCampo(coleccion(p[0]), p[2], valor);
+  const obj = porId(coleccion(p[0]) || [], p[1]); if (!obj) return;
+  if (p.length === 3) return ponerCampo(obj, p[2], valor);
+  const sub = porId(obj[p[2]], p[3]); if (sub) ponerCampo(sub, p[4], valor);
+}
+function valorDe(el){ return el.dataset.t === "bool" ? el.checked : el.dataset.t === "num" ? vn(el.value) : el.value; }
+
+document.addEventListener("input", e => {
+  const el = e.target; if (!D || soloLectura || !el.dataset.b || el.tagName === "SELECT" || el.type === "checkbox") return;
+  setRuta(el.dataset.b, valorDe(el)); guardar();
+  if (MOD[actual].refrescar) MOD[actual].refrescar(el);
+});
+document.addEventListener("change", e => {
+  const el = e.target; if (!D) return;
+  if (el.matches("[data-mes]")) { MES = el.value; return pintar(); }
+  if (el.dataset.ui) { MOD[actual].ui?.(el); return; }
+  if (soloLectura || !el.dataset.b) return;
+  if (el.tagName === "SELECT" || el.type === "checkbox") { setRuta(el.dataset.b, valorDe(el)); guardar(); }
+  if (el.dataset.r || el.tagName === "SELECT" || el.type === "checkbox") repintar(); else if (MOD[actual].refrescar) MOD[actual].refrescar(el);
+});
+document.addEventListener("click", e => {
+  const t = e.target.closest("[data-ir], [data-accion], #descargar, #descargar-fin, #ver-datos, #campana"); if (!t) return;
+  if (t.dataset.ir) { e.preventDefault(); return ir(t.dataset.ir); }
+  if (t.id === "descargar" || t.id === "descargar-fin") return descargarDatos();
+  if (t.id === "ver-datos") return abrirPrograma();
+  if (t.id === "campana") return ir("panel");
+  const a = t.dataset.accion;
+  if (a === "exportar") return MOD[actual].exportar?.();
+  if (a === "imprimir") return window.print();
+  if (a === "abrir-obra") { e.preventDefault(); obraSel = t.dataset.id; obraTab = "resumen"; return ir("obras"); }
+  if (soloLectura) return;
+  if (a === "empezar") {
+    if (!confirm("Se borrará la empresa de ejemplo para que empieces con tus datos. ¿Seguimos?")) return;
+    D = vacio(); D.ajustes.negocio = estado?.negocio || ""; guardar();
+    REINICIAR.forEach(f => f());
+    return ir("ajustes");
+  }
+  const f = MOD[actual].acciones?.[a]; if (f) { e.preventDefault(); f(t); }
+});
+function borrarDe(col, id, pregunta){
+  if (pregunta && !confirm(pregunta)) return false;
+  D[col] = D[col].filter(x => x.id !== id); guardar(); pintar(); return true;
+}

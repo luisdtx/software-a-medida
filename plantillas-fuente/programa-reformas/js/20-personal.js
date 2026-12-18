@@ -1,0 +1,55 @@
+/* ===== Personal: coste por hora, productividad y horas sin imputar ===== */
+MOD.personal = {
+  render(){
+    const h = hoy(), desde = sumaDias(h, -30), hasta = sumaDias(h, -1);
+    const act = D.trabajadores.filter(t => t.activo !== false);
+    const datos = D.trabajadores.map(t => { const ps = D.partes.filter(p => p.trabajador === t.id && p.fecha >= desde && p.fecha <= hasta), hh = sum(ps, p => num(p.horas)), disp = t.activo !== false ? horasDisponibles(t, desde, hasta) : 0;
+      return {t, hh, disp, pct:disp > 0 ? hh / disp : NaN, obras:new Set(ps.map(p => p.obra)).size}; });
+    const tot = sum(datos, x => x.hh), disp = sum(datos, x => x.disp), sinImp = Math.max(disp - tot, 0), costeMedio = act.length ? sum(act, t => num(t.costeHora)) / act.length : 0;
+    const filas = datos.map(({t, hh, disp, pct, obras}) => { const r = `trabajadores:${t.id}`;
+      return [UI.txtT(`${r}:nombre`, t.nombre, {ancho:"170px"}), UI.txtT(`${r}:puesto`, t.puesto, {ancho:"150px"}), UI.numT(`${r}:costeHora`, t.costeHora, {ancho:"70px", re:true}),
+        `${fNum(hh, 0)} h de ${fNum(disp, 0)}`, isFinite(pct) ? `${UI.barra(pct, {mal:pct < .85})} <span class="num">${fPct(pct, 0)}</span>` : "—", obras, UI.chk(`${r}:activo`, t.activo !== false, "Activo"), UI.quitar("trab-quitar", t.id)]; });
+    return UI.cabecera("Personal", "Personal", "Lo que te cuesta cada persona por hora y cuántas de sus horas acaban cargadas a una obra.", UI.btn("Nueva persona", "trab-nuevo", {icono:"plus"}))
+      + UI.pregunta("¿Cuántas horas pago que no van a ninguna obra?", disp ? `En los últimos 30 días tu equipo tenía <strong>${fNum(disp, 0)} horas</strong> de trabajo y se han cargado a obras <strong>${fNum(tot, 0)}</strong> (${fPct(tot / disp, 0)}). Las <strong>${fNum(sinImp, 0)} horas</strong> que faltan son unos <strong>${fEur0(sinImp * costeMedio)}</strong> que pagas y no salen en el coste de ninguna obra: partes sin apuntar, desplazamientos, esperas o días de lluvia.` : "Añade a tu equipo con su coste por hora.")
+      + `<div class="kpis">${UI.kpi({etq:"Personas en obra", val:String(act.length), per:`Coste medio ${fEur(costeMedio)}/h`})}${UI.kpi({etq:"Horas en obras (30 días)", val:fNum(tot, 0), per:fEur0(sum(D.partes.filter(p => p.fecha >= desde && p.fecha <= hasta), p => num(p.horas) * costeH(p.trabajador)))})}${UI.kpi({etq:"Horas sin imputar", val:fNum(sinImp, 0), per:fEur0(sinImp * costeMedio), mal:disp > 0 && sinImp / disp > .15})}${UI.kpi({etq:"Nóminas al mes (aprox.)", val:fEur0(nominasMes()), per:`${fNum(num(D.ajustes.horasMes), 0)} h por persona`})}</div>`
+      + `<div class="bloques">` + UI.caja("Tu equipo", UI.tabla([{t:"Nombre"},{t:"Puesto"},{t:"Coste por hora (€)", num:true},{t:"Horas en obras (30 días)"},{t:"Cargado a obras"},{t:"Obras", num:true},{t:""},{t:""}], filas, {vacio:"Sin personas todavía."}),
+          {completo:true, nota:"El coste por hora es lo que te cuesta cada persona de verdad: sueldo bruto, Seguridad Social de empresa, pagas extra, vacaciones y ropa, dividido entre las horas que trabaja al año. Pregúntaselo a tu gestoría si no lo tienes."}) + `</div>`;
+  },
+  acciones:{
+    "trab-nuevo"(){ D.trabajadores.push({id:uid(), nombre:"", puesto:"Oficial 1ª", costeHora:"", activo:true, prl:"", reconocimiento:"", epis:"", telefono:""}); guardar(); pintar(); },
+    "trab-quitar"(el){ if (D.partes.some(p => p.trabajador === el.dataset.id)) return alert("Tiene partes de horas: márcalo como no activo en lugar de borrarlo, así no pierdes el coste de las obras.");
+      D.trabajadores = D.trabajadores.filter(t => t.id !== el.dataset.id); guardar(); pintar(); }
+  }
+};
+
+/* ===== PRL y documentación ===== */
+MOD.prl = {
+  render(){
+    const h = hoy(), est = f => !f ? UI.estado("alto", "Falta") : f < h ? UI.estado("alto", `Caducado ${fFecha(f)}`) : f <= sumaDias(h, 30) ? UI.estado("medio", fFecha(f)) : UI.estado("ok", fFecha(f));
+    const act = D.trabajadores.filter(t => t.activo !== false);
+    const filasT = act.map(t => { const r = `trabajadores:${t.id}`, epiViejo = !t.epis || t.epis < sumaDias(h, -180);
+      return [`<strong>${esc(t.nombre)}</strong><span class="sub">${esc(t.puesto)}</span>`, `${est(t.prl)}<br>${UI.fechaT(`${r}:prl`, t.prl)}`, `${est(t.reconocimiento)}<br>${UI.fechaT(`${r}:reconocimiento`, t.reconocimiento)}`,
+        `${epiViejo ? UI.estado("medio", t.epis ? `Hace más de 6 meses` : "Sin apuntar") : UI.estado("ok", fFecha(t.epis))}<br>${UI.fechaT(`${r}:epis`, t.epis)}`]; });
+    const filasD = D.documentos.map(d => { const r = `documentos:${d.id}`; return [UI.txtT(`${r}:nombre`, d.nombre, {ancho:"300px"}), `${d.vence ? est(d.vence) : UI.estado("medio", "Sin fecha")}<br>${UI.fechaT(`${r}:vence`, d.vence)}`, UI.txtT(`${r}:nota`, d.nota, {ancho:"220px", ph:"Notas"}), UI.quitar("doc-quitar", d.id)]; });
+    const DOCS_OBRA = [["plan","Plan de seguridad y salud aprobado"],["apertura","Comunicación de apertura del centro de trabajo"],["libro","Libro de subcontratación"],["acta","Acta de replanteo o de inicio"]];
+    const obs = obrasActivas();
+    const filasO = obs.map(o => [`<strong>${esc(corto(o.nombre, 44))}</strong><span class="sub">${estadoObra(o.estado)}</span>`, ...DOCS_OBRA.map(([k]) => `<label class="chk"><input type="checkbox" data-doc="${o.id}:${k}" ${o.docs?.[k] ? "checked" : ""}> ${o.docs?.[k] ? "Sí" : "No"}</label>`)]);
+    const malT = act.filter(t => !t.prl || t.prl < h || !t.reconocimiento || t.reconocimiento < h), malD = D.documentos.filter(d => d.vence && d.vence < h);
+    const malO = obs.filter(o => o.estado === "curso" && (!o.docs?.plan || !o.docs?.apertura));
+    return UI.cabecera("PRL y documentación", "PRL y documentación", "La formación, los reconocimientos y los EPIs de tu equipo, los documentos de la empresa y los de cada obra, con aviso antes de que caduquen.")
+      + UI.pregunta("¿Pasaría una inspección hoy?", (malT.length || malD.length || malO.length) ? `Hoy tendrías problemas con: ${[malT.length ? `<strong>${malT.length} ${malT.length === 1 ? "trabajador" : "trabajadores"}</strong> con formación o reconocimiento caducado` : "", malD.length ? `<strong>${malD.map(d => esc(d.nombre.toLowerCase())).join(", ")}</strong>` : "", malO.length ? `<strong>${malO.length} ${malO.length === 1 ? "obra" : "obras"}</strong> sin plan de seguridad o sin comunicación de apertura` : ""].filter(Boolean).join("; ")}.` : "Todo al día: formación, reconocimientos, documentos de la empresa y de las obras.")
+      + `<div class="bloques">`
+      + UI.caja("Tu equipo", UI.tabla([{t:"Trabajador"},{t:"Formación de PRL (renovar)"},{t:"Reconocimiento médico"},{t:"Última entrega de EPIs"}], filasT, {vacio:"Añade a tu equipo en Personal."}), {completo:true, nota:"Pon la fecha en la que caduca cada cosa. Los plazos dependen de tu convenio y de tu servicio de prevención: es orientativo."})
+      + UI.caja("Documentos de la empresa", UI.tabla([{t:"Documento"},{t:"Caduca"},{t:"Notas"},{t:""}], filasD) + `<div class="fila-btns" style="margin-top:12px">${UI.btn("Añadir documento", "doc-nuevo", {icono:"plus", sec:true})}</div>`, {completo:true, nota:"Son los que te piden las constructoras y la Administración para trabajar con ellas."})
+      + UI.caja("Documentos de cada obra", UI.tabla([{t:"Obra"}, ...DOCS_OBRA.map(([, n]) => ({t:n}))], filasO, {vacio:"Sin obras en marcha."}), {completo:true, nota:"Lo que se suele pedir antes de empezar una obra con trabajadores. Confírmalo con tu coordinador de seguridad."})
+      + `</div>`;
+  },
+  acciones:{
+    "doc-nuevo"(){ D.documentos.push({id:uid(), nombre:"", vence:"", nota:""}); guardar(); pintar(); },
+    "doc-quitar"(el){ D.documentos = D.documentos.filter(d => d.id !== el.dataset.id); guardar(); pintar(); }
+  }
+};
+document.addEventListener("change", e => {
+  const el = e.target; if (!D || soloLectura || !el.dataset.doc) return;
+  const [oid, k] = el.dataset.doc.split(":"), o = obraP(oid); if (!o) return; (o.docs ||= {})[k] = el.checked; guardar(); repintar();
+});

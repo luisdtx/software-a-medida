@@ -20,7 +20,7 @@ import cfg from '../generado/config.mjs';
 
 export const DIAS = Number(cfg.prueba_dias) || 7;
 export const RETENCION_DIAS = Number(cfg.prueba_retencion_dias) || 30; // días que se guardan los datos tras terminar
-export const SECTORES = ['restauracion'];                              // sectores con prueba disponible
+export const SECTORES = ['restauracion', 'reformas'];                              // sectores con prueba disponible
 export const MAX_DATOS = 400_000;                                      // tamaño máximo de los datos de una prueba (bytes)
 const MAX_ENLACES = 5;                                                 // enlaces válidos a la vez (ordenador, móvil…)
 
@@ -83,7 +83,7 @@ export async function dentroDelLimite(ip, accion, max) {
   return true;
 }
 
-const NOMBRE_SECTOR = { restauracion: 'restauración' };
+const NOMBRE_SECTOR = { restauracion: 'restauración', reformas: 'construcción y reformas' };
 const web = () => cfg.dominio || process.env.URL || '';
 export const enlaceDe = (sector, token) => `${web()}/prueba/${sector}/?t=${token}`;
 
