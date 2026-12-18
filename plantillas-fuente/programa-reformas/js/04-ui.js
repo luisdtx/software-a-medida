@@ -24,7 +24,7 @@ const UI = {
     const est = {alto:["av-alto","triangle-alert","Importante"], medio:["av-medio","circle-alert","Atención"], ok:["av-ok","circle-check","Bien"], info:["av-info","info","Para revisar"]};
     if (!lista.length) return `<ul class="avisos-lista"><li><span class="av-ico av-ok">${ico("circle-check")}</span><div><p class="av-tit">Todo en orden</p><p class="av-det">Nada se sale de tus objetivos.</p></div></li></ul>`;
     return `<ul class="avisos-lista">${lista.slice(0, max).map(a => `<li><span class="av-ico ${est[a.nivel][0]}">${ico(est[a.nivel][1])}<span class="sr-only">${est[a.nivel][2]}:</span></span>
-      <div><p class="av-tit">${esc(a.titulo)}${a.modulo ? ` <a href="#" data-ir="${a.modulo}">Ver</a>` : ""}</p><p class="av-det">${esc(a.detalle)}</p></div></li>`).join("")}</ul>`;
+      <div><p class="av-tit">${esc(a.titulo)}${a.obra && a.modulo === "obras" ? ` <a href="#" data-accion="abrir-obra" data-id="${a.obra}">Ver</a>` : a.modulo ? ` <a href="#" data-ir="${a.modulo}">Ver</a>` : ""}</p><p class="av-det">${esc(a.detalle)}</p></div></li>`).join("")}</ul>`;
   },
   tabla(cols, filas, {pie = "", clase = "", vacio = "Sin datos todavía."} = {}){
     if (!filas.length) return `<p class="vacio-msg">${vacio}</p>`;

@@ -80,7 +80,7 @@ document.addEventListener("click", async e => {
   if (t.dataset.ir) { e.preventDefault(); return ir(t.dataset.ir); }
   if (t.id === "descargar" || t.id === "descargar-fin") return descargarDatos();
   if (t.id === "ver-datos") return abrirPrograma();
-  if (t.id === "campana") return ir("panel");
+  if (t.id === "campana") return verAvisos();
   const a = t.dataset.accion;
   if (a === "exportar") return MOD[actual].exportar?.();
   if (a === "imprimir") return window.print();
@@ -99,3 +99,20 @@ async function borrarDe(col, id, pregunta){
   if (pregunta && !await confirmar(pregunta)) return false;
   D[col] = D[col].filter(x => x.id !== id); guardar(); pintar(); return true;
 }
+
+/* Campana: lista de avisos desplegable */
+function cerrarAvisos(){ $("#pop-avisos")?.remove(); $("#campana")?.setAttribute("aria-expanded", "false"); }
+function verAvisos(){
+  if ($("#pop-avisos")) return cerrarAvisos();
+  const orden = {alto:0, medio:1, info:2, ok:3}, xs = avisos().sort((a, b) => orden[a.nivel] - orden[b.nivel]), imp = xs.filter(a => a.nivel === "alto" || a.nivel === "medio").length;
+  const pop = document.createElement("div"); pop.id = "pop-avisos"; pop.className = "pop-avisos"; pop.setAttribute("role", "dialog"); pop.setAttribute("aria-label", "Avisos");
+  pop.innerHTML = `<div class="pop-cab"><strong>${imp ? pl(imp, "aviso") + " que revisar" : "Sin avisos importantes"}</strong><button type="button" class="tb-ico" data-cerrar-avisos aria-label="Cerrar">${ico("x")}</button></div>
+    <div class="pop-cuerpo">${UI.avisos(xs, 40)}</div>
+    <div class="pop-pie">Pulsa «Ver» en cada aviso para ir a donde se arregla.</div>`;
+  $("#campana").closest(".tb-der").appendChild(pop); $("#campana").setAttribute("aria-expanded", "true");
+}
+document.addEventListener("click", e => {
+  const pop = $("#pop-avisos"); if (!pop) return;
+  if (e.target.closest("[data-cerrar-avisos]") || e.target.closest("#pop-avisos [data-ir], #pop-avisos [data-accion]") || (!e.target.closest("#pop-avisos") && !e.target.closest("#campana"))) cerrarAvisos();
+}, true);
+document.addEventListener("keydown", e => { if (e.key === "Escape") cerrarAvisos(); });

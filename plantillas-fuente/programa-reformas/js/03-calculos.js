@@ -105,14 +105,14 @@ function movimientos(dias = 91){
 function avisos(){
   const A = [], h = hoy(), aj = D.ajustes, act = id => activo(id);
   obrasActivas().forEach(o => { const c = calcObra(o);
-    if (c.costeEj > 500 && c.desvioPct * 100 > num(aj.avisoDesvio)) A.push(["alto", `${corto(o.nombre)}: gastas más de lo presupuestado`, `Llevas ${fEur0(c.costeReal)} gastados y lo hecho debería costar ${fEur0(c.costeEj)} (+${fPct(c.desvioPct)}). Si sigue así, la obra acabará dejando ${fEur0(c.margenFin)}.`, "obras"]);
-    else if (c.ventaTot > 0 && c.margenFinPct * 100 < num(aj.objetivoMargen) && c.costeEj > 500) A.push(["medio", `${corto(o.nombre)}: margen por debajo de tu objetivo`, `Acabará en un ${fPct(c.margenFinPct)} frente al ${fNum(num(aj.objetivoMargen), 0)} % que buscas.`, "obras"]);
-    c.extrasPend.filter(e => e.fecha <= sumaDias(h, -7)).forEach(e => A.push(["medio", `Extra sin firmar: ${corto(e.desc, 40)}`, `${fEur(num(e.venta))} en ${corto(o.nombre, 30)} desde el ${fFecha(e.fecha)}. Que el cliente lo firme antes de hacerlo.`, "obras"]));
-    c.extrasSinFacturar.forEach(e => A.push(["medio", `Extra aprobado sin facturar: ${corto(e.desc, 40)}`, `${fEur(num(e.venta))} en ${corto(o.nombre, 30)}.`, "certificaciones"]));
-    if (act("certificaciones") && c.sinFacturar >= num(aj.avisoSinFacturar)) A.push(["medio", `${corto(o.nombre)}: ${fEur0(c.sinFacturar)} hechos sin facturar`, o.cobro === "certificaciones" ? "Prepara la certificación de este mes." : "Revisa si ya toca el siguiente hito de cobro.", "certificaciones"]);
-    if (o.fin && o.fin < h && o.estado === "curso") A.push(["medio", `${corto(o.nombre)}: fuera de plazo`, `Tenía que acabar el ${fFecha(o.fin)} y va por el ${fPct(c.avance, 0)}.`, "planificacion"]);
+    if (c.costeEj > 500 && c.desvioPct * 100 > num(aj.avisoDesvio)) A.push(["alto", `${corto(o.nombre)}: gastas más de lo presupuestado`, `Llevas ${fEur0(c.costeReal)} gastados y lo hecho debería costar ${fEur0(c.costeEj)} (+${fPct(c.desvioPct)}). Si sigue así, la obra acabará dejando ${fEur0(c.margenFin)}.`, "obras", o.id]);
+    else if (c.ventaTot > 0 && c.margenFinPct * 100 < num(aj.objetivoMargen) && c.costeEj > 500) A.push(["medio", `${corto(o.nombre)}: margen por debajo de tu objetivo`, `Acabará en un ${fPct(c.margenFinPct)} frente al ${fNum(num(aj.objetivoMargen), 0)} % que buscas.`, "obras", o.id]);
+    c.extrasPend.filter(e => e.fecha <= sumaDias(h, -7)).forEach(e => A.push(["medio", `Extra sin firmar: ${corto(e.desc, 40)}`, `${fEur(num(e.venta))} en ${corto(o.nombre, 30)} desde el ${fFecha(e.fecha)}. Que el cliente lo firme antes de hacerlo.`, "obras", o.id]));
+    c.extrasSinFacturar.forEach(e => A.push(["medio", `Extra aprobado sin facturar: ${corto(e.desc, 40)}`, `${fEur(num(e.venta))} en ${corto(o.nombre, 30)}.`, "certificaciones", o.id]));
+    if (act("certificaciones") && c.sinFacturar >= num(aj.avisoSinFacturar)) A.push(["medio", `${corto(o.nombre)}: ${fEur0(c.sinFacturar)} hechos sin facturar`, o.cobro === "certificaciones" ? "Prepara la certificación de este mes." : "Revisa si ya toca el siguiente hito de cobro.", "certificaciones", o.id]);
+    if (o.fin && o.fin < h && o.estado === "curso") A.push(["medio", `${corto(o.nombre)}: fuera de plazo`, `Tenía que acabar el ${fFecha(o.fin)} y va por el ${fPct(c.avance, 0)}.`, "planificacion", o.id]);
     if (act("prl") && o.estado === "curso") { const falta = [["plan","plan de seguridad"],["apertura","comunicación de apertura"]].filter(([k]) => !o.docs?.[k]).map(x => x[1]);
-      if (falta.length) A.push(["alto", `${corto(o.nombre)}: falta ${falta.join(" y ")}`, "Es de lo primero que piden en una inspección de trabajo.", "prl"]); }
+      if (falta.length) A.push(["alto", `${corto(o.nombre)}: falta ${falta.join(" y ")}`, "Es de lo primero que piden en una inspección de trabajo.", "prl", o.id]); }
   });
   D.facturas.filter(f => !f.cobrado && f.vence < h).forEach(f => A.push(["alto", `Cobro vencido: ${corto(nomCli(obraP(f.obra)?.cliente), 34)}`, `${f.concepto}: ${fEur(tFac(f).total)}, venció el ${fFecha(f.vence)}.`, "certificaciones"]));
   D.obras.filter(o => o.estado === "terminada" && o.finReal && o.finReal <= sumaDias(h, -365)).forEach(o => { const r = calcObra(o).retPend; if (r > 0) A.push(["medio", `Retención que ya puedes reclamar`, `${fEur(r)} de ${corto(o.nombre, 34)}: hace más de un año que la terminaste.`, "certificaciones"]); });
@@ -132,7 +132,7 @@ function avisos(){
   if (act("tesoreria")) { let s = num(aj.saldo), min = s, fmin = null; movimientos(90).forEach(m => { s += m.importe; if (s < min) { min = s; fmin = m.fecha; } });
     if (String(aj.saldo).trim() !== "" && min < 0) A.push(["alto", "Te vas a quedar sin dinero en el banco", `Con lo previsto, el ${fFecha(fmin)} estarías en ${fEur0(min)}. Adelanta cobros o retrasa pagos.`, "tesoreria"]); }
   const orden = {alto:0, medio:1, info:2, ok:3};
-  return A.map(([nivel, titulo, detalle, modulo]) => ({nivel, titulo, detalle, modulo})).filter(a => !a.modulo || activo(a.modulo) || ["obras"].includes(a.modulo)).sort((a, b) => orden[a.nivel] - orden[b.nivel]);
+  return A.map(([nivel, titulo, detalle, modulo, obra]) => ({nivel, titulo, detalle, modulo, obra})).filter(a => !a.modulo || activo(a.modulo) || ["obras"].includes(a.modulo)).sort((a, b) => orden[a.nivel] - orden[b.nivel]);
 }
 
 /* Las tres cosas que más dinero te ahorran esta semana */

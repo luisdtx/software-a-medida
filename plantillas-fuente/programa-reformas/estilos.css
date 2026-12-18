@@ -489,3 +489,9 @@ input.campo-tabla[type=date]{width:138px;padding-right:4px}
 .g-pista[data-accion]{cursor:pointer}
 .g-obra .g-editar{display:block;font-style:normal;font-size:.72rem;font-weight:600;color:var(--naranja-t);margin-top:2px}
 .g-obra.sel{box-shadow:inset 3px 0 0 var(--naranja)}
+.tb-der{position:relative}
+.pop-avisos{position:absolute;top:calc(100% + 8px);right:0;width:min(420px,calc(100vw - 24px));background:#fff;border:1px solid var(--linea);border-radius:14px;box-shadow:0 18px 40px rgb(23 20 15 / .18);z-index:60;display:flex;flex-direction:column;max-height:72vh}
+.pop-cab{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;border-bottom:1px solid var(--linea-s)}
+.pop-cuerpo{overflow:auto;padding:4px 14px}
+.pop-pie{padding:10px 14px;border-top:1px solid var(--linea-s);font-size:.8rem;color:var(--gris)}
+@media (max-width:620px){.pop-avisos{position:fixed;left:12px;right:12px;top:64px;width:auto}}

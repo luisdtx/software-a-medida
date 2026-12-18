@@ -497,6 +497,12 @@ input.campo-tabla[type=date]{width:138px;padding-right:4px}
 .g-pista[data-accion]{cursor:pointer}
 .g-obra .g-editar{display:block;font-style:normal;font-size:.72rem;font-weight:600;color:var(--naranja-t);margin-top:2px}
 .g-obra.sel{box-shadow:inset 3px 0 0 var(--naranja)}
+.tb-der{position:relative}
+.pop-avisos{position:absolute;top:calc(100% + 8px);right:0;width:min(420px,calc(100vw - 24px));background:#fff;border:1px solid var(--linea);border-radius:14px;box-shadow:0 18px 40px rgb(23 20 15 / .18);z-index:60;display:flex;flex-direction:column;max-height:72vh}
+.pop-cab{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;border-bottom:1px solid var(--linea-s)}
+.pop-cuerpo{overflow:auto;padding:4px 14px}
+.pop-pie{padding:10px 14px;border-top:1px solid var(--linea-s);font-size:.8rem;color:var(--gris)}
+@media (max-width:620px){.pop-avisos{position:fixed;left:12px;right:12px;top:64px;width:auto}}
 
 </style>
 </head>
@@ -1035,14 +1041,14 @@ function movimientos(dias = 91){
 function avisos(){
   const A = [], h = hoy(), aj = D.ajustes, act = id => activo(id);
   obrasActivas().forEach(o => { const c = calcObra(o);
-    if (c.costeEj > 500 && c.desvioPct * 100 > num(aj.avisoDesvio)) A.push(["alto", `${corto(o.nombre)}: gastas más de lo presupuestado`, `Llevas ${fEur0(c.costeReal)} gastados y lo hecho debería costar ${fEur0(c.costeEj)} (+${fPct(c.desvioPct)}). Si sigue así, la obra acabará dejando ${fEur0(c.margenFin)}.`, "obras"]);
-    else if (c.ventaTot > 0 && c.margenFinPct * 100 < num(aj.objetivoMargen) && c.costeEj > 500) A.push(["medio", `${corto(o.nombre)}: margen por debajo de tu objetivo`, `Acabará en un ${fPct(c.margenFinPct)} frente al ${fNum(num(aj.objetivoMargen), 0)} % que buscas.`, "obras"]);
-    c.extrasPend.filter(e => e.fecha <= sumaDias(h, -7)).forEach(e => A.push(["medio", `Extra sin firmar: ${corto(e.desc, 40)}`, `${fEur(num(e.venta))} en ${corto(o.nombre, 30)} desde el ${fFecha(e.fecha)}. Que el cliente lo firme antes de hacerlo.`, "obras"]));
-    c.extrasSinFacturar.forEach(e => A.push(["medio", `Extra aprobado sin facturar: ${corto(e.desc, 40)}`, `${fEur(num(e.venta))} en ${corto(o.nombre, 30)}.`, "certificaciones"]));
-    if (act("certificaciones") && c.sinFacturar >= num(aj.avisoSinFacturar)) A.push(["medio", `${corto(o.nombre)}: ${fEur0(c.sinFacturar)} hechos sin facturar`, o.cobro === "certificaciones" ? "Prepara la certificación de este mes." : "Revisa si ya toca el siguiente hito de cobro.", "certificaciones"]);
-    if (o.fin && o.fin < h && o.estado === "curso") A.push(["medio", `${corto(o.nombre)}: fuera de plazo`, `Tenía que acabar el ${fFecha(o.fin)} y va por el ${fPct(c.avance, 0)}.`, "planificacion"]);
+    if (c.costeEj > 500 && c.desvioPct * 100 > num(aj.avisoDesvio)) A.push(["alto", `${corto(o.nombre)}: gastas más de lo presupuestado`, `Llevas ${fEur0(c.costeReal)} gastados y lo hecho debería costar ${fEur0(c.costeEj)} (+${fPct(c.desvioPct)}). Si sigue así, la obra acabará dejando ${fEur0(c.margenFin)}.`, "obras", o.id]);
+    else if (c.ventaTot > 0 && c.margenFinPct * 100 < num(aj.objetivoMargen) && c.costeEj > 500) A.push(["medio", `${corto(o.nombre)}: margen por debajo de tu objetivo`, `Acabará en un ${fPct(c.margenFinPct)} frente al ${fNum(num(aj.objetivoMargen), 0)} % que buscas.`, "obras", o.id]);
+    c.extrasPend.filter(e => e.fecha <= sumaDias(h, -7)).forEach(e => A.push(["medio", `Extra sin firmar: ${corto(e.desc, 40)}`, `${fEur(num(e.venta))} en ${corto(o.nombre, 30)} desde el ${fFecha(e.fecha)}. Que el cliente lo firme antes de hacerlo.`, "obras", o.id]));
+    c.extrasSinFacturar.forEach(e => A.push(["medio", `Extra aprobado sin facturar: ${corto(e.desc, 40)}`, `${fEur(num(e.venta))} en ${corto(o.nombre, 30)}.`, "certificaciones", o.id]));
+    if (act("certificaciones") && c.sinFacturar >= num(aj.avisoSinFacturar)) A.push(["medio", `${corto(o.nombre)}: ${fEur0(c.sinFacturar)} hechos sin facturar`, o.cobro === "certificaciones" ? "Prepara la certificación de este mes." : "Revisa si ya toca el siguiente hito de cobro.", "certificaciones", o.id]);
+    if (o.fin && o.fin < h && o.estado === "curso") A.push(["medio", `${corto(o.nombre)}: fuera de plazo`, `Tenía que acabar el ${fFecha(o.fin)} y va por el ${fPct(c.avance, 0)}.`, "planificacion", o.id]);
     if (act("prl") && o.estado === "curso") { const falta = [["plan","plan de seguridad"],["apertura","comunicación de apertura"]].filter(([k]) => !o.docs?.[k]).map(x => x[1]);
-      if (falta.length) A.push(["alto", `${corto(o.nombre)}: falta ${falta.join(" y ")}`, "Es de lo primero que piden en una inspección de trabajo.", "prl"]); }
+      if (falta.length) A.push(["alto", `${corto(o.nombre)}: falta ${falta.join(" y ")}`, "Es de lo primero que piden en una inspección de trabajo.", "prl", o.id]); }
   });
   D.facturas.filter(f => !f.cobrado && f.vence < h).forEach(f => A.push(["alto", `Cobro vencido: ${corto(nomCli(obraP(f.obra)?.cliente), 34)}`, `${f.concepto}: ${fEur(tFac(f).total)}, venció el ${fFecha(f.vence)}.`, "certificaciones"]));
   D.obras.filter(o => o.estado === "terminada" && o.finReal && o.finReal <= sumaDias(h, -365)).forEach(o => { const r = calcObra(o).retPend; if (r > 0) A.push(["medio", `Retención que ya puedes reclamar`, `${fEur(r)} de ${corto(o.nombre, 34)}: hace más de un año que la terminaste.`, "certificaciones"]); });
@@ -1062,7 +1068,7 @@ function avisos(){
   if (act("tesoreria")) { let s = num(aj.saldo), min = s, fmin = null; movimientos(90).forEach(m => { s += m.importe; if (s < min) { min = s; fmin = m.fecha; } });
     if (String(aj.saldo).trim() !== "" && min < 0) A.push(["alto", "Te vas a quedar sin dinero en el banco", `Con lo previsto, el ${fFecha(fmin)} estarías en ${fEur0(min)}. Adelanta cobros o retrasa pagos.`, "tesoreria"]); }
   const orden = {alto:0, medio:1, info:2, ok:3};
-  return A.map(([nivel, titulo, detalle, modulo]) => ({nivel, titulo, detalle, modulo})).filter(a => !a.modulo || activo(a.modulo) || ["obras"].includes(a.modulo)).sort((a, b) => orden[a.nivel] - orden[b.nivel]);
+  return A.map(([nivel, titulo, detalle, modulo, obra]) => ({nivel, titulo, detalle, modulo, obra})).filter(a => !a.modulo || activo(a.modulo) || ["obras"].includes(a.modulo)).sort((a, b) => orden[a.nivel] - orden[b.nivel]);
 }
 
 /* Las tres cosas que más dinero te ahorran esta semana */
@@ -1107,7 +1113,7 @@ const UI = {
     const est = {alto:["av-alto","triangle-alert","Importante"], medio:["av-medio","circle-alert","Atención"], ok:["av-ok","circle-check","Bien"], info:["av-info","info","Para revisar"]};
     if (!lista.length) return `<ul class="avisos-lista"><li><span class="av-ico av-ok">${ico("circle-check")}</span><div><p class="av-tit">Todo en orden</p><p class="av-det">Nada se sale de tus objetivos.</p></div></li></ul>`;
     return `<ul class="avisos-lista">${lista.slice(0, max).map(a => `<li><span class="av-ico ${est[a.nivel][0]}">${ico(est[a.nivel][1])}<span class="sr-only">${est[a.nivel][2]}:</span></span>
-      <div><p class="av-tit">${esc(a.titulo)}${a.modulo ? ` <a href="#" data-ir="${a.modulo}">Ver</a>` : ""}</p><p class="av-det">${esc(a.detalle)}</p></div></li>`).join("")}</ul>`;
+      <div><p class="av-tit">${esc(a.titulo)}${a.obra && a.modulo === "obras" ? ` <a href="#" data-accion="abrir-obra" data-id="${a.obra}">Ver</a>` : a.modulo ? ` <a href="#" data-ir="${a.modulo}">Ver</a>` : ""}</p><p class="av-det">${esc(a.detalle)}</p></div></li>`).join("")}</ul>`;
   },
   tabla(cols, filas, {pie = "", clase = "", vacio = "Sin datos todavía."} = {}){
     if (!filas.length) return `<p class="vacio-msg">${vacio}</p>`;
@@ -1323,7 +1329,7 @@ document.addEventListener("click", async e => {
   if (t.dataset.ir) { e.preventDefault(); return ir(t.dataset.ir); }
   if (t.id === "descargar" || t.id === "descargar-fin") return descargarDatos();
   if (t.id === "ver-datos") return abrirPrograma();
-  if (t.id === "campana") return ir("panel");
+  if (t.id === "campana") return verAvisos();
   const a = t.dataset.accion;
   if (a === "exportar") return MOD[actual].exportar?.();
   if (a === "imprimir") return window.print();
@@ -1342,6 +1348,23 @@ async function borrarDe(col, id, pregunta){
   if (pregunta && !await confirmar(pregunta)) return false;
   D[col] = D[col].filter(x => x.id !== id); guardar(); pintar(); return true;
 }
+
+/* Campana: lista de avisos desplegable */
+function cerrarAvisos(){ $("#pop-avisos")?.remove(); $("#campana")?.setAttribute("aria-expanded", "false"); }
+function verAvisos(){
+  if ($("#pop-avisos")) return cerrarAvisos();
+  const orden = {alto:0, medio:1, info:2, ok:3}, xs = avisos().sort((a, b) => orden[a.nivel] - orden[b.nivel]), imp = xs.filter(a => a.nivel === "alto" || a.nivel === "medio").length;
+  const pop = document.createElement("div"); pop.id = "pop-avisos"; pop.className = "pop-avisos"; pop.setAttribute("role", "dialog"); pop.setAttribute("aria-label", "Avisos");
+  pop.innerHTML = `<div class="pop-cab"><strong>${imp ? pl(imp, "aviso") + " que revisar" : "Sin avisos importantes"}</strong><button type="button" class="tb-ico" data-cerrar-avisos aria-label="Cerrar">${ico("x")}</button></div>
+    <div class="pop-cuerpo">${UI.avisos(xs, 40)}</div>
+    <div class="pop-pie">Pulsa «Ver» en cada aviso para ir a donde se arregla.</div>`;
+  $("#campana").closest(".tb-der").appendChild(pop); $("#campana").setAttribute("aria-expanded", "true");
+}
+document.addEventListener("click", e => {
+  const pop = $("#pop-avisos"); if (!pop) return;
+  if (e.target.closest("[data-cerrar-avisos]") || e.target.closest("#pop-avisos [data-ir], #pop-avisos [data-accion]") || (!e.target.closest("#pop-avisos") && !e.target.closest("#campana"))) cerrarAvisos();
+}, true);
+document.addEventListener("keydown", e => { if (e.key === "Escape") cerrarAvisos(); });
 
 /* ===== Piezas de interfaz propias de este programa ===== */
 Object.assign(UI, {
