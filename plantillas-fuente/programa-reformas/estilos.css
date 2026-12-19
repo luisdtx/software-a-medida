@@ -585,3 +585,31 @@ input.campo-tabla[type=date]{width:138px;padding-right:4px}
   .tabla-avance td,.tabla-avance th{padding-left:4px;padding-right:4px}
   .tabla-avance .fila-cap .btn-peq{display:flex;margin:6px 0 0}
 }
+
+/* ===== Fotos de obra ===== */
+.foto-mini{position:relative;display:inline-block;padding:0;border:1px solid var(--linea);border-radius:8px;overflow:hidden;background:#f2eee6;cursor:zoom-in;width:44px;height:44px;flex:none;vertical-align:middle}
+.foto-mini img{width:100%;height:100%;object-fit:cover;display:block}
+.foto-mini:focus-visible{outline:3px solid var(--acento);outline-offset:2px}
+.foto-rota::after{content:"Sin foto";position:absolute;inset:0;display:grid;place-items:center;font-size:10px;color:#6b6457}
+.foto-mas{height:44px;min-width:40px;border:1px solid var(--linea);border-radius:8px;background:#fff;font-weight:700;cursor:pointer}
+.fotos-celda{display:inline-flex;gap:6px;align-items:center;flex-wrap:wrap;min-width:52px}
+.fotos-celda .btn-foto{height:44px;min-width:44px;justify-content:center;padding:0 10px}
+.fotos-subir{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.fotos-subir .campo{flex:1 1 260px;min-width:0}
+.fotos-dia{margin:14px 0 8px;font-weight:700;font-size:14px}
+.fotos-galeria{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
+.foto-g{width:100%;height:auto;aspect-ratio:4/3;display:block}
+.foto-pie{position:absolute;left:0;right:0;bottom:0;padding:18px 8px 6px;background:linear-gradient(transparent,rgb(0 0 0 / .65));color:#fff;font-size:12px;line-height:1.3;text-align:left}
+.visor-fondo{position:fixed;inset:0;background:rgb(23 20 15 / .82);display:grid;place-items:center;z-index:90;padding:12px}
+.visor-caja{background:#fff;border-radius:14px;max-width:min(1000px,100%);width:100%;max-height:calc(100vh - 24px);display:flex;flex-direction:column;overflow:hidden}
+.visor-img{position:relative;background:#17140f;display:grid;place-items:center;min-height:200px;flex:1 1 auto;overflow:hidden}
+.visor-img img{max-width:100%;max-height:calc(100vh - 190px);object-fit:contain;display:block}
+.visor-antes,.visor-despues{position:absolute;top:50%;transform:translateY(-50%);z-index:1;width:44px;height:44px;justify-content:center;padding:0;background:#fff}
+.visor-antes{left:8px}.visor-antes svg{transform:rotate(180deg)}
+.visor-despues{right:8px}
+.visor-pie{display:flex;gap:12px;justify-content:space-between;align-items:center;flex-wrap:wrap;padding:12px 16px}
+.visor-pie p{margin:0}
+.visor-pie .sub{display:block}
+.acta-fotos{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 10px}
+.acta-foto{width:150px;height:112px;object-fit:cover;border-radius:6px;border:1px solid var(--linea)}
+@media print{.acta-foto{width:5.5cm;height:4.1cm;break-inside:avoid}}

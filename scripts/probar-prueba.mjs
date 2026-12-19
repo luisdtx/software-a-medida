@@ -456,6 +456,92 @@ await comprobar('el dueño sigue guardando todo, y al quitar un acceso deja de e
   assert.equal((await guardarDatos(tokOfi, d, null)).status, 401);
 });
 
+/* ===== Fotos de obra ===== */
+const fotosF = await fn('fotos');
+const jpg = (n = 2000, semilla = 1) => { const b = Buffer.alloc(n, semilla); b[0] = 0xff; b[1] = 0xd8; b[2] = 0xff; b[3] = 0xe0; return b; };
+const idF = () => 'f' + Math.random().toString(36).slice(2, 12);
+const subirFoto = (token, extra = {}) => fotosF(peticion('/api/prueba/fotos', { metodo: 'POST', token, cuerpo: { id: idF(), obra: 'o1', donde: 'avance', ref: '', nota: 'Tabique terminado', imagen: jpg().toString('base64'), ...extra } }));
+const listaFotos = async (token) => (await (await fotosF(peticion('/api/prueba/fotos', { token }))).json()).fotos;
+let fotoDueno, fotoJefe, fotoO2;
+await comprobar('fotos: el dueño sube a cualquier obra; la foto va aparte de los datos y no dice qué enlace la subió', async () => {
+  const antes = JSON.stringify((await lib.leer(emp3.clave)).datos).length;
+  const r = await subirFoto(emp3.token, { obra: 'o2', donde: 'incidencia', ref: 'i9' });
+  assert.equal(r.status, 200);
+  fotoO2 = (await r.json()).foto;
+  assert.equal(fotoO2.quitar, true);
+  assert.equal(fotoO2.autor, undefined);
+  fotoDueno = (await (await subirFoto(emp3.token)).json()).foto;
+  assert.equal(JSON.stringify((await lib.leer(emp3.clave)).datos).length, antes);   // los 400 KB de datos no cambian
+  const l = await listaFotos(emp3.token);
+  assert.deepEqual(l.map((f) => f.id).sort(), [fotoO2.id, fotoDueno.id].sort());
+  const img = await fotosF(peticion(`/api/prueba/fotos?id=${fotoDueno.id}`, { token: emp3.token }));
+  assert.equal(img.status, 200);
+  assert.equal(img.headers.get('content-type'), 'image/jpeg');
+  assert.ok(Buffer.from(await img.arrayBuffer()).equals(jpg()));
+});
+await comprobar('fotos: el jefe de obra sube y ve solo las de sus obras, y solo quita las suyas', async () => {
+  const r = await subirFoto(tokJefe, { donde: 'repaso', ref: 'rj2' });
+  assert.equal(r.status, 200);
+  fotoJefe = (await r.json()).foto;
+  assert.equal(fotoJefe.quien, 'Antonio Gil');
+  assert.equal((await subirFoto(tokJefe, { obra: 'o2' })).status, 403);              // no es su obra
+  assert.equal((await subirFoto(tokJefe, { obra: 'no-existe' })).status, 403);
+  const l = await listaFotos(tokJefe);
+  assert.deepEqual(l.map((f) => f.id).sort(), [fotoDueno.id, fotoJefe.id].sort());
+  assert.equal(l.find((f) => f.id === fotoDueno.id).quitar, false);
+  assert.equal(l.find((f) => f.id === fotoJefe.id).quitar, true);
+  assert.equal((await fotosF(peticion(`/api/prueba/fotos?id=${fotoO2.id}`, { token: tokJefe }))).status, 404);
+  assert.equal((await fotosF(peticion(`/api/prueba/fotos?id=${fotoDueno.id}`, { token: tokJefe }))).status, 200);
+  assert.equal((await fotosF(peticion(`/api/prueba/fotos?id=${fotoDueno.id}`, { metodo: 'DELETE', token: tokJefe }))).status, 403);
+  assert.equal((await fotosF(peticion(`/api/prueba/fotos?id=${fotoO2.id}`, { metodo: 'DELETE', token: tokJefe }))).status, 403);
+  const fj = (await (await subirFoto(tokJefe)).json()).foto;
+  assert.equal((await fotosF(peticion(`/api/prueba/fotos?id=${fj.id}`, { metodo: 'DELETE', token: tokJefe }))).status, 200);
+  assert.equal(await lib.leerFoto(emp3.clave, fj.id), null);
+  assert.ok(!(await lib.leer(emp3.clave)).fotos.some((f) => f.id === fj.id));
+});
+await comprobar('fotos: la oficina ve y quita todas; el enlace de partes del trabajador no sirve', async () => {
+  const ofi = (await crearAcc({ rol: 'oficina', trabajador: 't2' })).token;
+  const tra = (await crearAcc({ rol: 'trabajador', trabajador: 't2' })).token;
+  assert.equal((await listaFotos(ofi)).length, 3);
+  assert.equal((await fotosF(peticion('/api/prueba/fotos', { token: tra }))).status, 403);
+  assert.equal((await subirFoto(tra)).status, 403);
+  assert.equal((await fotosF(peticion('/api/prueba/fotos', { token: 'x'.repeat(40) }))).status, 401);
+  const f = (await (await subirFoto(ofi, { obra: 'o2' })).json()).foto;
+  assert.equal((await fotosF(peticion(`/api/prueba/fotos?id=${f.id}`, { metodo: 'DELETE', token: ofi }))).status, 200);
+});
+await comprobar('fotos: solo JPEG, de tamaño razonable, con id válido y sin repetir; en restauración no hay fotos', async () => {
+  assert.equal((await subirFoto(emp3.token, { imagen: Buffer.from('<svg onload=alert(1)>'.repeat(10)).toString('base64') })).status, 400);
+  assert.equal((await subirFoto(emp3.token, { imagen: jpg(410_000).toString('base64') })).status, 413);
+  assert.equal((await subirFoto(emp3.token, { id: '../../x' })).status, 400);
+  assert.equal((await subirFoto(emp3.token, { donde: 'otra-cosa' })).status, 400);
+  assert.equal((await subirFoto(emp3.token, { id: fotoDueno.id })).status, 409);
+  assert.equal((await fotosF(peticion('/api/prueba/fotos', { token: restauracion.token }))).status, 400);
+});
+await comprobar('fotos: varias a la vez no se pisan, y no pasan de 60 por prueba', async () => {
+  const rs = await Promise.all(Array.from({ length: 5 }, () => subirFoto(emp3.token)));
+  assert.deepEqual(rs.map((r) => r.status), [200, 200, 200, 200, 200]);
+  let n = (await lib.leer(emp3.clave)).fotos.length;
+  assert.equal(n, 8);
+  while (n < lib.MAX_FOTOS) { assert.equal((await subirFoto(emp3.token)).status, 200); n++; }
+  const r = await subirFoto(emp3.token);
+  assert.equal(r.status, 409);
+  assert.equal((await r.json()).error, 'demasiadas');
+  assert.equal((await lib.leer(emp3.clave)).fotos.length, lib.MAX_FOTOS);
+});
+await comprobar('fotos: terminada la prueba se ven y se descargan, pero no se suben ni se quitan; se borran con la prueba', async () => {
+  await lib.actualizarPrueba(emp3.clave, (x) => { x.fin = '2000-01-01T00:00:00.000Z'; });
+  assert.equal((await subirFoto(emp3.token)).status, 403);
+  assert.equal((await fotosF(peticion(`/api/prueba/fotos?id=${fotoDueno.id}`, { metodo: 'DELETE', token: emp3.token }))).status, 403);
+  const l = await listaFotos(emp3.token);
+  assert.equal(l.length, lib.MAX_FOTOS);
+  assert.ok(l.every((f) => f.quitar === false));
+  assert.equal((await fotosF(peticion(`/api/prueba/fotos?id=${fotoDueno.id}`, { token: emp3.token }))).status, 200);
+  const r = await lib.leer(emp3.clave);
+  await lib.borrarPrueba(emp3.clave, r);
+  assert.equal(await lib.leer(emp3.clave), null);
+  for (const f of r.fotos) assert.equal(await lib.leerFoto(emp3.clave, f.id), null);
+});
+
 await blobs.stop();
 fs.rmSync(carpeta, { recursive: true, force: true });
 console.log(process.exitCode ? '\nHAY FALLOS' : `\nTodo bien: ${pasadas} comprobaciones`);

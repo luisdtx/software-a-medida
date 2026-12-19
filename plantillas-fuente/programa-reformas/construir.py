@@ -13,6 +13,7 @@ from pathlib import Path
 AQUI = Path(__file__).parent
 RAIZ = AQUI.parent.parent
 DIAS = 7
+RETENCION = int(re.search(r"retencion_dias:\s*(\d+)", (RAIZ / "src" / "config" / "sitio.yaml").read_text()).group(1))
 iconos = json.loads(re.search(r"const ICO = (\{.*?\});", (AQUI / "js" / "01-iconos.js").read_text(), re.S).group(1))
 
 NAV = [
@@ -32,7 +33,7 @@ def permisos_js():
     codigo = (RAIZ / "netlify" / "lib" / "permisos.mjs").read_text()
     codigo = re.sub(r"^export ", "", codigo, flags=re.M)
     return ("/* ===== Permisos del equipo (copia de netlify/lib/permisos.mjs, la usa la vista previa) ===== */\n"
-            "const PERMISOS = (() => {\n" + codigo + "\nreturn { filtrar, aplicar };\n})();\n")
+            "const PERMISOS = (() => {\n" + codigo + "\nreturn { filtrar, aplicar, puedeVerFoto, puedeSubirFoto, puedeQuitarFoto };\n})();\n")
 
 
 def construir(modo):
@@ -46,7 +47,7 @@ def construir(modo):
     js = permisos_js() + "\n" + js
     html = (AQUI / "plantilla.html").read_text()
     for k, v in {"__CSS__": (AQUI / "estilos.css").read_text(), "__NAV__": "\n".join(nav), "__MAS__": mas, "__JS__": js,
-                 "__MODO__": modo, "__DIAS__": str(DIAS), "__ICO_BELL__": iconos["bell"], "__ICO_DOWNLOAD__": iconos["download"],
+                 "__MODO__": modo, "__DIAS__": str(DIAS), "__RETENCION__": str(RETENCION), "__ICO_BELL__": iconos["bell"], "__ICO_DOWNLOAD__": iconos["download"],
                  "__ICO_PLUS__": iconos["circle-plus"]}.items():
         html = html.replace(k, v)
     return html

@@ -39,13 +39,14 @@ MOD.obras = {
           {vacio:D.obras.length ? "No hay obras aquí." : "Todavía no tienes obras asignadas. Pide al dueño del programa que te ponga como jefe de obra en las tuyas."}), {completo:true}) + `</div>`;
   },
   fichaJefe(o, c){
-    const tabs = verDinero() ? [["avance","Avance"],["resumen","Cómo va"],["costes","Costes"]] : [["avance","Avance"]];
+    const nf = fotosObra(o.id).length, tf = ["fotos", `Fotos${nf ? ` (${nf})` : ""}`];
+    const tabs = verDinero() ? [["avance","Avance"],tf,["resumen","Cómo va"],["costes","Costes"]] : [["avance","Avance"],tf];
     if (!tabs.some(t => t[0] === obraTab)) obraTab = "avance";
     const cl = cli(o.cliente), sub = [o.codigo, cl ? cl.nombre + (cl.telefono ? ` (${cl.telefono})` : "") : "", o.direccion, o.fin ? `fin previsto ${fFecha(o.fin)}` : ""].filter(Boolean).map(esc).join(" · ");
     const cab = UI.cabecera("Obras", esc(o.nombre || "Obra sin nombre"), `${sub}${sub ? " · " : ""}${estadoObra(o.estado)}`,
       `<span class="fila-btns" style="margin:0"><button class="btn-sec btn-peq" type="button" data-accion="obra-volver">${ico("chevron-right")}Tus obras</button></span>`);
-    const cuerpo = obraTab === "resumen" ? this.resumen(o, c) : obraTab === "costes" ? this.costes(o, c) : this.avance(o, c);
-    return cab + (tabs.length > 1 ? UI.tabs(tabs, obraTab, "obra-tab") : "") + cuerpo;
+    const cuerpo = obraTab === "resumen" ? this.resumen(o, c) : obraTab === "costes" ? this.costes(o, c) : obraTab === "fotos" ? `<div class="bloques">${cajaFotosObra(o)}</div>` : this.avance(o, c);
+    return cab + UI.tabs(tabs, obraTab, "obra-tab") + cuerpo;
   },
   /* Avance para el jefe de obra: el % hecho de cada partida, sin precios (salvo con «ver precios») */
   avance(o, c){
@@ -65,10 +66,10 @@ MOD.obras = {
   },
   ficha(o){
     if (esJefe()) return this.fichaJefe(o, calcObra(o));
-    const c = calcObra(o), tabs = [["resumen","Resumen"],["partidas","Partidas y avance"],["costes","Costes"],["extras",`Extras${c.extrasPend.length ? ` (${c.extrasPend.length})` : ""}`],["cobros","Cobros"],["datos","Datos de la obra"]];
+    const nf = fotosObra(o.id).length, c = calcObra(o), tabs = [["resumen","Resumen"],["partidas","Partidas y avance"],["costes","Costes"],["extras",`Extras${c.extrasPend.length ? ` (${c.extrasPend.length})` : ""}`],["cobros","Cobros"],["fotos",`Fotos${nf ? ` (${nf})` : ""}`],["datos","Datos de la obra"]];
     const cab = UI.cabecera("Obras", esc(o.nombre || "Obra sin nombre"), `${esc(o.codigo || "")} · ${esc(nomCli(o.cliente))} · ${estadoObra(o.estado)}${o.fin ? ` · fin previsto ${fFecha(o.fin)}` : ""}`,
       `<span class="fila-btns" style="margin:0"><button class="btn-sec btn-peq" type="button" data-accion="obra-informe">${ico("printer")}Informe de la obra</button><button class="btn-sec btn-peq" type="button" data-accion="obra-volver">${ico("chevron-right")}Todas las obras</button></span>`);
-    const cuerpo = {resumen:() => this.resumen(o, c), partidas:() => this.partidas(o, c), costes:() => this.costes(o, c), extras:() => this.extras(o, c), cobros:() => this.cobros(o, c), datos:() => this.datos(o)}[obraTab] || (() => this.resumen(o, c));
+    const cuerpo = {resumen:() => this.resumen(o, c), partidas:() => this.partidas(o, c), costes:() => this.costes(o, c), extras:() => this.extras(o, c), cobros:() => this.cobros(o, c), fotos:() => `<div class="bloques">${cajaFotosObra(o)}</div>`, datos:() => this.datos(o)}[obraTab] || (() => this.resumen(o, c));
     return cab + UI.tabs(tabs, obraTab, "obra-tab") + cuerpo() + `<div class="bloques">${informeObra(o, c)}</div>`;
   },
   resumen(o, c){
@@ -206,7 +207,8 @@ MOD.obras = {
       D.obras.push(o); obraSel = o.id; obraTab = "datos"; guardar(); pintar();
     },
     async "obra-cliente-nuevo"(){ const c = await nuevoCliente(); if (!c) return; obraP(obraSel).cliente = c.id; guardar(); pintar(); },
-    async "obra-borrar"(){ const o = obraP(obraSel); if (!o || !await confirmar(`Se borrará «${o.nombre || "la obra"}» con sus partes, compras, extras y cobros. ¿Seguimos?`)) return;
+    async "obra-borrar"(){ const o = obraP(obraSel); if (!o || !await confirmar(`Se borrará «${o.nombre || "la obra"}» con sus partes, compras, extras, cobros y fotos. ¿Seguimos?`)) return;
+      await quitarFotos(f => f.obra === o.id);
       ["partes","costes","usos","extras","facturas","incidencias","subcontratos"].forEach(k => { D[k] = D[k].filter(x => x.obra !== o.id); });
       D.obras = D.obras.filter(x => x.id !== o.id); obraSel = null; guardar(); pintar(); },
     "partida-nueva"(el){ const o = obraP(obraSel); o.partidas.push({id:uid(), cap:el.dataset.id, codigo:"", desc:"", ud:"ud", med:1, pv:"", mo:"", mat:"", maq:"", sub:"", av:0}); guardar(); pintar(); },

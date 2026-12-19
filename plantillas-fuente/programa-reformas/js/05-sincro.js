@@ -98,7 +98,7 @@ function empezarSincro(){
   traerBuzon();
   // En la vista previa se mira cada 4 segundos (otra pestaña puede ser el jefe de obra); en la web, cada minuto
   // y medio: el dueño y la oficina recogen el buzón, el jefe de obra se pone al día con lo que guardan los demás.
-  setInterval(() => { if (!document.hidden) (MODO === "local" || ROL === "jefe" ? sincronizar() : traerBuzon()); }, MODO === "local" ? 4000 : 90000);
+  setInterval(() => { if (!document.hidden) { (MODO === "local" || ROL === "jefe" ? sincronizar() : traerBuzon()); refrescarFotos(); } }, MODO === "local" ? 4000 : 90000);
   document.addEventListener("visibilitychange", () => { if (!document.hidden) sincronizar(); });
 }
 

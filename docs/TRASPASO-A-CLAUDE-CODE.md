@@ -26,7 +26,7 @@ Escrito el 19 de diciembre de 2026 al pasar el trabajo del chat de Claude a Clau
 6. **Git:** trabaja en ramas y abre PR; nunca push directo a `main`. Las fusiona Luis en GitHub.
 7. **Lo generado no se edita a mano:** `public/plantillas/**/index.html` sale de `plantillas-fuente/*.py` (y el escandallo de `plantillas-fuente/escandallo.html`); `public/prueba/<sector>/index.html` y `vista-previa/prueba-<sector>.html` salen de `plantillas-fuente/programa-<sector>/construir.py`. Cambia la fuente y regenera.
 8. **Nada de `confirm()`, `alert()` ni `prompt()`**: el visor de vistas previas los bloquea y parece que los botones no funcionan. Usa los diálogos de la página (`confirmar`, `avisar`, `pedir`, que devuelven promesas; el manejador tiene que ser `async`).
-9. **Sin fotos** en la prueba: el servidor limita los datos a `MAX_DATOS = 400_000` bytes (el logo se reduce a menos de 50 KB).
+9. **Sin fotos** en los datos de la prueba: el servidor limita los datos a `MAX_DATOS = 400_000` bytes (el logo se reduce a menos de 50 KB). Las fotos de obra de construcción van aparte (`/api/prueba/fotos`, almacén `pruebas-fotos`, máximo 60 por prueba).
 10. **Prueba siempre** antes de enseñar nada (ver `pruebas/README.md`). Luis no tolera botones que no hacen nada ni textos que no aparecen.
 
 ## 4. Estado del repositorio (GitHub `luisdtx/software-a-medida`)

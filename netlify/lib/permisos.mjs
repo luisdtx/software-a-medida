@@ -71,6 +71,23 @@ export function filtrar(d, acceso) {
   };
 }
 
+/* Fotos de obra: el dueño y la oficina, todas; el jefe de obra, las de sus obras, y solo quita las suyas.
+   `acceso` null = el dueño. */
+export function puedeVerFoto(d, acceso, f) {
+  if (!acceso || acceso.rol === 'oficina') return true;
+  return acceso.rol === 'jefe' && obrasDe(d, acceso).has(f?.obra);
+}
+export function puedeSubirFoto(d, acceso, obra) {
+  const o = (d?.obras ?? []).find((x) => x?.id === obra);
+  if (!o) return false;
+  if (!acceso || acceso.rol === 'oficina') return true;
+  return acceso.rol === 'jefe' && !!o.jefe && o.jefe === acceso.trabajador;
+}
+export function puedeQuitarFoto(d, acceso, f) {
+  if (!acceso || acceso.rol === 'oficina') return true;
+  return acceso.rol === 'jefe' && f?.autor === acceso.id && obrasDe(d, acceso).has(f?.obra);
+}
+
 /**
  * Aplica a los datos completos de la empresa (`actual`) lo que envía alguien que no es el dueño.
  * `antes` es lo que esa persona recibió (filtrado) y `nuevo` lo que envía. Devuelve

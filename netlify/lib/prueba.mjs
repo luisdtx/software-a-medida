@@ -30,6 +30,8 @@ export const SECTORES = ['restauracion', 'reformas'];                           
 export const MAX_DATOS = 400_000;                                      // tamaño máximo de los datos de una prueba (bytes)
 const MAX_ENLACES = 5;                                                 // enlaces válidos a la vez (ordenador, móvil…)
 export const MAX_ACCESOS = 40;                                         // enlaces del equipo por prueba
+export const MAX_FOTOS = 60;                                           // fotos de obra por prueba (unos 9 MB)
+export const MAX_FOTO = 400_000;                                       // bytes por foto (el programa las deja en unos 150 KB)
 export const ROLES = ['dueno', 'oficina', 'jefe', 'trabajador'];       // quién puede entrar en una prueba (ver permisos.mjs)
 
 const almacen = (nombre) => getStore({ name: nombre, consistency: 'strong' });
@@ -273,8 +275,18 @@ export async function sumarLectura(clave, max) {
   return true;
 }
 
+/* ===== Fotos de obra (construcción) =====
+   Cada foto es un archivo aparte del almacén «pruebas-fotos» («prueba/foto»); la lista, con la obra y
+   para qué es, va en la propia prueba (r.fotos). Se borran con la prueba. */
+const fotos = () => almacen('pruebas-fotos');
+export const guardarFoto = (clave, id, bytes) => fotos().set(`${clave}/${id}`, bytes);
+export const leerFoto = (clave, id) => fotos().get(`${clave}/${id}`, { type: 'arrayBuffer' });
+export const quitarFoto = (clave, id) => fotos().delete(`${clave}/${id}`);
+
 export async function borrarPrueba(clave, r) {
   const tokens = almacen('pruebas-tokens');
+  const { blobs } = await fotos().list({ prefix: `${clave}/` });
+  await Promise.all(blobs.map((b) => fotos().delete(b.key).catch(() => {})));
   await Promise.all([...(r.tokens ?? []), ...(r.accesos ?? []).map((a) => a.th)].map((t) => tokens.delete(t).catch(() => {})));
   await Promise.all((await listarBuzon(clave)).map((k) => sacarDelBuzon(k).catch(() => {})));
   await almacen('pruebas-lecturas').delete(clave).catch(() => {});

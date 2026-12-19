@@ -58,6 +58,7 @@ function pintar(){
   const k = a && a.closest?.("#contenido") ? claves.find(c => a.dataset?.[c] != null) : null, sel = k ? `[data-${k}="${CSS.escape(a.dataset[k])}"]` : null;
   $("#contenido").innerHTML = ejemploAviso + barraVolver() + MOD[actual].render();
   MOD[actual].despues?.();
+  ponerFotos($("#contenido"));
   // Los ajustes son del dueño: la oficina los ve donde salgan, pero no los cambia
   if (!esDueno()) document.querySelectorAll('#contenido [data-b^="ajustes::"]').forEach(x => { x.disabled = true; x.title = "Lo cambia el dueño del programa"; });
   if (sel) { const n = $("#contenido " + sel); n?.focus({preventScroll:true}); }
@@ -111,7 +112,8 @@ document.addEventListener("click", async e => {
   if (soloLectura && !NAVEGAR.includes(a)) return;
   if (prohibida(a)) { e.preventDefault(); return avisar(esJefe() && NO_JEFE_ACC.includes(a) ? "Esto lo lleva la oficina o el dueño del programa: con tu acceso no se puede." : "Esto solo lo puede hacer el dueño del programa."); }
   if (a === "empezar") {
-    if (!await confirmar("Se borrará la empresa de ejemplo para que empieces con tus datos. ¿Seguimos?")) return;
+    if (!await confirmar(`Se borrará la empresa de ejemplo${FOTOS.length ? ` y ${FOTOS.length === 1 ? "la foto que has subido" : `las ${FOTOS.length} fotos que has subido`}` : ""} para que empieces con tus datos. ¿Seguimos?`)) return;
+    await quitarFotos(() => true);
     D = vacio(); D.ajustes.negocio = estado?.negocio || ""; guardar();
     REINICIAR.forEach(f => f());
     return ir("ajustes");

@@ -18,6 +18,7 @@ function apiLocal(ruta, op = {}){
   const rol = acc ? acc.rol : "dueno";
   if (!["dueno","oficina","jefe"].includes(rol)) return resp({error:"rol"}, 403);
   const datos = leerLocal(CLAVE_LOCAL, null), ver = leerLocal(CLAVE_VER_LOCAL, null), [r] = ruta.split("?");
+  if (r === "/fotos") return fotosLocal(ruta, op, acc, datos);
   if (r === "/estado") {
     if (ruta.includes("solo=version")) return resp({actualizado:ver, activa:true});
     const e = {activa:true, diasRestantes:5, fin:sumaDias(hoy(), 5), actualizado:ver};
@@ -55,14 +56,16 @@ async function arrancar(){
   base = estado.actualizado || null; D0 = copia(D);
   if (!estado.activa) return pantallaTerminada();
   abrirPrograma();
+  refrescarFotos();
   empezarSincro();
 }
 function pantallaTerminada(){
   soloLectura = true;
   document.body.classList.toggle("no-dueno", ROL !== "dueno");
   $("#terminada-texto").textContent = ROL !== "dueno" ? `La prueba gratis de ${D.ajustes.negocio || "tu empresa"} terminó el ${fFechaLarga(String(estado.fin).slice(0,10))}. Puedes ver los datos, pero ya no se guardan cambios.`
-    : `Tu prueba gratis terminó el ${fFechaLarga(String(estado.fin).slice(0,10))}. Tus datos siguen guardados unos días: puedes verlos y descargarlos. Si quieres tu programa a medida, los cargamos en él y no empiezas de cero.`;
+    : `Tu prueba gratis terminó el ${fFechaLarga(String(estado.fin).slice(0,10))}. Tus datos y tus fotos siguen guardados ${RETENCION_DIAS} días: puedes verlos y descargarlos. Si quieres tu programa a medida, los cargamos en él y no empiezas de cero.`;
   pantalla("terminada");
+  cargarFotos().then(() => $("#descargar-fotos-fin").classList.toggle("oculto", !FOTOS.length));
 }
 
 /* Guardado. «base» es la versión de los datos que tenemos (la marca «actualizado» del servidor) y
