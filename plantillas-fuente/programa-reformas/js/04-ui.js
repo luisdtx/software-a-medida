@@ -1,7 +1,7 @@
 /* ===== Componentes de interfaz (mismo estilo que la demo de la web) ===== */
 const UI = {
   cabecera(modulo, titulo, meta, acciones = ""){
-    const aMedida = !/medida/i.test(modulo) ? ` <a href="#" data-ir="medida" class="a-medida">¿Lo quieres a tu manera?</a>` : "";
+    const aMedida = !/medida/i.test(modulo) && esDueno() ? ` <a href="#" data-ir="medida" class="a-medida">¿Lo quieres a tu manera?</a>` : "";
     return `<div class="vista-cab"><div><p class="miga">${SECTOR_TXT}${ico("chevron-right")}${modulo}</p><h1 class="vista-tit">${titulo}</h1><p class="vista-meta">${meta}${aMedida}</p></div>${acciones ? `<div class="vista-acc">${acciones}</div>` : ""}</div>`;
   },
   pregunta(p, r, extra = ""){
@@ -38,7 +38,7 @@ const UI = {
       : `<input class="campo${tipo === "num" ? " dcha num" : ""}" ${attrs} value="${esc(tipo === "num" ? ec(valor) : valor)}"${tipo === "num" ? ' inputmode="decimal"' : ""}${ph ? ` placeholder="${esc(ph)}"` : ""}${ancho ? ` style="width:${ancho}"` : ""}>`;
     return `<div class="fcampo"><label>${etq}</label><div class="fcampo-in">${input}${sufijo ? `<span class="sufijo">${sufijo}</span>` : ""}</div></div>`;
   },
-  btn(texto, accion, {icono = "", sec = false, extra = ""} = {}){ return `<button class="${sec ? "btn-sec" : "btn"}" type="button" data-accion="${accion}" ${extra}>${icono ? ico(icono) : ""}${texto}</button>`; },
+  btn(texto, accion, {icono = "", sec = false, extra = ""} = {}){ if (typeof prohibida === "function" && D && prohibida(accion)) return ""; return `<button class="${sec ? "btn-sec" : "btn"}" type="button" data-accion="${accion}" ${extra}>${icono ? ico(icono) : ""}${texto}</button>`; },
   mesSelect(m){ return `<select class="campo campo-mes" data-mes>${mesesDisponibles().map(x => `<option value="${x}" ${x === m ? "selected" : ""}>${mesAnio(x)}</option>`).join("")}</select>`; }
 };
 function mesesDisponibles(){

@@ -260,6 +260,15 @@ label.btn-foto input{position:absolute;inset:0;opacity:0;width:1px;height:1px}
 .lectura.lect-ok{background:var(--ok-f);border-color:#CFE5D6}.lectura.lect-mal{background:var(--alto-f);border-color:#F0CFCB}
 .lect-img{width:84px;height:112px;object-fit:cover;object-position:top;border-radius:6px;border:1px solid var(--linea);background:#fff;flex:none}
 .lectura > div{padding-right:22px}
+.lineas-alb{margin-top:14px;border-top:1px solid var(--linea);padding-top:12px}
+.lin-cab,.lin-fila{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1.3fr) 104px 118px 32px;gap:8px;align-items:start}
+.lin-cab{font-size:.78rem;color:var(--gris);font-weight:600;padding-bottom:6px;border-bottom:1px solid var(--linea)}
+.lin-fila{padding:8px 0;border-bottom:1px solid var(--linea-s)}
+.lin-fila .campo{width:100%;min-width:0}.lin-x{padding-top:6px}.lin-etq{display:none}
+@media (max-width:640px){.lin-cab{display:none}.lin-fila{grid-template-columns:1fr 1fr 32px;grid-template-areas:"d d x" "c c c" "i v v";padding:12px 0}
+  .lin-desc{grid-area:d}.lin-cap{grid-area:c}.lin-imp{grid-area:i}.lin-iva{grid-area:v}.lin-x{grid-area:x;padding-top:22px}
+  .lin-etq{display:block;font-size:.74rem;color:var(--gris);margin-bottom:3px}}
+.lineas-tot{margin:0;font-size:.9rem;color:var(--gris)}.lineas-tot strong{color:var(--tinta,#17140F)}
 .lect-tit{margin:0 0 4px;font-weight:600;display:flex;align-items:center;gap:8px}
 .lect-tit svg{width:18px;height:18px}
 .lectura .quitar{position:absolute;top:8px;right:8px}
@@ -549,3 +558,30 @@ input.campo-tabla[type=date]{width:138px;padding-right:4px}
 .celda-med .enlace-btn{font-size:.74rem}
 .celda-med .enlace-btn.activo{color:var(--naranja-t);font-weight:700}
 .cuad-aus{display:inline-block;min-width:140px;padding:8px 10px;border-radius:8px;background:repeating-linear-gradient(45deg,#F3EEE6 0 6px,#ECE5DA 6px 12px);color:var(--gris);font-size:.82rem;font-weight:600}
+
+/* Enlace recién creado para apuntar partes desde el móvil */
+.enlace-nuevo{margin:4px 0 18px;padding:14px 16px;border:1px solid rgb(242 84 13 / .45);border-radius:12px;background:#FFF6F0}
+.enlace-nuevo p{margin:0 0 10px}
+.enlace-nuevo .campo{width:100%;font-size:.85rem;background:#fff}
+.enlace-nuevo .fila-btns{margin:10px 0 6px;justify-content:flex-start}
+.enlace-nuevo .nota-ok{margin:0}
+.enlace-nuevo .sub{margin:0}
+
+/* ===== Usuarios y permisos: la oficina y los jefes de obra ===== */
+.pill-quien{border-radius:99px;border:1px solid var(--linea);background:#fff;color:var(--tinta);padding:4px 10px;font-size:.75rem;font-weight:600;white-space:nowrap;max-width:240px;overflow:hidden;text-overflow:ellipsis}
+.no-dueno .solo-dueno{display:none !important}
+.lista-roles{margin:0 0 16px;padding-left:1.1rem;color:var(--gris);font-size:.9rem;line-height:1.5}
+.lista-roles li{margin:0 0 6px}
+.lista-roles strong{color:var(--tinta)}
+.pantalla .pantalla-nota{font-size:.88rem}
+.tabla-avance .fila-cap td{vertical-align:middle}
+.tabla-avance .fila-cap .btn-peq{margin-left:10px}
+@media (max-width:700px){ .pill-quien{display:none} }
+.tabla-avance{width:100%}
+.tabla-avance .av-cod{margin-right:4px}
+.tabla-avance td:nth-last-child(-n+2),.tabla-avance th:nth-last-child(-n+2){white-space:nowrap}
+@media (max-width:700px){
+  .tabla-avance{font-size:.86rem}
+  .tabla-avance td,.tabla-avance th{padding-left:4px;padding-right:4px}
+  .tabla-avance .fila-cap .btn-peq{display:flex;margin:6px 0 0}
+}
