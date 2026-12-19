@@ -21,7 +21,7 @@ NAV = [
     ("Equipo", [("personal", "users", "Personal"), ("prl", "shield-check", "PRL y documentación")]),
     ("Configuración", [("conectar", "upload", "Importar presupuestos"), ("ajustes", "sliders-horizontal", "Ajustes y módulos")]),
 ]
-MAS = [("map-pin", "Fichaje con ubicación"), ("camera", "Albaranes con foto"), ("building-2", "Varias delegaciones"), ("banknote", "Conexión con tu banco")]
+MAS = [("map-pin", "Fichaje con ubicación"), ("building-2", "Varias delegaciones"), ("banknote", "Conexión con tu banco")]
 
 
 def construir(modo):
