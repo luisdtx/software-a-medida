@@ -33,7 +33,7 @@ Object.assign(UI, {
     const lim = num(D.ajustes.avisoDesvio) / 100;
     return pct > lim ? UI.estado("alto", `+${fPct(pct)}`) : pct > 0.005 ? UI.estado("medio", `+${fPct(pct)}`) : UI.estado("ok", pct < -0.005 ? fPct(pct) : "En lo previsto");
   },
-  quitar(accion, id, etq = "Quitar"){ return `<button class="quitar" type="button" data-accion="${accion}" data-id="${id}" aria-label="${etq}">${ico("x")}</button>`; }
+  quitar(accion, id, etq = "Quitar"){ if (prohibida(accion)) return ""; return `<button class="quitar" type="button" data-accion="${accion}" data-id="${id}" aria-label="${etq}">${ico("x")}</button>`; }
 });
 const opObras = (soloActivas = true) => (soloActivas ? obrasActivas() : D.obras).map(o => [o.id, `${o.codigo ? o.codigo + " · " : ""}${corto(o.nombre, 46)}`]);
 const opTrab = () => D.trabajadores.filter(t => t.activo !== false).map(t => [t.id, t.nombre]);
