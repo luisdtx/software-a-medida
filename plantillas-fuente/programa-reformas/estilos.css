@@ -558,3 +558,11 @@ input.campo-tabla[type=date]{width:138px;padding-right:4px}
 .celda-med .enlace-btn{font-size:.74rem}
 .celda-med .enlace-btn.activo{color:var(--naranja-t);font-weight:700}
 .cuad-aus{display:inline-block;min-width:140px;padding:8px 10px;border-radius:8px;background:repeating-linear-gradient(45deg,#F3EEE6 0 6px,#ECE5DA 6px 12px);color:var(--gris);font-size:.82rem;font-weight:600}
+
+/* Enlace recién creado para apuntar partes desde el móvil */
+.enlace-nuevo{margin:4px 0 18px;padding:14px 16px;border:1px solid rgb(242 84 13 / .45);border-radius:12px;background:#FFF6F0}
+.enlace-nuevo p{margin:0 0 10px}
+.enlace-nuevo .campo{width:100%;font-size:.85rem;background:#fff}
+.enlace-nuevo .fila-btns{margin:10px 0 6px;justify-content:flex-start}
+.enlace-nuevo .nota-ok{margin:0}
+.enlace-nuevo .sub{margin:0}

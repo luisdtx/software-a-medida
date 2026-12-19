@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#FAF7F2">
+<title>Mis partes de obra · Software a Medida</title>
+<link rel="icon" href="/marca/icono.svg" type="image/svg+xml">
+<style>
+__CSS__
+</style>
+</head>
+<body>
+<main class="movil">
+  <header class="cab">
+    <img src="/marca/icono.svg" alt="" width="30" height="30">
+    <div><p class="cab-emp" id="empresa">Partes de obra</p><p class="cab-sub" id="hola"></p></div>
+  </header>
+
+  <section class="pant" id="cargando"><p>Cargando tus partes…</p></section>
+  <section class="pant oculto" id="sin-acceso">
+    <h1>Este enlace ya no funciona</h1>
+    <p>Puede que tu empresa te haya hecho un enlace nuevo o haya quitado este. Pídele tu enlace para apuntar las horas.</p>
+  </section>
+  <section class="pant oculto" id="error">
+    <h1>No hay conexión</h1>
+    <p>No hemos podido abrir tus partes. Comprueba la cobertura y vuelve a intentarlo.</p>
+    <button class="btn" type="button" id="reintentar">Volver a intentarlo</button>
+  </section>
+
+  <section class="oculto" id="app">
+    <p class="aviso oculto" id="aviso"></p>
+    <form class="tarjeta" id="f-parte" novalidate>
+      <h1>Apuntar mis horas</h1>
+      <fieldset class="dias">
+        <legend class="etq">Día</legend>
+        <div class="seg" id="dias">
+          <button type="button" data-dia="hoy" aria-pressed="true">Hoy</button>
+          <button type="button" data-dia="ayer" aria-pressed="false">Ayer</button>
+          <button type="button" data-dia="otro" aria-pressed="false">Otro día</button>
+        </div>
+        <input class="campo oculto" type="date" id="fecha" aria-label="Elige el día">
+        <p class="pista" id="pista-dia"></p>
+      </fieldset>
+      <label class="etq" for="obra">Obra</label>
+      <select class="campo" id="obra"></select>
+      <p class="pista" id="pista-obra"></p>
+      <div id="caja-cap">
+        <label class="etq" for="cap">Capítulo <span>(si lo sabes)</span></label>
+        <select class="campo" id="cap"></select>
+      </div>
+      <label class="etq" for="horas">Horas</label>
+      <div class="horas">
+        <button type="button" class="paso" data-paso="-0.5" aria-label="Media hora menos">−</button>
+        <input class="campo" id="horas" inputmode="decimal" value="8" autocomplete="off">
+        <button type="button" class="paso" data-paso="0.5" aria-label="Media hora más">+</button>
+      </div>
+      <label class="etq" for="nota">Nota <span>(opcional)</span></label>
+      <textarea class="campo" id="nota" rows="2" maxlength="300" placeholder="Qué has hecho, qué falta, si ha faltado material…"></textarea>
+      <button class="btn grande" type="submit" id="enviar">Enviar parte</button>
+      <p class="msg" id="msg" role="status" aria-live="polite"></p>
+    </form>
+    <section class="tarjeta">
+      <h2>Mis partes de estos días</h2>
+      <ul class="lista" id="lista"></ul>
+    </section>
+    <p class="pie">Este enlace es personal: no lo compartas. Sirve para saber las horas de cada obra. No guarda tu ubicación y no es el registro de jornada.<br>Consejo: añádelo a la pantalla de inicio del móvil para tenerlo siempre a mano.</p>
+  </section>
+</main>
+<script>
+const MODO = "__MODO__", SECTOR = "__SECTOR__", VERSION = __VERSION__, API = "/api/prueba";
+__JS__
+</script>
+</body>
+</html>

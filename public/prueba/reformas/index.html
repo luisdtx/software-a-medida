@@ -567,6 +567,14 @@ input.campo-tabla[type=date]{width:138px;padding-right:4px}
 .celda-med .enlace-btn.activo{color:var(--naranja-t);font-weight:700}
 .cuad-aus{display:inline-block;min-width:140px;padding:8px 10px;border-radius:8px;background:repeating-linear-gradient(45deg,#F3EEE6 0 6px,#ECE5DA 6px 12px);color:var(--gris);font-size:.82rem;font-weight:600}
 
+/* Enlace recién creado para apuntar partes desde el móvil */
+.enlace-nuevo{margin:4px 0 18px;padding:14px 16px;border:1px solid rgb(242 84 13 / .45);border-radius:12px;background:#FFF6F0}
+.enlace-nuevo p{margin:0 0 10px}
+.enlace-nuevo .campo{width:100%;font-size:.85rem;background:#fff}
+.enlace-nuevo .fila-btns{margin:10px 0 6px;justify-content:flex-start}
+.enlace-nuevo .nota-ok{margin:0}
+.enlace-nuevo .sub{margin:0}
+
 </style>
 </head>
 <body>
@@ -1510,7 +1518,7 @@ async function arrancar(){
     try { const g = JSON.parse(localStorage.getItem(CLAVE_LOCAL)); if (valido(g)) D = g; } catch(e) {}
     D = D || ejemplo();
     estado = {activa:true, diasRestantes:5, fin:sumaDias(hoy(), 5)};
-    return abrirPrograma();
+    D0 = copia(D); abrirPrograma(); return empezarSincro();
   }
   const u = new URL(location.href), t = u.searchParams.get("t");
   if (t) { try { localStorage.setItem(CLAVE_ENLACE, t); } catch(e) {} u.searchParams.delete("t"); history.replaceState(null, "", u.pathname + u.search + u.hash); }
@@ -1521,8 +1529,10 @@ async function arrancar(){
   if (!r.ok) return pantalla("error-carga");
   estado = await r.json();
   D = valido(estado.datos) ? estado.datos : ejemplo();
+  base = estado.actualizado || null; D0 = copia(D);
   if (!estado.activa) return pantallaTerminada();
   abrirPrograma();
+  empezarSincro();
 }
 function pantallaTerminada(){
   soloLectura = true;
@@ -1530,28 +1540,183 @@ function pantallaTerminada(){
   pantalla("terminada");
 }
 
-let tGuardar, guardando = false, pendiente = false;
+/* Guardado. «base» es la versión de los datos que tenemos (la marca «actualizado» del servidor) y
+   «D0» una copia de esos datos tal cual. Si al guardar otro dispositivo ya ha guardado otra cosa,
+   el servidor responde 409 con sus datos: juntamos sus cambios y los nuestros y volvemos a guardar. */
+let tGuardar = null, enCurso = null, otraVez = false, base = null, D0 = null;
+const copia = o => JSON.parse(JSON.stringify(o));
 function guardar(){
   if (soloLectura) return;
   $("#guardado").textContent = "Guardando…";
   clearTimeout(tGuardar); tGuardar = setTimeout(enviar, 800);
 }
-async function enviar(){
-  if (MODO === "local") { try { localStorage.setItem(CLAVE_LOCAL, JSON.stringify(D)); } catch(e) {} $("#guardado").textContent = "Guardado"; return; }
-  if (guardando) { pendiente = true; return; }
-  guardando = true;
-  try {
-    const r = await api("/datos", {method:"PUT", body:JSON.stringify({datos:D})});
-    if (r.status === 403) { estado.activa = false; return pantallaTerminada(); }
-    if (r.status === 413) { $("#guardado").textContent = "Demasiados datos para la prueba"; return; }
-    if (r.status === 401) { $("#guardado").textContent = "Enlace caducado: pide uno nuevo"; return; }
-    $("#guardado").textContent = r.ok ? "Guardado" : "No se ha podido guardar";
-  } catch(e) { $("#guardado").textContent = "Sin conexión: se guardará al volver"; clearTimeout(tGuardar); tGuardar = setTimeout(enviar, 5000); }
-  finally { guardando = false; if (pendiente) { pendiente = false; enviar(); } }
+/* Guarda ya (o espera al guardado en marcha). Devuelve true si todo ha quedado guardado. */
+function enviar(){
+  clearTimeout(tGuardar); tGuardar = null;
+  if (enCurso) { otraVez = true; return enCurso; }
+  enCurso = subir().then(ok => { enCurso = null; if (otraVez) { otraVez = false; return enviar(); } return ok; });
+  return enCurso;
+}
+async function subir(){
+  if (MODO === "local") { try { localStorage.setItem(CLAVE_LOCAL, JSON.stringify(D)); } catch(e) {} D0 = copia(D); $("#guardado").textContent = "Guardado"; return true; }
+  let juntado = false;
+  for (let intento = 0; intento < 4; intento++) {
+    const texto = JSON.stringify(D);
+    let r;
+    try { r = await api("/datos", {method:"PUT", body:`{"base":${JSON.stringify(base)},"datos":${texto}}`}); }
+    catch(e) { $("#guardado").textContent = "Sin conexión: se guardará al volver"; clearTimeout(tGuardar); tGuardar = setTimeout(enviar, 5000); return false; }
+    if (r.status === 409) {
+      const s = await r.json().catch(() => null);
+      if (!s || !valido(s.datos)) { $("#guardado").textContent = "No se ha podido guardar"; return false; }
+      D = fusionar(D0, D, copia(s.datos)); normalizar(D); D0 = s.datos; base = s.actualizado; juntado = true;
+      continue;
+    }
+    if (r.status === 403) { estado.activa = false; pantallaTerminada(); return false; }
+    if (r.status === 413) { $("#guardado").textContent = "Demasiados datos para la prueba"; return false; }
+    if (r.status === 401) { $("#guardado").textContent = "Enlace caducado: pide uno nuevo"; return false; }
+    if (!r.ok) { $("#guardado").textContent = "No se ha podido guardar"; return false; }
+    const j = await r.json().catch(() => ({}));
+    base = j.actualizado || base; D0 = JSON.parse(texto);
+    if (juntado) { pintarSinMolestar(); $("#guardado").textContent = "Guardado (con los cambios de otro dispositivo)"; }
+    else $("#guardado").textContent = "Guardado";
+    return true;
+  }
+  $("#guardado").textContent = "No se ha podido guardar: inténtalo de nuevo";
+  return false;
 }
 function descargarDatos(){
   descargar(JSON.stringify({app:"programa-" + SECTOR, version:VERSION, guardado:new Date().toISOString(), datos:D}, null, 2), `mi-programa-${SECTOR}-${hoy()}.json`, "application/json");
 }
+
+/* ===== Varios dispositivos a la vez y partes desde el móvil =====
+   · fusionar(): junta lo que ha cambiado aquí con lo que ha guardado otro dispositivo, sin perder
+     nada. Compara cada cosa (obra, parte, compra…) por su id con la versión de la que partimos.
+   · El buzón: los partes que el equipo envía desde el móvil llegan a un buzón aparte del servidor.
+     El programa los recoge, los guarda en sus datos y luego los quita del buzón.
+   · Los enlaces del equipo (accesos): uno por trabajador, creado aquí, que se puede quitar. */
+const igual = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+const esObj = x => !!x && typeof x === "object" && !Array.isArray(x);
+const conIds = a => Array.isArray(a) && a.every(x => esObj(x) && typeof x.id === "string");
+function fusionar(b, m, s){
+  if (igual(m, b)) return s;                    // aquí no ha cambiado: lo de allí
+  if (igual(s, b) || igual(m, s)) return m;     // allí no ha cambiado: lo de aquí
+  if (conIds(m) && conIds(s) && (b === undefined || conIds(b))) {
+    const B = new Map((b || []).map(x => [x.id, x])), M = new Map(m.map(x => [x.id, x])), S = new Set(s.map(x => x.id)), out = [];
+    for (const x of s) {
+      const bx = B.get(x.id), mx = M.get(x.id);
+      if (!mx) { if (!(bx && igual(x, bx))) out.push(x); continue; }   // si lo he borrado aquí y allí no lo han tocado, fuera
+      out.push(fusionar(bx, mx, x));
+    }
+    for (const x of m) if (!S.has(x.id)) { const bx = B.get(x.id); if (!(bx && igual(x, bx))) out.push(x); }   // lo nuevo de aquí
+    return out;
+  }
+  if (esObj(m) && esObj(s) && (b === undefined || esObj(b))) {
+    const bb = b || {}, out = {};
+    for (const k of new Set([...Object.keys(s), ...Object.keys(m)])) {
+      if (k in m && k in s) out[k] = fusionar(bb[k], m[k], s[k]);
+      else if (k in s) { if (!(k in bb && igual(s[k], bb[k]))) out[k] = s[k]; }
+      else if (!(k in bb && igual(m[k], bb[k]))) out[k] = m[k];
+    }
+    return out;
+  }
+  return m;   // los dos han cambiado justo lo mismo: gana el último que guarda
+}
+
+/* Repinta sin estorbar a quien está escribiendo o tiene una pregunta abierta */
+let tPintar = null;
+function pintarSinMolestar(){
+  clearTimeout(tPintar);
+  const a = document.activeElement, escribiendo = a && a.closest?.("#contenido") && a.matches("input, textarea, select");
+  if (escribiendo || $(".dlg-fondo")) { tPintar = setTimeout(pintarSinMolestar, 2500); return; }
+  if (D && !$("#app-shell").classList.contains("oculto")) pintar();
+}
+
+/* ----- Buzón de partes enviados desde el móvil ----- */
+const CLAVE_BUZON_LOCAL = "sam-buzon-local-" + SECTOR, CLAVE_ACCESOS_LOCAL = "sam-accesos-local-" + SECTOR;
+const leerLocal = (k, def) => { try { return JSON.parse(localStorage.getItem(k)) ?? def; } catch(e) { return def; } };
+const ponerLocal = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch(e) {} };
+let recogiendo = false;
+/* Mete en los datos los partes que llegan del móvil. Si ya había un parte de esa persona, ese día,
+   en esa obra y capítulo (por ejemplo, uno creado desde el cuadrante), manda el del móvil. */
+function meterPartesMovil(ps){
+  let n = 0;
+  (ps || []).forEach(x => {
+    if (!x || typeof x.id !== "string" || D.partes.some(p => p.id === x.id)) return;
+    const p = {id:x.id, fecha:String(x.fecha || ""), trabajador:String(x.trabajador || ""), obra:String(x.obra || ""), cap:String(x.cap || ""), horas:num(x.horas), nota:String(x.nota || "").slice(0, 300), movil:true};
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(p.fecha) || !(p.horas > 0)) return;
+    D.partes = D.partes.filter(q => !(q.fecha === p.fecha && q.trabajador === p.trabajador && q.obra === p.obra && (q.cap || "") === p.cap));
+    D.partes.push(p); n++;
+  });
+  return n;
+}
+async function traerBuzon(){
+  if (recogiendo || soloLectura || !D) return;
+  recogiendo = true;
+  try {
+    let ps;
+    if (MODO === "local") ps = leerLocal(CLAVE_BUZON_LOCAL, []);
+    else { const r = await api("/buzon"); if (!r.ok) return; ps = (await r.json()).partes || []; }
+    if (!ps.length) return;
+    const n = meterPartesMovil(ps);
+    if (!(await enviar())) return;                       // si no se ha podido guardar, se quedan en el buzón
+    const ids = ps.map(p => p.id);
+    if (MODO === "local") ponerLocal(CLAVE_BUZON_LOCAL, leerLocal(CLAVE_BUZON_LOCAL, []).filter(p => !ids.includes(p.id)));
+    else await api("/buzon", {method:"DELETE", body:JSON.stringify({ids})});
+    if (n) { $("#guardado").textContent = n === 1 ? "Ha llegado 1 parte desde el móvil" : `Han llegado ${n} partes desde el móvil`; pintarSinMolestar(); }
+  } catch(e) {}
+  finally { recogiendo = false; }
+}
+/* Al volver a la pestaña: si otro dispositivo ha guardado, juntamos sus cambios con los nuestros */
+async function sincronizar(){
+  if (MODO === "local" || soloLectura || !token || document.hidden) return traerBuzon();
+  try {
+    const r = await api("/estado?solo=version"); if (!r.ok) return;
+    const v = await r.json();
+    if (v.activa && v.actualizado && v.actualizado !== base && !enCurso && !tGuardar) {
+      const e = await (await api("/estado")).json();
+      if (valido(e.datos) && e.actualizado !== base) {
+        D = fusionar(D0, D, copia(e.datos)); normalizar(D); D0 = e.datos; base = e.actualizado;
+        if (!igual(D, D0)) guardar();
+        pintarSinMolestar(); $("#guardado").textContent = "Al día con lo guardado en otro dispositivo";
+      }
+    }
+  } catch(e) {}
+  await traerBuzon();
+}
+function empezarSincro(){
+  if (soloLectura) return;
+  traerBuzon();
+  setInterval(() => { if (!document.hidden) traerBuzon(); }, MODO === "local" ? 4000 : 90000);
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) sincronizar(); });
+}
+
+/* ----- Enlaces del equipo ----- */
+let ACCESOS = null;   // null = todavía sin cargar
+async function cargarAccesos(){
+  if (MODO === "local") { ACCESOS = leerLocal(CLAVE_ACCESOS_LOCAL, []).map(({token, ...a}) => a); return ACCESOS; }
+  try { const r = await api("/accesos"); ACCESOS = r.ok ? (await r.json()).accesos || [] : (ACCESOS || []); } catch(e) { ACCESOS = ACCESOS || []; }
+  return ACCESOS;
+}
+/* Crea el enlace (guarda antes, para que el servidor ya conozca a esa persona). Devuelve {token, acceso} o {error} */
+async function crearAcceso(datos){
+  if (!(await enviar())) return {error:"guardar"};
+  if (MODO === "local") {
+    const token = "local" + uid() + uid() + uid(), lista = leerLocal(CLAVE_ACCESOS_LOCAL, []).filter(a => !(a.rol === datos.rol && a.trabajador === datos.trabajador));
+    const acceso = {id:uid(), ...datos, nombre:trab(datos.trabajador)?.nombre || "Trabajador", creado:new Date().toISOString()};
+    ponerLocal(CLAVE_ACCESOS_LOCAL, [...lista, {...acceso, token}]); await cargarAccesos(); return {token, acceso};
+  }
+  try {
+    const r = await api("/accesos", {method:"POST", body:JSON.stringify(datos)}), j = await r.json().catch(() => ({}));
+    if (!r.ok) return {error:j.error || "error"};
+    await cargarAccesos(); return j;
+  } catch(e) { return {error:"red"}; }
+}
+async function quitarAcceso(id){
+  if (MODO === "local") { ponerLocal(CLAVE_ACCESOS_LOCAL, leerLocal(CLAVE_ACCESOS_LOCAL, []).filter(a => a.id !== id)); await cargarAccesos(); return true; }
+  try { const r = await api("/accesos?id=" + encodeURIComponent(id), {method:"DELETE"}); await cargarAccesos(); return r.ok || r.status === 404; } catch(e) { return false; }
+}
+const enlaceParte = t => MODO === "local" ? new URL(`parte-${SECTOR}.html?t=${t}`, location.href).href : `${location.origin}/prueba/${SECTOR}/parte/?t=${t}`;
+const ERROR_ACCESO = {terminada:"La prueba ha terminado: ya no se pueden crear enlaces.", demasiados:"Has llegado al máximo de enlaces de la prueba. Quita alguno que no se use.", trabajador:"Guarda primero a esa persona en tu equipo.", guardar:"No se ha podido guardar: revisa tu conexión y vuelve a intentarlo.", red:"Sin conexión. Inténtalo de nuevo."};
 
 /* ===== Estructura del programa: módulos, navegación y edición ===== */
 const MOD = {};
@@ -2405,12 +2570,12 @@ MOD.partes = {
     return UI.cabecera("Partes de horas", "Partes de horas", "Las horas de cada persona, en su obra y su capítulo. Es lo que más pesa en el coste de una obra.", UI.btn("Exportar", "exportar", {icono:"download", sec:true}))
       + UI.pregunta("¿A qué obras se van las horas este mes?", horasM ? `Llevas <strong>${fNum(horasM, 0)} horas</strong> en ${nombreMes(m).toLowerCase()} (${fEur0(sum(pm, p => num(p.horas) * costeH(p.trabajador)))}). ${top.slice(0, 3).map(([oid, hh]) => `<strong>${esc(corto(nomObra(oid), 40))}</strong>: ${fPct(hh / horasM, 0)}`).join(", ")}.` : "Todavía no hay partes este mes.")
       + `<div class="bloques">`
-      + UI.caja("Apuntar un parte", form, {completo:true, nota:"Un parte por obra y día: marca a los que han estado y sus horas. Si alguien ha estado en dos obras, apunta un parte en cada una."})
+      + UI.caja("Apuntar un parte", form, {completo:true, nota:`Un parte por obra y día: marca a los que han estado y sus horas. Si alguien ha estado en dos obras, apunta un parte en cada una.${activo("personal") ? ` Tu equipo también puede apuntar sus horas desde el móvil: dale su enlace en <a href="#" data-ir="personal">Personal</a>.` : ""}`})
       + UI.caja(`Semana del ${fFecha(ini)}`, UI.tabla([{t:"Trabajador"}, ...dias.map(d => ({t:`${DIAS_C[diaSem(d)]} ${d.slice(8)}`})), {t:"Total", num:true}], filas, {vacio:"Añade a tu equipo en Personal."}),
           {completo:true, derecha:`<span class="fila-btns"><button class="btn-sec btn-peq" type="button" data-accion="semana" data-n="-7">Anterior</button><button class="btn-sec btn-peq" type="button" data-accion="semana" data-n="7">Siguiente</button></span>`,
            nota:huecos ? `<strong class="t-baja">${pl(huecos, "día")} sin parte</strong> esta semana: horas que se pagan y no se cargan a ninguna obra.` : "Todos los días laborables tienen su parte."})
       + UI.caja("Últimos partes", UI.tabla([{t:"Día"},{t:"Trabajador"},{t:"Obra"},{t:"Capítulo"},{t:"Horas", num:true},{t:"Coste", num:true},{t:""}],
-          ult.map(p => [fFecha(p.fecha), esc(trab(p.trabajador)?.nombre || "—"), esc(corto(nomObra(p.obra), 40)), esc(obraP(p.obra) ? capNombre(obraP(p.obra), p.cap) : ""), fNum(num(p.horas), 1), fEur0(num(p.horas) * costeH(p.trabajador)), UI.quitar("parte-quitar", p.id)]), {vacio:"Sin partes todavía."}), {completo:true})
+          ult.map(p => [fFecha(p.fecha), esc(trab(p.trabajador)?.nombre || "—") + (p.movil ? `<span class="sub">Desde su móvil</span>` : ""), esc(corto(nomObra(p.obra), 40)), esc(obraP(p.obra) ? capNombre(obraP(p.obra), p.cap) : ""), fNum(num(p.horas), 1), fEur0(num(p.horas) * costeH(p.trabajador)), UI.quitar("parte-quitar", p.id)]), {vacio:"Sin partes todavía."}), {completo:true})
       + `</div>`;
   },
   acciones:{
@@ -2910,6 +3075,29 @@ MOD.resultados = {
 };
 
 /* ===== Personal: coste por hora, productividad y horas sin imputar ===== */
+let enlaceNuevo = null;   // {nombre, url, tel}: el enlace recién creado (solo se enseña una vez)
+REINICIAR.push(() => { enlaceNuevo = null; });
+const waUrl = (tel, texto) => { let n = String(tel || "").replace(/\D/g, "").replace(/^00/, ""); if (n.length === 9) n = "34" + n; return `https://wa.me/${n.length >= 11 ? n : ""}?text=${encodeURIComponent(texto)}`; };
+function cajaMovil(){
+  if (!activo("partes")) return "";
+  const nota = "Con su enlace, cada uno solo ve sus partes y los nombres de las obras y sus capítulos: nada de precios, costes ni datos de los demás. No guarda la ubicación y no es el registro de jornada. Puedes quitar un enlace cuando quieras: deja de funcionar al momento.";
+  if (ACCESOS === null) return UI.caja("Partes desde el móvil", `<p class="vacio-msg">Cargando los enlaces de tu equipo…</p>`, {completo:true, id:"movil", nota});
+  const gente = D.trabajadores.filter(t => t.activo !== false && t.enObra !== false);
+  const ultimo = id => D.partes.filter(p => p.movil && p.trabajador === id).reduce((m, p) => p.fecha > m ? p.fecha : m, "");
+  const filas = gente.map(t => {
+    const a = ACCESOS.find(x => x.rol === "trabajador" && x.trabajador === t.id), u = ultimo(t.id), id = `data-id="${t.id}"`;
+    const btns = soloLectura ? "" : a ? `<span class="fila-btns">${UI.btn("Enlace nuevo", "acc-crear", {sec:true, extra:id})}${UI.btn("Quitar acceso", "acc-quitar", {sec:true, extra:`data-id="${a.id}"`})}</span>` : UI.btn("Crear enlace", "acc-crear", {icono:"send", sec:true, extra:id});
+    return [`<strong>${esc(t.nombre || "Sin nombre")}</strong><span class="sub">${esc(t.puesto || "")}</span>`, a ? UI.estado("ok", `Activo desde el ${fFecha(String(a.creado).slice(0, 10))}`) : `<span class="sub">Sin enlace</span>`, u ? fFecha(u) : "—", btns];
+  });
+  const msg = n => `Hola, ${n}. Este es tu enlace para apuntar tus horas de obra desde el móvil:\n${enlaceNuevo.url}\nGuárdalo o añádelo a la pantalla de inicio. Es personal: no lo compartas.`;
+  const nuevo = enlaceNuevo ? `<div class="enlace-nuevo" id="enlace-nuevo">
+      <p><strong>Enlace de ${esc(enlaceNuevo.nombre)}.</strong> Mándaselo y que lo abra en su móvil.</p>
+      <input class="campo" id="enlace-url" readonly value="${esc(enlaceNuevo.url)}" aria-label="Enlace de ${esc(enlaceNuevo.nombre)}">
+      <div class="fila-btns"><a class="btn" href="${esc(waUrl(enlaceNuevo.tel, msg(enlaceNuevo.nombre.split(" ")[0])))}" target="_blank" rel="noopener">${ico("whatsapp")}Enviar por WhatsApp</a>${UI.btn("Copiar enlace", "acc-copiar", {icono:"copy", sec:true})}${UI.btn("Hecho", "acc-cerrar", {sec:true})}<span class="nota-ok" id="enlace-msg" aria-live="polite"></span></div>
+      <p class="sub">Por seguridad, el enlace solo se ve ahora. Si se pierde, crea uno nuevo: el anterior deja de funcionar.</p></div>` : "";
+  return UI.caja("Partes desde el móvil", `<p class="caja-frase">Da a cada persona de tu equipo su enlace. Lo abre en su móvil, ve la obra que le toca hoy según el cuadrante y apunta sus horas, el capítulo y una nota. Sus partes llegan solos a <a href="#" data-ir="partes">Partes de horas</a>.</p>${nuevo}`
+    + UI.tabla([{t:"Persona"},{t:"Enlace"},{t:"Último parte desde el móvil"},{t:""}], filas, {vacio:"Añade a tu equipo arriba y márcalo «En obra»."}), {completo:true, id:"movil", nota});
+}
 MOD.personal = {
   render(){
     const h = hoy(), desde = sumaDias(h, -30), hasta = sumaDias(h, -1);
@@ -2924,9 +3112,34 @@ MOD.personal = {
       + UI.pregunta("¿Cuántas horas pago que no van a ninguna obra?", disp ? `En los últimos 30 días tu equipo tenía <strong>${fNum(disp, 0)} horas</strong> de trabajo y se han cargado a obras <strong>${fNum(tot, 0)}</strong> (${fPct(tot / disp, 0)}). Las <strong>${fNum(sinImp, 0)} horas</strong> que faltan son unos <strong>${fEur0(sinImp * costeMedio)}</strong> que pagas y no salen en el coste de ninguna obra: partes sin apuntar, desplazamientos, esperas o días de lluvia.` : "Añade a tu equipo con su coste por hora.")
       + `<div class="kpis">${UI.kpi({etq:"Personas en obra", val:String(act.filter(t => t.enObra !== false).length), per:`Coste medio ${fEur(costeMedio)}/h`})}${UI.kpi({etq:"Horas en obras (30 días)", val:fNum(tot, 0), per:fEur0(sum(D.partes.filter(p => p.fecha >= desde && p.fecha <= hasta), p => num(p.horas) * costeH(p.trabajador)))})}${UI.kpi({etq:"Horas sin imputar", val:fNum(sinImp, 0), per:fEur0(sinImp * costeMedio), mal:disp > 0 && sinImp / disp > .15})}${UI.kpi({etq:"Nóminas al mes (aprox.)", val:fEur0(nominasMes()), per:`${fNum(num(D.ajustes.horasMes), 0)} h por persona`})}</div>`
       + `<div class="bloques">` + UI.caja("Tu equipo", UI.tabla([{t:"Nombre"},{t:"Puesto"},{t:"Coste por hora (€)", num:true},{t:"Horas en obras (30 días)"},{t:"Cargado a obras"},{t:"Obras", num:true},{t:""},{t:""}], filas, {vacio:"Sin personas todavía."}),
-          {completo:true, nota:"Desmarca «En obra» a quien no trabaja en las obras (oficina, encargado general): su coste va a la estructura y no cuenta en las horas sin imputar. El coste por hora es lo que te cuesta cada persona de verdad: sueldo bruto, Seguridad Social de empresa, pagas extra, vacaciones y ropa, dividido entre las horas que trabaja al año. Pregúntaselo a tu gestoría si no lo tienes."}) + cajaCosteHora() + `</div>`;
+          {completo:true, nota:"Desmarca «En obra» a quien no trabaja en las obras (oficina, encargado general): su coste va a la estructura y no cuenta en las horas sin imputar. El coste por hora es lo que te cuesta cada persona de verdad: sueldo bruto, Seguridad Social de empresa, pagas extra, vacaciones y ropa, dividido entre las horas que trabaja al año. Pregúntaselo a tu gestoría si no lo tienes."}) + cajaMovil() + cajaCosteHora() + `</div>`;
   },
+  despues(){ if (ACCESOS === null && activo("partes")) cargarAccesos().then(() => { if (actual === "personal") pintarSinMolestar(); }); },
   acciones:{
+    async "acc-crear"(el){
+      const t = trab(el.dataset.id); if (!t) return;
+      if (!String(t.nombre || "").trim()) return avisar("Ponle nombre a esta persona antes de crear su enlace.");
+      const ya = (ACCESOS || []).find(a => a.rol === "trabajador" && a.trabajador === t.id);
+      if (ya && !await confirmar(`Se crea un enlace nuevo para ${t.nombre} y el que tiene ahora deja de funcionar. ¿Seguimos?`)) return;
+      el.disabled = true; el.textContent = "Creando…";
+      const r = await crearAcceso({rol:"trabajador", trabajador:t.id});
+      if (r.error) { pintar(); return avisar(ERROR_ACCESO[r.error] || "No se ha podido crear el enlace. Inténtalo de nuevo."); }
+      enlaceNuevo = {nombre:t.nombre, url:enlaceParte(r.token), tel:t.telefono || ""};
+      pintar(); requestAnimationFrame(() => $("#enlace-nuevo")?.scrollIntoView({block:"center"}));
+    },
+    async "acc-quitar"(el){
+      const a = (ACCESOS || []).find(x => x.id === el.dataset.id); if (!a) return;
+      if (!await confirmar(`¿Quitar el acceso de ${a.nombre}? Su enlace deja de funcionar al momento. Los partes que ya ha enviado se quedan.`)) return;
+      if (!await quitarAcceso(a.id)) return avisar("No se ha podido quitar. Revisa tu conexión y vuelve a intentarlo.");
+      enlaceNuevo = null; pintar();
+    },
+    async "acc-copiar"(){
+      const inp = $("#enlace-url"); if (!inp) return;
+      let ok = false;
+      try { await navigator.clipboard.writeText(inp.value); ok = true; } catch(e) { inp.select(); try { ok = document.execCommand("copy"); } catch(e2) {} }
+      const m = $("#enlace-msg"); if (m) m.textContent = ok ? "Copiado. Pégalo donde quieras." : "Selecciónalo y cópialo a mano.";
+    },
+    "acc-cerrar"(){ enlaceNuevo = null; pintar(); },
     "trab-nuevo"(){ D.trabajadores.push({id:uid(), nombre:"", puesto:"Oficial 1ª", costeHora:"", activo:true, prl:"", reconocimiento:"", epis:"", telefono:""}); guardar(); pintar(); },
     "trab-quitar"(el){ if (D.partes.some(p => p.trabajador === el.dataset.id)) return avisar("Tiene partes de horas: márcalo como no activo en lugar de borrarlo, así no pierdes el coste de las obras.");
       D.trabajadores = D.trabajadores.filter(t => t.id !== el.dataset.id); guardar(); pintar(); }
@@ -3203,7 +3416,7 @@ MOD.conectar = {
           <p id="bc3-msg" class="caja-nota"></p>${resumen}`,
           {completo:true, nota:"«Crear una obra» la pone en marcha con los precios del presupuesto (por ejemplo, el de una licitación que has ganado) y su coste descompuesto, para seguir lo gastado frente a lo previsto. «Crear un presupuesto mío» usa los costes y calcula el precio con tus porcentajes."})
       + UI.caja("¿Usas otros programas?", `<ul class="texto-tpv"><li><strong>Excel:</strong> tus listados de obras, clientes, trabajadores o precios se cargan al poner en marcha tu programa a medida.</li>
-          <li><strong>Fichaje y partes desde el móvil:</strong> en tu programa a medida cada trabajador apunta sus horas desde su móvil, con la obra y el capítulo.</li>
+          <li><strong>Partes desde el móvil:</strong> ya los tienes en Personal. Cada trabajador apunta sus horas desde su móvil, con la obra y el capítulo, y llegan solos a Partes de horas. En tu programa a medida se puede añadir el fichaje con ubicación.</li>
           <li><strong>Albaranes con foto:</strong> ya los tienes en Compras y pagos. El albarán o la factura se lee con una foto y se carga a su obra y a su capítulo.</li>
           <li><strong>Banco:</strong> los cobros y pagos se pueden conciliar con tus movimientos bancarios.</li></ul>`, {completo:true})
       + `</div>`;
@@ -3347,9 +3560,9 @@ MOD.medida = {
       + `<div class="bloques">`
       + UI.caja("Lo que normalmente se paga por separado", UI.tabla([{t:"Para qué"},{t:"Con qué se suele hacer"}], SUELTOS) + `<p class="ahorro num">Tu programa a medida lo junta todo por <strong>25 € al mes</strong>.</p>`, {completo:true, nota:"Cada uno de esos programas tiene su cuota, sus usuarios y sus datos por separado. Aquí, un parte de horas o un albarán actualizan solos el coste de la obra, la tesorería y los resultados."})
       + UI.caja("Qué cambia frente a la prueba", `<div class="comparar comparar-v"><div><h3>Prueba gratis</h3><ul>
-          <li>${pl(DIAS_PRUEBA, "día")} y luego se cierra.</li><li>Los partes se apuntan desde aquí. Hasta ${MAX_LECTURAS_PRUEBA} albaranes leídos con foto.</li><li>Pantallas iguales para todas las empresas.</li><li>Una sola persona entra.</li></ul></div>
+          <li>${pl(DIAS_PRUEBA, "día")} y luego se cierra.</li><li>Partes desde el móvil y hasta ${MAX_LECTURAS_PRUEBA} albaranes leídos con foto.</li><li>Pantallas iguales para todas las empresas.</li><li>Una sola persona entra.</li></ul></div>
         <div><h3>Tu programa de Software a Medida</h3><ul>
-          <li>Para siempre, con tus datos de la prueba ya cargados.</li><li>Cada trabajador apunta sus horas desde el móvil. Albaranes con foto sin límite.</li>
+          <li>Para siempre, con tus datos de la prueba ya cargados.</li><li>Partes desde el móvil, también con fichaje y ubicación si lo quieres. Albaranes con foto sin límite.</li>
           <li>Tus capítulos, tus tipos de obra, tus formatos de presupuesto y de certificación.</li><li>Accesos para encargados, oficina y dirección, cada uno con lo suyo.</li>
           <li><strong>Y lo que necesites:</strong> se añade a tu medida cuando lo pidas, sin pagar más: añadir, quitar o cambiar módulos va incluido en la cuota.</li></ul></div></div>`, {completo:true})
       + `</div><div class="oferta"><div class="precio-of num">100 € + 25 €/mes<small>Puesta en marcha y cuota mensual. Precios sin IVA.</small></div>

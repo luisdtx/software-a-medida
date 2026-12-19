@@ -36,12 +36,12 @@ MOD.partes = {
     return UI.cabecera("Partes de horas", "Partes de horas", "Las horas de cada persona, en su obra y su capítulo. Es lo que más pesa en el coste de una obra.", UI.btn("Exportar", "exportar", {icono:"download", sec:true}))
       + UI.pregunta("¿A qué obras se van las horas este mes?", horasM ? `Llevas <strong>${fNum(horasM, 0)} horas</strong> en ${nombreMes(m).toLowerCase()} (${fEur0(sum(pm, p => num(p.horas) * costeH(p.trabajador)))}). ${top.slice(0, 3).map(([oid, hh]) => `<strong>${esc(corto(nomObra(oid), 40))}</strong>: ${fPct(hh / horasM, 0)}`).join(", ")}.` : "Todavía no hay partes este mes.")
       + `<div class="bloques">`
-      + UI.caja("Apuntar un parte", form, {completo:true, nota:"Un parte por obra y día: marca a los que han estado y sus horas. Si alguien ha estado en dos obras, apunta un parte en cada una."})
+      + UI.caja("Apuntar un parte", form, {completo:true, nota:`Un parte por obra y día: marca a los que han estado y sus horas. Si alguien ha estado en dos obras, apunta un parte en cada una.${activo("personal") ? ` Tu equipo también puede apuntar sus horas desde el móvil: dale su enlace en <a href="#" data-ir="personal">Personal</a>.` : ""}`})
       + UI.caja(`Semana del ${fFecha(ini)}`, UI.tabla([{t:"Trabajador"}, ...dias.map(d => ({t:`${DIAS_C[diaSem(d)]} ${d.slice(8)}`})), {t:"Total", num:true}], filas, {vacio:"Añade a tu equipo en Personal."}),
           {completo:true, derecha:`<span class="fila-btns"><button class="btn-sec btn-peq" type="button" data-accion="semana" data-n="-7">Anterior</button><button class="btn-sec btn-peq" type="button" data-accion="semana" data-n="7">Siguiente</button></span>`,
            nota:huecos ? `<strong class="t-baja">${pl(huecos, "día")} sin parte</strong> esta semana: horas que se pagan y no se cargan a ninguna obra.` : "Todos los días laborables tienen su parte."})
       + UI.caja("Últimos partes", UI.tabla([{t:"Día"},{t:"Trabajador"},{t:"Obra"},{t:"Capítulo"},{t:"Horas", num:true},{t:"Coste", num:true},{t:""}],
-          ult.map(p => [fFecha(p.fecha), esc(trab(p.trabajador)?.nombre || "—"), esc(corto(nomObra(p.obra), 40)), esc(obraP(p.obra) ? capNombre(obraP(p.obra), p.cap) : ""), fNum(num(p.horas), 1), fEur0(num(p.horas) * costeH(p.trabajador)), UI.quitar("parte-quitar", p.id)]), {vacio:"Sin partes todavía."}), {completo:true})
+          ult.map(p => [fFecha(p.fecha), esc(trab(p.trabajador)?.nombre || "—") + (p.movil ? `<span class="sub">Desde su móvil</span>` : ""), esc(corto(nomObra(p.obra), 40)), esc(obraP(p.obra) ? capNombre(obraP(p.obra), p.cap) : ""), fNum(num(p.horas), 1), fEur0(num(p.horas) * costeH(p.trabajador)), UI.quitar("parte-quitar", p.id)]), {vacio:"Sin partes todavía."}), {completo:true})
       + `</div>`;
   },
   acciones:{

@@ -11,7 +11,16 @@ import { BlobsServer } from '@netlify/blobs/server';
 
 execFileSync(process.execPath, [new URL('config-funciones.mjs', import.meta.url).pathname], { stdio: 'ignore' });
 
-// Netlify Blobs local
+// Netlify Blobs local. En Netlify, «guardar solo si nadie lo ha cambiado» (onlyIfMatch) es atómico;
+// el servidor local comprueba y escribe en dos pasos, así que dos escrituras a la vez podrían pasar
+// las dos. Para que se comporte como el de verdad, sus escrituras se ponen en fila.
+const putOriginal = BlobsServer.prototype.put;
+let filaEscrituras = Promise.resolve();
+BlobsServer.prototype.put = function (req) {
+  const r = filaEscrituras.then(() => putOriginal.call(this, req));
+  filaEscrituras = r.catch(() => {});
+  return r;
+};
 const carpeta = fs.mkdtempSync(path.join(os.tmpdir(), 'prueba-'));
 const blobs = new BlobsServer({ directory: carpeta, token: 'token-local' });
 const { port } = await blobs.start();
@@ -119,6 +128,178 @@ await comprobar('una prueba terminada no lee fotos', async () => {
   p.r.fin = new Date(Date.now() - 1000).toISOString(); await lib.escribir(p.clave, p.r);
   const r = await leer(peticion('/api/prueba/leer', { metodo: 'POST', token: p.token, cuerpo: { tipo: 'albaran-obra', imagen: 'QUJD' } }), ctx());
   assert.equal(r.status, 403);
+});
+
+// ===== Paso 2: partes desde el móvil y guardar sin pisar =====
+const fn = async (n) => (await import(`../netlify/functions/prueba-${n}.mjs`)).default;
+const [alta, enlace, datosF, estadoF, accesosF, parteF, buzonF] = await Promise.all(['alta', 'enlace', 'datos', 'estado', 'accesos', 'parte', 'buzon'].map(fn));
+const hoyM = lib.hoyMadrid(), lunesM = lib.sumaDias(hoyM, -lib.diaSem(hoyM)), iHoy = lib.diaSem(hoyM);
+const datosEmpresa = () => ({
+  v: 1, ajustes: { negocio: 'Reformas Ebro' },
+  trabajadores: [{ id: 't1', nombre: 'Antonio Gil', costeHora: 22, activo: true }, { id: 't2', nombre: 'Marta Sanz', costeHora: 24, activo: true }, { id: 't3', nombre: 'Baja', activo: false }],
+  obras: [
+    { id: 'o1', codigo: 'O-1', nombre: 'Reforma Delicias 32', estado: 'curso', equipo: ['t1'], presupuesto: 50000, capitulos: [{ id: 'c1', nombre: 'Albañilería', precio: 900 }], partidas: [{ precio: 33 }] },
+    { id: 'o2', codigo: 'O-2', nombre: 'Baño c/ Predicadores', estado: 'curso', equipo: ['t2'], capitulos: [{ id: 'c9', nombre: 'Fontanería' }] },
+    { id: 'o3', codigo: 'O-3', nombre: 'Obra cerrada', estado: 'cerrada', capitulos: [] },
+  ],
+  partes: [], costes: [{ id: 'k1', importe: 1234 }], semanas: { [lunesM]: { t1: ['o2', 'o2', 'o2', 'o2', 'o2'] } }, cuadrante: {}, ausencias: [],
+});
+const guardarDatos = (token, datos, base) => datosF(peticion('/api/prueba/datos', { metodo: 'PUT', token, cuerpo: base === undefined ? { datos } : { datos, base } }));
+
+console.log('\nEnlaces del dueño (alta y reenvío) sin pisar nada');
+process.env.PRUEBA_MOSTRAR_ENLACE = '1';
+await comprobar('pedir la prueba dos veces da la misma prueba, y como mucho 5 enlaces a la vez', async () => {
+  const email = `repite-${Math.random().toString(36).slice(2)}@ejemplo.es`;
+  const r1 = await alta(peticion('/api/prueba/alta', { metodo: 'POST', cuerpo: { email, sector: 'reformas', acepto_privacidad: 'sí' } }), ctx());
+  assert.equal(r1.status, 200);
+  const fin = (await lib.leer(lib.claveDe(email, 'reformas'))).fin;
+  for (let i = 0; i < 6; i++) assert.equal((await enlace(peticion('/api/prueba/enlace', { metodo: 'POST', cuerpo: { email, sector: 'reformas' } }), ctx())).status, 200);
+  const r = await lib.leer(lib.claveDe(email, 'reformas'));
+  assert.equal(r.fin, fin);
+  assert.equal(r.tokens.length, 5);
+  const ultimo = (await (await enlace(peticion('/api/prueba/enlace', { metodo: 'POST', cuerpo: { email, sector: 'reformas' } }), ctx())).json()).enlace.split('t=')[1];
+  assert.equal((await estadoF(peticion('/api/prueba/estado', { token: ultimo }))).status, 200);
+});
+delete process.env.PRUEBA_MOSTRAR_ENLACE;
+
+console.log('\nGuardar sin pisar lo que se ha guardado desde otro dispositivo');
+const emp = await nuevaPrueba('reformas');
+await comprobar('guardar con la versión buena funciona; con una vieja responde 409 con los datos nuevos', async () => {
+  const a = await guardarDatos(emp.token, datosEmpresa(), null);
+  assert.equal(a.status, 200);
+  const v1 = (await a.json()).actualizado;
+  const d2 = datosEmpresa(); d2.ajustes.negocio = 'Desde el ordenador';
+  const b = await guardarDatos(emp.token, d2, v1);
+  assert.equal(b.status, 200);
+  const v2 = (await b.json()).actualizado;
+  assert.ok(v2 > v1);
+  const c = await guardarDatos(emp.token, datosEmpresa(), v1);
+  assert.equal(c.status, 409);
+  const cc = await c.json();
+  assert.equal(cc.actualizado, v2);
+  assert.equal(cc.datos.ajustes.negocio, 'Desde el ordenador');
+  const v = await (await estadoF(peticion('/api/prueba/estado?solo=version', { token: emp.token }))).json();
+  assert.deepEqual(Object.keys(v).sort(), ['activa', 'actualizado']);
+  assert.equal(v.actualizado, v2);
+  assert.equal((await guardarDatos(emp.token, datosEmpresa(), v2)).status, 200);
+});
+await comprobar('dos guardados a la vez con la misma versión: uno entra y el otro recibe 409', async () => {
+  const v = (await (await estadoF(peticion('/api/prueba/estado?solo=version', { token: emp.token }))).json()).actualizado;
+  const rs = await Promise.all([guardarDatos(emp.token, datosEmpresa(), v), guardarDatos(emp.token, datosEmpresa(), v)]);
+  assert.deepEqual(rs.map((r) => r.status).sort(), [200, 409]);
+});
+
+console.log('\nPartes desde el móvil');
+let tokenT1 = null, accesoT1 = null;
+await comprobar('el dueño crea el enlace de un trabajador; solo se ve una vez y la lista no lleva la huella', async () => {
+  const r = await accesosF(peticion('/api/prueba/accesos', { metodo: 'POST', token: emp.token, cuerpo: { rol: 'trabajador', trabajador: 't1' } }));
+  assert.equal(r.status, 200);
+  const b = await r.json();
+  assert.match(b.token, /^[A-Za-z0-9_-]{40,}$/);
+  assert.equal(b.acceso.nombre, 'Antonio Gil');
+  tokenT1 = b.token; accesoT1 = b.acceso.id;
+  const l = await (await accesosF(peticion('/api/prueba/accesos', { token: emp.token }))).json();
+  assert.equal(l.accesos.length, 1);
+  assert.equal(l.accesos[0].th, undefined);
+  assert.ok(!JSON.stringify(l).includes(tokenT1));
+});
+await comprobar('no se crea enlace para alguien que no está en Personal o no está activo, ni en restauración', async () => {
+  for (const t of ['nadie', 't3']) assert.equal((await accesosF(peticion('/api/prueba/accesos', { metodo: 'POST', token: emp.token, cuerpo: { rol: 'trabajador', trabajador: t } }))).status, 400);
+  assert.equal((await accesosF(peticion('/api/prueba/accesos', { metodo: 'POST', token: emp.token, cuerpo: { rol: 'dueno', trabajador: 't1' } }))).status, 400);
+  assert.equal((await accesosF(peticion('/api/prueba/accesos', { token: restauracion.token }))).status, 400);
+});
+await comprobar('con el enlace del trabajador no se ven ni se guardan los datos de la empresa', async () => {
+  assert.equal((await estadoF(peticion('/api/prueba/estado', { token: tokenT1 }))).status, 401);
+  assert.equal((await guardarDatos(tokenT1, datosEmpresa())).status, 401);
+  assert.equal((await leer(peticion('/api/prueba/leer', { metodo: 'POST', token: tokenT1, cuerpo: { tipo: 'albaran-obra', imagen: 'QUJD' } }), ctx())).status, 401);
+  assert.equal((await accesosF(peticion('/api/prueba/accesos', { token: tokenT1 }))).status, 403);
+  assert.equal((await buzonF(peticion('/api/prueba/buzon', { token: tokenT1 }))).status, 403);
+  assert.equal((await parteF(peticion('/api/prueba/parte', { token: emp.token }))).status, 403);
+});
+await comprobar('el trabajador ve su obra de hoy según el cuadrante y las obras en marcha, sin precios ni costes', async () => {
+  const b = await (await parteF(peticion('/api/prueba/parte', { token: tokenT1 }))).json();
+  assert.equal(b.nombre, 'Antonio Gil');
+  assert.equal(b.negocio, 'Reformas Ebro');
+  assert.equal(b.obraHoy, iHoy < 5 ? 'o2' : '');
+  assert.deepEqual(b.obras.map((o) => o.id).sort(), ['o1', 'o2']);
+  if (iHoy < 5) assert.equal(b.obras[0].id, 'o2');
+  const t = JSON.stringify(b);
+  for (const prohibido of ['costeHora', 'precio', 'presupuesto', 'importe', 'Marta', 'partidas', 'equipo']) assert.ok(!t.includes(prohibido), prohibido);
+});
+const parteOk = (extra = {}) => ({ id: 'p' + Math.random().toString(36).slice(2, 10), fecha: hoyM, obra: 'o1', cap: 'c1', horas: 8, nota: 'Tabiquería planta 1', ...extra });
+let p1 = null;
+await comprobar('el trabajador apunta un parte: va al buzón, no a los datos, y repetirlo no lo duplica', async () => {
+  p1 = parteOk();
+  for (let i = 0; i < 2; i++) assert.equal((await parteF(peticion('/api/prueba/parte', { metodo: 'POST', token: tokenT1, cuerpo: p1 }))).status, 200);
+  const bz = await (await buzonF(peticion('/api/prueba/buzon', { token: emp.token }))).json();
+  assert.equal(bz.partes.length, 1);
+  assert.equal(bz.partes[0].trabajador, 't1');
+  assert.equal(bz.partes[0].horas, 8);
+  assert.equal((await lib.leer(emp.clave)).datos.partes.length, 0);
+  const g = await (await parteF(peticion('/api/prueba/parte', { token: tokenT1 }))).json();
+  assert.equal(g.partes[0].estado, 'pendiente');
+  assert.equal(g.partes[0].obra, 'Reforma Delicias 32');
+  assert.equal(g.partes[0].cap, 'Albañilería');
+});
+await comprobar('el servidor rechaza partes raros (fecha futura o muy vieja, horas, obra cerrada o ajena, capítulo de otra obra)', async () => {
+  const malos = [{ fecha: lib.sumaDias(hoyM, 1) }, { fecha: lib.sumaDias(hoyM, -8) }, { horas: 0 }, { horas: 17 }, { obra: 'o3', cap: '' }, { obra: 'nada' }, { cap: 'c9' }, { id: 'a b' }, { trabajador: 't2' }];
+  for (const m of malos.slice(0, 8)) assert.equal((await parteF(peticion('/api/prueba/parte', { metodo: 'POST', token: tokenT1, cuerpo: parteOk(m) }))).status, 400, JSON.stringify(m));
+  const otro = parteOk({ trabajador: 't2', horas: 2.3 });
+  assert.equal((await parteF(peticion('/api/prueba/parte', { metodo: 'POST', token: tokenT1, cuerpo: otro }))).status, 200);
+  const bz = await (await buzonF(peticion('/api/prueba/buzon', { token: emp.token }))).json();
+  const x = bz.partes.find((y) => y.id === otro.id);
+  assert.equal(x.trabajador, 't1');   // el trabajador sale del enlace, no de lo que se envía
+  assert.equal(x.horas, 2.25);
+  assert.equal((await parteF(peticion(`/api/prueba/parte?id=${otro.id}`, { metodo: 'DELETE', token: tokenT1 }))).status, 200);
+});
+await comprobar('el dueño recoge el parte, lo guarda y lo quita del buzón; ya no se puede borrar desde el móvil', async () => {
+  const bz = await (await buzonF(peticion('/api/prueba/buzon', { token: emp.token }))).json();
+  const v = (await (await estadoF(peticion('/api/prueba/estado?solo=version', { token: emp.token }))).json()).actualizado;
+  const d = datosEmpresa(); d.partes.push(...bz.partes.map(({ acceso, enviado, ...x }) => ({ ...x, movil: true })));
+  assert.equal((await guardarDatos(emp.token, d, v)).status, 200);
+  assert.equal((await (await buzonF(peticion('/api/prueba/buzon', { metodo: 'DELETE', token: emp.token, cuerpo: { ids: bz.partes.map((x) => x.id) } }))).json()).quitados, 1);
+  assert.equal((await (await buzonF(peticion('/api/prueba/buzon', { token: emp.token }))).json()).partes.length, 0);
+  const g = await (await parteF(peticion('/api/prueba/parte', { token: tokenT1 }))).json();
+  assert.equal(g.partes.length, 1);
+  assert.equal(g.partes[0].estado, 'recibido');
+  assert.equal((await parteF(peticion(`/api/prueba/parte?id=${p1.id}`, { metodo: 'DELETE', token: tokenT1 }))).status, 409);
+  assert.equal((await parteF(peticion('/api/prueba/parte', { metodo: 'POST', token: tokenT1, cuerpo: p1 }))).status, 200);
+  assert.equal((await (await buzonF(peticion('/api/prueba/buzon', { token: emp.token }))).json()).partes.length, 0);
+});
+await comprobar('crear un enlace mientras se guardan datos no pierde ninguna de las dos cosas', async () => {
+  const v = (await (await estadoF(peticion('/api/prueba/estado?solo=version', { token: emp.token }))).json()).actualizado;
+  const d = datosEmpresa(); d.ajustes.negocio = 'Guardado a la vez';
+  const [g, c] = await Promise.all([guardarDatos(emp.token, d, v), accesosF(peticion('/api/prueba/accesos', { metodo: 'POST', token: emp.token, cuerpo: { rol: 'trabajador', trabajador: 't2' } }))]);
+  assert.equal(g.status, 200); assert.equal(c.status, 200);
+  const r = await lib.leer(emp.clave);
+  assert.equal(r.datos.ajustes.negocio, 'Guardado a la vez');
+  assert.deepEqual(r.accesos.map((x) => x.trabajador).sort(), ['t1', 't2']);
+});
+await comprobar('un enlace nuevo para la misma persona anula el anterior; quitar el acceso lo anula al momento', async () => {
+  const b = await (await accesosF(peticion('/api/prueba/accesos', { metodo: 'POST', token: emp.token, cuerpo: { rol: 'trabajador', trabajador: 't1' } }))).json();
+  assert.equal((await parteF(peticion('/api/prueba/parte', { token: tokenT1 }))).status, 401);
+  assert.equal((await parteF(peticion('/api/prueba/parte', { token: b.token }))).status, 200);
+  assert.equal((await accesosF(peticion(`/api/prueba/accesos?id=${b.acceso.id}`, { metodo: 'DELETE', token: emp.token }))).status, 200);
+  assert.equal((await parteF(peticion('/api/prueba/parte', { token: b.token }))).status, 401);
+  assert.equal((await accesosF(peticion(`/api/prueba/accesos?id=${b.acceso.id}`, { metodo: 'DELETE', token: emp.token }))).status, 404);
+  tokenT1 = (await (await accesosF(peticion('/api/prueba/accesos', { metodo: 'POST', token: emp.token, cuerpo: { rol: 'trabajador', trabajador: 't1' } }))).json()).token;
+});
+await comprobar('cuando la prueba termina, el trabajador ve sus partes pero no puede apuntar más', async () => {
+  const p = parteOk();
+  assert.equal((await parteF(peticion('/api/prueba/parte', { metodo: 'POST', token: tokenT1, cuerpo: p }))).status, 200);
+  await lib.actualizarPrueba(emp.clave, (r) => { r.fin = new Date(Date.now() - 1000).toISOString(); });
+  assert.equal((await parteF(peticion('/api/prueba/parte', { metodo: 'POST', token: tokenT1, cuerpo: parteOk() }))).status, 403);
+  const g = await (await parteF(peticion('/api/prueba/parte', { token: tokenT1 }))).json();
+  assert.equal(g.activa, false);
+  assert.equal((await accesosF(peticion('/api/prueba/accesos', { metodo: 'POST', token: emp.token, cuerpo: { rol: 'trabajador', trabajador: 't2' } }))).status, 403);
+});
+await comprobar('al borrar la prueba (30 días después) se borran también los enlaces del equipo y el buzón', async () => {
+  const r = await lib.leer(emp.clave);
+  assert.ok((await lib.listarBuzon(emp.clave)).length > 0);
+  await lib.borrarPrueba(emp.clave, r);
+  assert.equal((await lib.listarBuzon(emp.clave)).length, 0);
+  assert.equal((await parteF(peticion('/api/prueba/parte', { token: tokenT1 }))).status, 401);
+  assert.equal(await lib.leer(emp.clave), null);
 });
 
 await blobs.stop();
