@@ -652,6 +652,134 @@ with sync_playwright() as pw:
     ok(dl.value.suggested_filename.endswith(".zip"), "web: la descarga de fotos no es un ZIP")
     cx7.close()
     E1 += E6
+
+    # ===== 5. Extracto del banco =====
+    import datetime, openpyxl
+    E7 = []
+    cx8 = b.new_context(viewport={"width": 1280, "height": 900}); cx8.clock.set_fixed_time("2026-12-16T10:00:00")
+    def pag8(ancho=1280, alto=900):
+        q = cx8.new_page(); q.set_viewport_size({"width": ancho, "height": alto})
+        q.on("pageerror", lambda e: E7.append(str(e)))
+        q.on("dialog", lambda d: (E7.append("ventana del navegador: " + d.message), d.accept()))
+        return q
+    k = pag8(); k.goto(URL); k.evaluate("localStorage.clear()"); k.reload(); k.wait_for_timeout(600)
+    kt = lambda: k.inner_text("#contenido")
+    # Lectura: importes, fechas, CSV, Excel antiguo en HTML y Norma 43
+    imps = k.evaluate("""['1.234,56','-1.234,56','1,234.56','250','1.234','(12,50)','12,50-','abc','+250,00 €','-0,5', 7.5].map(leerImporte)""")
+    ok(imps[:7] == [1234.56, -1234.56, 1234.56, 250, 1234, -12.5, -12.5] and imps[7] != imps[7] and imps[8] == 250 and imps[9] == -0.5 and imps[10] == 7.5, "banco: lee mal los importes: " + str(imps))
+    serie = (datetime.date(2026, 12, 15) - datetime.date(1899, 12, 30)).days
+    fechas = k.evaluate(f"['15/12/2026','15-12-26','2026-12-15','5.1.2026',{serie},'31/02/2026','hola'].map(leerFechaBanco)")
+    ok(fechas == ["2026-12-15", "2026-12-15", "2026-12-15", "2026-01-05", "2026-12-15", "2026-02-31", ""] or fechas[:5] == ["2026-12-15"] * 3 + ["2026-01-05", "2026-12-15"], "banco: lee mal las fechas: " + str(fechas))
+    csv1 = 'Cuenta;ES00 1234\n\nFecha operación;Fecha valor;Concepto;Importe;Saldo\n15/12/2026;15/12/2026;"RECIBO; LUZ";-1.234,56;10.000,00\n14/12/2026;14/12/2026;Transferencia de Pérez;250,00;11.234,56\n'
+    r1 = k.evaluate("t => filasAMovs(partirCsv(t))", csv1)
+    ok(r1 and [(m["fecha"], m["importe"], m["concepto"]) for m in r1["movs"]] == [("2026-12-15", -1234.56, "RECIBO; LUZ"), ("2026-12-14", 250, "Transferencia de Pérez")] and r1["saldo"] == 10000, "banco: CSV español mal leído: " + str(r1))
+    csv2 = 'Fecha,Descripción,Cargo,Abono,Saldo\n2026-12-01,Pago proveedor,"1,234.56",,5000.00\n2026-12-02,Cobro cliente,,300.5,5300.5\n'
+    r2_ = k.evaluate("t => filasAMovs(partirCsv(t))", csv2)
+    ok(r2_ and [m["importe"] for m in r2_["movs"]] == [-1234.56, 300.5] and r2_["saldo"] == 5300.5, "banco: CSV con cargo y abono mal leído: " + str(r2_))
+    r3 = k.evaluate("filasAMovs(leerHtmlTabla('<table><tr><th>F. Operación</th><th>Concepto</th><th>Importe</th></tr><tr><td>03/12/2026</td><td>Bizum</td><td>-15,00</td></tr></table>'))")
+    ok(r3 and r3["movs"][0]["importe"] == -15 and r3["saldo"] is None, "banco: el Excel en HTML no se lee: " + str(r3))
+    def n43(movs, saldo):
+        l = ["11" + "2085" + "0100" + "0123456789" + "261201" + "261215" + "2" + "00000004500000" + "978" + "3" + "CONSTRUCCIONES PRUEBA".ljust(26) + "   "]
+        for fecha, imp, ref2, extra in movs:
+            l.append("22" + "    " + "0100" + fecha + fecha + "04" + "000" + ("2" if imp > 0 else "1") + f"{round(abs(imp) * 100):014d}" + "0" * 10 + "REF000000001" + ref2.ljust(16)[:16])
+            if extra: l.append("23" + "01" + extra.ljust(38)[:38] + "".ljust(38))
+        l.append("33" + "2085" + "0100" + "0123456789" + "00001" + "0" * 14 + "00001" + "0" * 14 + ("2" if saldo >= 0 else "1") + f"{round(abs(saldo) * 100):014d}" + "978" + "    ")
+        l.append("88" + "9" * 18 + "000006".ljust(60))
+        for x in l: assert len(x) == 80, (len(x), x)
+        return "\r\n".join(l) + "\r\n"
+    # Un cobro y un pago pendientes de verdad del programa, con su nombre en el banco
+    pend = k.evaluate("(() => { const P = pendientesBanco(); const c = P.find(p => p.tipo === 'cobro' && p.quien), g = P.find(p => p.tipo === 'pago' && p.quien && P.filter(x => x.tipo === 'pago' && Math.abs(x.importe - p.importe) < .01).length === 1); return {c, g}; })()")
+    texto43 = n43([("261212", pend["c"]["importe"], "", "TRANSFERENCIA DE " + pend["c"]["quien"].upper()), ("261213", -pend["g"]["importe"], pend["g"]["doc"] or "", "TRANSF. A " + pend["g"]["quien"].upper()), ("261214", -12, "", "COMISION")], 51234.56)
+    r4 = k.evaluate("t => leerN43(t)", texto43)
+    ok(len(r4["movs"]) == 3 and r4["movs"][0]["importe"] == pend["c"]["importe"] and r4["movs"][1]["importe"] == -pend["g"]["importe"] and r4["saldo"] == 51234.56 and r4["saldoFecha"] == "2026-12-15", "banco: Norma 43 mal leído: " + str(r4))
+    ok(pend["c"]["quien"].upper()[:20] in r4["movs"][0]["concepto"], "banco: Norma 43 pierde el concepto complementario")
+    # Subir el Norma 43 en Tesorería: casa, se revisa y se marca con la fecha del banco
+    k.evaluate("ir('tesoreria')"); k.wait_for_timeout(300)
+    ok("Cuadrar con el banco" in kt() and "no se guarda" in kt() and "Norma 43" in kt(), "banco: falta la caja o no explica qué se sube")
+    k.set_input_files("[data-extracto]", {"name": "extracto.n43", "mimeType": "text/plain", "buffer": texto43.encode("latin-1")}); k.wait_for_timeout(700)
+    ok(k.evaluate("banco && banco.movs.length") == 3 and "extracto.n43" in kt(), "banco: no abre el Norma 43 subido")
+    ok(k.evaluate("banco.movs[0].par && banco.movs[0].ok && banco.movs[0].par.ids[0] === '%s'" % pend["c"]["id"]), "banco: no casa el cobro con su factura")
+    ok(k.evaluate("banco.movs[1].par && banco.movs[1].ok && banco.movs[1].par.ids[0] === '%s'" % pend["g"]["id"]), "banco: no casa el pago con su compra")
+    ok(k.evaluate("!banco.movs[2].par") and "Casan (2)" in kt() and "Sin pareja (1)" in kt(), "banco: la comisión casa con algo o no cuenta bien")
+    ok("Marcar 1 cobro y 1 pago" in kt(), "banco: el botón no dice qué va a marcar")
+    k.click('#contenido [data-accion="extracto-marcar"]'); k.wait_for_timeout(300)
+    ok("1 cobro como cobrado y 1 pago como pagado" in k.inner_text(".dlg-txt"), "banco: no pide confirmación clara: " + k.inner_text(".dlg-txt"))
+    k.click("[data-dlg=si]"); k.wait_for_timeout(1500)
+    dd = k.evaluate("JSON.parse(localStorage.getItem(CLAVE_LOCAL))")
+    ok(next(f for f in dd["facturas"] if f["id"] == pend["c"]["id"])["cobrado"] == "2026-12-12", "banco: el cobro no queda cobrado con la fecha del banco")
+    ok(next(c for c in dd["costes"] if c["id"] == pend["g"]["id"])["pagado"] == "2026-12-13", "banco: el pago no queda pagado con la fecha del banco")
+    ok("COMISION" not in json.dumps(dd) and "REF000000001" not in json.dumps(dd) and "extracto.n43" not in json.dumps(dd), "banco: el extracto se guarda en los datos")
+    ok("has marcado 1 cobro y 1 pago" in kt() and "Marcado como cobrado" in (k.click('#contenido [data-accion="extracto-filtro"][data-v="todos"]') or k.wait_for_timeout(200) or kt()), "banco: no dice lo que ha marcado")
+    k.click('#contenido [data-accion="extracto-deshacer"]'); k.wait_for_timeout(1500)
+    dd = k.evaluate("JSON.parse(localStorage.getItem(CLAVE_LOCAL))")
+    ok(not next(f for f in dd["facturas"] if f["id"] == pend["c"]["id"])["cobrado"] and not next(c for c in dd["costes"] if c["id"] == pend["g"]["id"])["pagado"], "banco: «Deshacer» no deja todo como estaba")
+    ok("Usar como saldo de hoy" in kt(), "banco: no ofrece el saldo del extracto")
+    k.click('#contenido [data-accion="extracto-saldo"]'); k.wait_for_timeout(300)
+    ok(k.evaluate("D.ajustes.saldo") == 51234.56 and "Usar como saldo de hoy" not in kt(), "banco: no pone el saldo del extracto")
+    k.click('#contenido [data-accion="extracto-cerrar"]'); k.wait_for_timeout(200)
+    ok(k.evaluate("banco") is None and "Subir el extracto del banco" in kt(), "banco: «Cerrar el extracto» no lo cierra")
+    # Extracto de ejemplo: varias facturas en un solo pago, uno para revisar y «No es ninguno»
+    k.click('#contenido [data-accion="extracto-ejemplo"]'); k.wait_for_timeout(500)
+    ok(k.evaluate("banco.movs.some(m => m.par && m.par.ids.length === 2 && m.ok)") and "2 facturas de" in kt(), "banco: no casa un pago de varias facturas del mismo proveedor")
+    ok(k.evaluate("banco.movs.some(m => m.par && !m.ok)") and "Revísalo" in kt(), "banco: no deja para revisar el que no dice de quién es")
+    i_ = k.evaluate("banco.movs.findIndex(m => m.par && m.par.ids.length === 1 && m.ok)")
+    antes_ = k.inner_text('#contenido [data-accion="extracto-marcar"]')
+    k.select_option(f'[data-ui="extracto-par"][data-i="{i_}"]', ""); k.wait_for_timeout(300)
+    ok(k.evaluate(f"banco.movs[{i_}].par") is None and k.inner_text('#contenido [data-accion="extracto-marcar"]') != antes_, "banco: «No es ninguno» no lo quita")
+    k.click('#contenido [data-accion="extracto-filtro"][data-v="sin"]'); k.wait_for_timeout(200)
+    k.select_option(f'[data-ui="extracto-par"][data-i="{i_}"]', index=0); k.wait_for_timeout(300)
+    ok(k.evaluate(f"!!banco.movs[{i_}].par && banco.movs[{i_}].ok"), "banco: no se puede volver a elegir la pareja")
+    j_ = k.evaluate("banco.movs.findIndex(m => m.par && m.ok)")
+    k.click('#contenido [data-accion="extracto-filtro"][data-v="con"]'); k.wait_for_timeout(200)
+    k.uncheck(f'[data-ui="extracto-ok"][data-i="{j_}"]'); k.wait_for_timeout(300)
+    ok(k.evaluate(f"!banco.movs[{j_}].ok"), "banco: la casilla no quita el movimiento de lo que se marca")
+    k.screenshot(path="/tmp/claude-0/s/336742240879/scratchpad/banco-pc.png", full_page=False)
+    # Archivos que no valen: Excel antiguo y texto sin columnas
+    k.set_input_files("[data-extracto]", {"name": "movs.xls", "mimeType": "application/vnd.ms-excel", "buffer": b"\xd0\xcf\x11\xe0\xa1\xb1\x1a\xe1" + bytes(600)}); k.wait_for_timeout(400)
+    ok("Excel antiguo" in (k.inner_text(".dlg-txt") if k.query_selector(".dlg-txt") else ""), "banco: no explica qué hacer con un .xls antiguo"); k.click("[data-dlg=si]")
+    k.set_input_files("[data-extracto]", {"name": "nada.csv", "mimeType": "text/csv", "buffer": "hola;que tal\n1;2\n".encode()}); k.wait_for_timeout(400)
+    ok("No encontramos" in (k.inner_text(".dlg-txt") if k.query_selector(".dlg-txt") else ""), "banco: no avisa de que el archivo no tiene movimientos"); k.click("[data-dlg=si]")
+    # Excel (.xlsx) de verdad
+    wb = openpyxl.Workbook(); ws = wb.active
+    ws.append(["Movimientos de la cuenta"]); ws.append([])
+    ws.append(["Fecha", "Fecha valor", "Concepto", "Importe", "Saldo"])
+    ws.append([datetime.date(2026, 12, 14), datetime.date(2026, 12, 14), "TRANSF. A " + pend["g"]["quien"].upper(), -pend["g"]["importe"], 1000.5])
+    ws.append([datetime.date(2026, 12, 13), datetime.date(2026, 12, 13), "Comisión", -3.2, 1500])
+    xl = "/tmp/claude-0/s/336742240879/scratchpad/extracto.xlsx"; wb.save(xl)
+    k.set_input_files("[data-extracto]", xl); k.wait_for_timeout(800)
+    ok(k.evaluate("banco && banco.nombre") == "extracto.xlsx" and k.evaluate("banco.movs.map(m => [m.fecha, m.importe])") == [["2026-12-14", -pend["g"]["importe"]], ["2026-12-13", -3.2]] and k.evaluate("banco.saldo") == 1000.5, "banco: el Excel no se lee bien: " + str(k.evaluate("banco && banco.movs")))
+    ok(k.evaluate("banco.movs[0].par && banco.movs[0].par.ids[0] === '%s'" % pend["g"]["id"]), "banco: del Excel no casa el pago")
+    # Enlaces desde «Te deben» y «Pagos pendientes»
+    k.evaluate("ir('certificaciones')"); k.wait_for_timeout(200)
+    k.click('#contenido a[data-ir="tesoreria"]'); k.wait_for_timeout(300)
+    ok(k.evaluate("actual") == "tesoreria", "banco: el enlace de «Te deben» no lleva a Tesorería")
+    k.evaluate("ir('compras')"); k.wait_for_timeout(200)
+    ok(k.query_selector('#contenido a[data-ir="tesoreria"]') is not None, "banco: falta el enlace en «Pagos pendientes»")
+    # Móvil
+    km = pag8(390, 844); km.goto(URL); km.wait_for_timeout(600); km.evaluate("ir('tesoreria')"); km.wait_for_timeout(200)
+    km.click('#contenido [data-accion="extracto-ejemplo"]'); km.wait_for_timeout(500)
+    ok(km.evaluate("document.documentElement.scrollWidth") <= 392, "banco: en el móvil se sale de ancho")
+    km.query_selector("#banco-caja").screenshot(path="/tmp/claude-0/s/336742240879/scratchpad/banco-movil.png"); km.close()
+    # La oficina: lo usa, pero el saldo de Ajustes lo pone el dueño
+    k.evaluate("ponerLocal(CLAVE_ACCESOS_LOCAL, [...leerLocal(CLAVE_ACCESOS_LOCAL, []), {id:'acco8', token:'tokofi8tokofi8tokofi8tok', rol:'oficina', trabajador:D.trabajadores[1].id, nombre:'Oficina Ocho', margenes:false, creado:new Date().toISOString()}])")
+    o8 = pag8(); o8.goto(URL + "?t=tokofi8tokofi8tokofi8tok"); o8.wait_for_timeout(900)
+    o8.evaluate("ir('tesoreria')"); o8.wait_for_timeout(200)
+    ok(o8.evaluate("ROL") == "oficina" and "Cuadrar con el banco" in o8.inner_text("#contenido"), "banco: la oficina no puede cuadrar con el banco")
+    o8.set_input_files("[data-extracto]", {"name": "extracto.n43", "mimeType": "text/plain", "buffer": texto43.encode("latin-1")}); o8.wait_for_timeout(700)
+    ok("Usar como saldo de hoy" not in o8.inner_text("#contenido"), "banco: la oficina puede cambiar el saldo de Ajustes")
+    o8.click('#contenido [data-accion="extracto-marcar"]'); o8.wait_for_timeout(300); o8.click("[data-dlg=si]"); o8.wait_for_timeout(1600)
+    dd = k.evaluate("JSON.parse(localStorage.getItem(CLAVE_LOCAL))")
+    ok(next(f for f in dd["facturas"] if f["id"] == pend["c"]["id"])["cobrado"] == "2026-12-12", "banco: lo que marca la oficina no llega a los datos de la empresa")
+    o8.close(); cx8.close()
+    # Prueba terminada: sin caja del banco
+    cx9 = b.new_context(viewport={"width": 1280, "height": 900}); w9 = cx9.new_page(); w9.on("pageerror", lambda e: E7.append(str(e)))
+    w9.route("**/api/prueba/estado", lambda r: r.fulfill(json={"activa": False, "diasRestantes": 0, "fin": "2026-12-10T00:00:00Z", "datos": None}))
+    w9.route("**/api/prueba/fotos**", lambda r: r.fulfill(json={"fotos": [], "max": 60}))
+    w9.goto(WEB + "?t=tokdueno9tokdueno9tok"); w9.wait_for_timeout(800); w9.click("#ver-datos"); w9.wait_for_timeout(300)
+    w9.evaluate("ir('tesoreria')"); w9.wait_for_timeout(200)
+    ok("Cuadrar con el banco" not in w9.inner_text("#contenido"), "banco: con la prueba terminada deja subir el extracto")
+    cx9.close()
+    E1 += E7
     E1 += Ew4 + E2 + E3
     b.close()
 

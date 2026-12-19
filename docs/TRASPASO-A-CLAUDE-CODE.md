@@ -75,6 +75,8 @@ Los informes están como documentos en el Claude de Luis: «Auditoría y plan de
 
 ### Fase 3 del programa de construcción (la terminas tú)
 
+**Estado (diciembre de 2026):** los cinco puntos están hechos, cada uno en su PR (#8 albaranes, #9 partes, #10 usuarios, #11 fotos y #12 banco), pendientes de que Luis las fusione en ese orden. Detalles en `PRUEBA.md`.
+
 Antes de programar, preséntale a Luis un **plan corto** con lo que cada punto necesita (servicios, coste aproximado al mes, límites) y espera su visto bueno en lo que cueste dinero o afecte a datos personales. Después, en este orden, de menos a más riesgo:
 
 1. **Albaranes leídos con foto.** Ya existe en restauración: `netlify/functions/prueba-leer.mjs` (lee la foto con la API de Anthropic, `ANTHROPIC_API_KEY`, máximo 40 lecturas por prueba) y `plantillas-fuente/programa-restauracion/js/07-lectura.js` (reduce la foto, la envía y enseña lo leído para revisarlo antes de guardar). La foto **no se guarda**: solo los datos, así que respeta `MAX_DATOS`. Añade un tipo `albaran-obra` (proveedor, nº, fecha, líneas con importe e IVA, y obra y capítulo propuestos) y úsalo en Compras y pagos y en «Llegó la factura» de Pedidos.

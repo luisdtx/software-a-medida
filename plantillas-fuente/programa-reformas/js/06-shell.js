@@ -27,7 +27,7 @@ const MODS_JEFE = ["obras","partes","compras","postventa"], NO_OFICINA = ["ajust
 const puedeVer = id => esJefe() ? MODS_JEFE.includes(id) : ROL === "oficina" ? !NO_OFICINA.includes(id) : true;
 const inicio = () => esJefe() ? "obras" : "panel";
 /* Lo que solo hace el dueño (borrar fichas importantes y dar accesos) y lo que no hace el jefe de obra */
-const SOLO_DUENO_ACC = ["empezar","obra-borrar","extra-quitar","fac-quitar","compra-quitar","presu-borrar","precio-quitar","sub-quitar","maq-quitar","poliza-quitar",
+const SOLO_DUENO_ACC = ["empezar","extracto-saldo","obra-borrar","extra-quitar","fac-quitar","compra-quitar","presu-borrar","precio-quitar","sub-quitar","maq-quitar","poliza-quitar",
   "estr-quitar","cli-quitar","prov-quitar","ped-quitar","comp-quitar","trab-quitar","acc-crear","acc-quitar","usr-crear","usr-renovar","usr-quitar"];
 const NO_JEFE_ACC = ["obra-nueva","partida-nueva","partida-quitar","cap-quitar","compra-pagada","compra-no-pagada","inc-quitar","uso-quitar","acta-ver","acta-firmar"];
 const prohibida = a => (!esDueno() && SOLO_DUENO_ACC.includes(a)) || (esJefe() && NO_JEFE_ACC.includes(a));

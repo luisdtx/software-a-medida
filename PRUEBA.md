@@ -67,6 +67,15 @@ En **Ajustes → Usuarios**, el dueño da a una persona de Personal un enlace al
 - En la vista previa, las fotos se guardan en el navegador (IndexedDB) con las mismas reglas.
 - Cuesta: Netlify Blobs, dentro del plan gratis mientras sean pocas pruebas (60 fotos por prueba son unos 9 MB). Habrá que mirarlo en el panel de Netlify cuando esté montado.
 
+### Cuadrar con el banco (construcción)
+
+- En **Tesorería → Cuadrar con el banco** se sube el extracto que da la banca online: **Norma 43** (cuaderno 43 de la AEB, lo dan casi todos los bancos españoles), **CSV** o **Excel (.xlsx)**. También vale el «.xls» que en realidad es una tabla HTML; el Excel antiguo de verdad (.xls binario) no, y el programa explica cómo descargarlo de otra forma.
+- El archivo se lee **en el navegador y no se envía ni se guarda** (no hay función del servidor). Solo se guardan las fechas de cobro (`facturas[].cobrado`) y de pago (`costes[].pagado`) que la persona confirma, con la fecha del movimiento del banco.
+- El programa casa cada movimiento con un cobro o un pago pendiente del **mismo importe** (con IVA y, en los cobros, descontada la retención), mirando el nombre del cliente o del proveedor, el número de documento y la fecha. Si un pago junta 2 o 3 facturas del mismo proveedor (o cobros del mismo cliente) y su nombre sale en el banco, también lo encuentra. Lo dudoso sale sin marcar y con «Revísalo». Cada pareja se puede cambiar o quitar («No es ninguno»).
+- «Marcar» pide confirmación y se puede **deshacer** mientras el extracto siga abierto. Si el extracto trae saldo, el dueño puede ponerlo como saldo de hoy (Ajustes).
+- Lo usan el dueño y la oficina (el jefe de obra no ve Tesorería). Con la prueba terminada no aparece. Con la empresa de ejemplo hay un «extracto de ejemplo» para probarlo.
+- La conexión automática con el banco (agregadores PSD2) tiene coste y contrato: queda como módulo del programa a medida («Conexión con tu banco»).
+
 El enlace de la oficina y del jefe de obra es `https://<dominio>/prueba/<sector>/?t=<token>`, como el del dueño. El jefe de obra se pone al día cada 90 segundos con lo que guardan los demás. Quitar el acceso lo corta al momento (también lo que tenga abierto: el siguiente guardado ya no entra).
 
 En la vista previa (`vista-previa/prueba-reformas.html`) los enlaces del equipo también funcionan: abren el programa en otra pestaña con ese acceso y los mismos permisos (el programa hace de servidor con los datos guardados en el navegador).

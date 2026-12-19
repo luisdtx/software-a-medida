@@ -613,3 +613,19 @@ input.campo-tabla[type=date]{width:138px;padding-right:4px}
 .acta-fotos{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 10px}
 .acta-foto{width:150px;height:112px;object-fit:cover;border-radius:6px;border:1px solid var(--linea)}
 @media print{.acta-foto{width:5.5cm;height:4.1cm;break-inside:avoid}}
+
+/* ===== Cuadrar con el banco ===== */
+.aviso-ok{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:#EEF7F0;border:1px solid #BFE0C8;border-radius:10px;padding:10px 14px;margin-bottom:12px}
+.aviso-ok p{display:flex;gap:8px;align-items:center}
+.banco-fila{display:grid;grid-template-columns:28px 74px minmax(160px,1fr) 112px minmax(220px,1.15fr);gap:6px 14px;align-items:center;padding:10px 0;border-bottom:1px solid var(--linea-s)}
+.banco-cab{font-size:.78rem;color:var(--gris);padding:4px 0;border-bottom-color:var(--linea)}
+.b-txt{font-size:.88rem;line-height:1.35;overflow-wrap:anywhere}
+.b-imp{text-align:right;font-variant-numeric:tabular-nums;font-weight:600;white-space:nowrap}
+.banco-cab .b-imp{font-weight:400}
+.b-par select{width:100%;max-width:100%}
+.b-par .sub{margin-top:3px}
+@media (max-width:720px){
+  .banco-cab{display:none}
+  .banco-fila{grid-template-columns:28px 1fr auto;grid-template-areas:"chk fecha imp" "chk txt txt" "chk par par";padding:12px 0}
+  .b-chk{grid-area:chk;align-self:start;padding-top:2px}.b-fecha{grid-area:fecha;color:var(--gris);font-size:.85rem}.b-imp{grid-area:imp}.b-txt{grid-area:txt}.b-par{grid-area:par}
+}
