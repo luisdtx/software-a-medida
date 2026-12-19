@@ -29,13 +29,13 @@ MOD.pedidos = {
       return [fFecha(p.fecha), `<strong>${esc(corto(p.desc, 46))}</strong><span class="sub">${esc(nombreTipoCoste(p.tipo))}${p.cap ? ` · ${esc(capNombre(obraP(p.obra), p.cap))}` : ""}</span>`, esc(corto(nomObra(p.obra), 30)), esc(nomProv(p.proveedor)),
         fEur0(num(p.importe)), `${t ? UI.estado("alto", "Tarde") + "<br>" : ""}${fFecha(p.entrega)}`,
         p.estado === "facturado" ? UI.estado("ok", "Facturado") : UI.sel(`${r}:estado`, p.estado, ESTADOS_PED.filter(e => e[0] !== "facturado"), {clase:"campo campo-tabla", re:true}),
-        `<span class="fila-btns" style="margin:0;flex-wrap:nowrap">${p.estado !== "facturado" ? `<button class="btn-sec btn-peq" type="button" data-accion="ped-factura" data-id="${p.id}">Llegó la factura</button>` : ""}<button class="btn-sec btn-peq" type="button" data-accion="ped-imprimir" data-id="${p.id}" title="Hoja de pedido para el proveedor">${ico("printer")}</button>${UI.quitar("ped-quitar", p.id)}</span>`]; });
+        `<span class="fila-btns" style="margin:0;flex-wrap:nowrap">${p.estado !== "facturado" ? `<button class="btn-sec btn-peq" type="button" data-accion="ped-factura" data-id="${p.id}">Llegó la factura</button>${botonFoto("pedido:" + p.id, "", {sec:true, peq:true, titulo:"Llegó la factura: hazle una foto"})}` : ""}<button class="btn-sec btn-peq" type="button" data-accion="ped-imprimir" data-id="${p.id}" title="Hoja de pedido para el proveedor">${ico("printer")}</button>${UI.quitar("ped-quitar", p.id)}</span>`]; });
     const resp = !D.pedidos.length ? "Apunta aquí lo que pides antes de que llegue la factura: así sabes cuánto tienes comprometido en cada obra antes de que se convierta en gasto."
       : `Tienes <strong>${pl(pend.length, "pedido")}</strong> sin facturar por <strong>${fEur0(sum(pend, p => num(p.importe)))}</strong>. ${tarde.length ? `<strong class="t-baja">${pl(tarde.length, "pedido")} ${tarde.length === 1 ? "llega" : "llegan"} tarde</strong>: llama al proveedor antes de que pare la obra.` : "Ninguno llega tarde."}`;
     return UI.pregunta("¿Qué tengo pedido y todavía sin facturar?", resp)
       + `<div class="bloques">` + UI.caja("Nuevo pedido", form, {completo:true})
-      + UI.caja("Tus pedidos", UI.tabla([{t:"Fecha"},{t:"Qué"},{t:"Obra"},{t:"Proveedor"},{t:"Importe", num:true},{t:"Entrega"},{t:"Estado"},{t:""}], filas, {vacio:"Sin pedidos."}),
-          {completo:true, nota:"Cuando llegue la factura, pulsa «Llegó la factura»: se apunta en Compras y pagos con su vencimiento y te avisa si viene más cara que el pedido."})
+      + UI.caja("Tus pedidos", panelLectura("pedidos") + UI.tabla([{t:"Fecha"},{t:"Qué"},{t:"Obra"},{t:"Proveedor"},{t:"Importe", num:true},{t:"Entrega"},{t:"Estado"},{t:""}], filas, {vacio:"Sin pedidos."}),
+          {completo:true, nota:`Cuando llegue la factura, pulsa «Llegó la factura»: se apunta en Compras y pagos con su vencimiento y te avisa si viene más cara que el pedido.${soloLectura ? "" : " Con el botón de la cámara, el programa lee la factura y tú la revisas antes de apuntarla."}`})
       + this.hojaPedido() + `</div>`;
   },
   hojaPedido(){

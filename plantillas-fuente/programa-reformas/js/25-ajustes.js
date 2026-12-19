@@ -115,9 +115,9 @@ MOD.medida = {
       + `<div class="bloques">`
       + UI.caja("Lo que normalmente se paga por separado", UI.tabla([{t:"Para qué"},{t:"Con qué se suele hacer"}], SUELTOS) + `<p class="ahorro num">Tu programa a medida lo junta todo por <strong>25 € al mes</strong>.</p>`, {completo:true, nota:"Cada uno de esos programas tiene su cuota, sus usuarios y sus datos por separado. Aquí, un parte de horas o un albarán actualizan solos el coste de la obra, la tesorería y los resultados."})
       + UI.caja("Qué cambia frente a la prueba", `<div class="comparar comparar-v"><div><h3>Prueba gratis</h3><ul>
-          <li>${pl(DIAS_PRUEBA, "día")} y luego se cierra.</li><li>Los partes y los albaranes se apuntan desde aquí.</li><li>Pantallas iguales para todas las empresas.</li><li>Una sola persona entra.</li></ul></div>
+          <li>${pl(DIAS_PRUEBA, "día")} y luego se cierra.</li><li>Partes desde el móvil y hasta ${MAX_LECTURAS_PRUEBA} albaranes leídos con foto.</li><li>Pantallas iguales para todas las empresas.</li><li>Una sola persona entra.</li></ul></div>
         <div><h3>Tu programa de Software a Medida</h3><ul>
-          <li>Para siempre, con tus datos de la prueba ya cargados.</li><li>Cada trabajador apunta sus horas desde el móvil y los albaranes se leen con una foto.</li>
+          <li>Para siempre, con tus datos de la prueba ya cargados.</li><li>Partes desde el móvil, también con fichaje y ubicación si lo quieres. Albaranes con foto sin límite.</li>
           <li>Tus capítulos, tus tipos de obra, tus formatos de presupuesto y de certificación.</li><li>Accesos para encargados, oficina y dirección, cada uno con lo suyo.</li>
           <li><strong>Y lo que necesites:</strong> se añade a tu medida cuando lo pidas, sin pagar más: añadir, quitar o cambiar módulos va incluido en la cuota.</li></ul></div></div>`, {completo:true})
       + `</div><div class="oferta"><div class="precio-of num">100 € + 25 €/mes<small>Puesta en marcha y cuota mensual. Precios sin IVA.</small></div>

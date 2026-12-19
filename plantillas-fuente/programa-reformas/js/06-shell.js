@@ -36,7 +36,7 @@ function pintar(){
   $("#campana-n").textContent = av; $("#campana-n").classList.toggle("oculto", !av);
   const ejemploAviso = D.ejemplo && !soloLectura ? `<div class="aviso-ejemplo"><p>Tu programa viene con una empresa de ejemplo, con sus obras, presupuestos, partes y cobros, para que veas todo funcionando. Cuando quieras, bórralo y empieza con lo tuyo.</p>${UI.btn("Empezar con mis datos", "empezar")}</div>` : "";
   // Si había un campo con el foco, se lo devolvemos tras repintar (para poder seguir tecleando con Tab)
-  const a = document.activeElement, claves = ["b","pt","cs","pp","f"];
+  const a = document.activeElement, claves = ["b","pt","cs","pp","f","cl"];
   const k = a && a.closest?.("#contenido") ? claves.find(c => a.dataset?.[c] != null) : null, sel = k ? `[data-${k}="${CSS.escape(a.dataset[k])}"]` : null;
   $("#contenido").innerHTML = ejemploAviso + barraVolver() + MOD[actual].render();
   MOD[actual].despues?.();

@@ -1,6 +1,8 @@
 // POST /api/prueba/leer · Lee con IA la foto de un albarán o del ticket de cierre de caja (informe Z)
 //   Authorization: Bearer <token de la prueba>
-//   { tipo: "albaran" | "cierre", imagen: <JPEG en base64>, contexto: { productos, proveedores } }
+//   { tipo: "albaran" | "cierre" | "albaran-obra", imagen: <JPEG en base64>, contexto: {…} }
+//   · restauración: "albaran" (contexto { productos, proveedores }) y "cierre"
+//   · construcción: "albaran-obra" (contexto { obras: [{ id, codigo, nombre, direccion, cliente, capitulos: [{ id, nombre }] }], proveedores })
 //   → { ok, resultado }  (el programa enseña lo leído y la persona lo revisa antes de guardar)
 // Sin ANTHROPIC_API_KEY responde 503 y el programa pide apuntarlo a mano.
 import { json, pruebaDeLaPeticion, activa, dentroDelLimite, sumarLectura } from '../lib/prueba.mjs';
@@ -59,9 +61,68 @@ const HERRAMIENTAS = {
       required: ['total'],
     },
   },
+  'albaran-obra': {
+    name: 'apuntar_albaran_obra',
+    description: 'Datos del albarán o la factura de un proveedor de una empresa de construcción o reformas, leídos de la foto.',
+    input_schema: {
+      type: 'object',
+      properties: {
+        proveedor: { type: 'string', description: 'Nombre del proveedor tal como aparece' },
+        numero: { type: 'string', description: 'Número de albarán o factura' },
+        fecha: { type: 'string', description: 'Fecha del documento en formato AAAA-MM-DD' },
+        es_factura: { type: 'boolean', description: 'true si es una factura; false si es un albarán de entrega' },
+        vence: { type: 'string', description: 'Fecha de vencimiento del pago, solo si aparece, en formato AAAA-MM-DD' },
+        tipo: { type: 'string', enum: ['mat', 'maq', 'sub', 'otros'], description: 'mat: materiales; maq: alquiler de maquinaria, grúas o vehículos; sub: trabajos de una subcontrata; otros: otros gastos de obra' },
+        obra_id: { type: 'string', description: 'id de la obra de la lista a la que corresponde, o vacío si no se sabe con seguridad' },
+        lineas: {
+          type: 'array',
+          items: {
+            type: 'object',
+            properties: {
+              descripcion: { type: 'string', description: 'Texto de la línea tal como aparece' },
+              cantidad: { type: 'number' },
+              unidad: { type: 'string', description: 'ud, m², m³, kg, saco, h… tal como aparece' },
+              precio_unidad: { type: 'number', description: 'Precio de una unidad, SIN IVA' },
+              importe: { type: 'number', description: 'Importe de la línea SIN IVA (negativo si es un descuento)' },
+              iva: { type: 'number', enum: [21, 10, 4, 0], description: 'Tipo de IVA de la línea; 0 si es inversión del sujeto pasivo' },
+              capitulo_id: { type: 'string', description: 'id del capítulo de esa obra al que corresponde la línea, o vacío si no está claro' },
+            },
+            required: ['descripcion', 'importe'],
+          },
+        },
+        total_sin_iva: { type: 'number' },
+        total_con_iva: { type: 'number' },
+      },
+      required: ['lineas'],
+    },
+  },
 };
+// Qué documentos puede leer el programa de cada sector
+const TIPOS_SECTOR = { restauracion: ['albaran', 'cierre'], reformas: ['albaran-obra'] };
+
+const txt = (v, n) => String(v ?? '').slice(0, n);
+function contextoObra(contexto) {
+  const obras = (Array.isArray(contexto?.obras) ? contexto.obras : []).slice(0, 40).map((o) => ({
+    id: txt(o.id, 20), codigo: txt(o.codigo, 20), nombre: txt(o.nombre, 100), direccion: txt(o.direccion, 120), cliente: txt(o.cliente, 80),
+    capitulos: (Array.isArray(o.capitulos) ? o.capitulos : []).slice(0, 30).map((c) => ({ id: txt(c.id, 20), nombre: txt(c.nombre, 60) })),
+  }));
+  const proveedores = (Array.isArray(contexto?.proveedores) ? contexto.proveedores : []).slice(0, 150).map((x) => txt(x, 80));
+  return [
+    'Es la foto de un albarán o una factura de un proveedor de una empresa de construcción o reformas en España.',
+    'Rellena la herramienta. Reglas:',
+    '- Importes SIN IVA. Si el documento solo da importes con IVA, quítale el IVA.',
+    '- IVA de cada línea: el que aparezca (21, 10 o 4). Si el documento dice «inversión del sujeto pasivo», pon 0.',
+    '- Incluye los portes, el alquiler y las tasas como líneas si tienen importe; los descuentos, como líneas con importe negativo.',
+    '- Obra: compárala con la lista por la dirección de entrega, el nombre, el código o la referencia de obra del documento. Si no coincide claramente con una, deja obra_id vacío.',
+    '- Capítulo de cada línea: el capítulo de esa obra que mejor encaje con lo que se compra (por ejemplo, cemento o ladrillo en albañilería, tubo de PVC en fontanería). Si no está claro, déjalo vacío.',
+    '- Si algo no se lee, déjalo vacío. No inventes nada.',
+    `Proveedores de la empresa: ${JSON.stringify(proveedores)}`,
+    `Obras en marcha: ${JSON.stringify(obras)}`,
+  ].join('\n');
+}
 
 function instrucciones(tipo, contexto) {
+  if (tipo === 'albaran-obra') return contextoObra(contexto);
   if (tipo === 'cierre') {
     return 'Es la foto del ticket de cierre de caja (informe Z) de un bar o restaurante en España. Rellena la herramienta con los importes CON IVA tal como salen. Si un dato no aparece o no se lee, déjalo vacío: no inventes nada.';
   }
@@ -95,7 +156,8 @@ export default async (req, context) => {
   let b; try { b = JSON.parse(texto); } catch { return json({ error: 'datos' }, 400); }
   const tipo = b?.tipo;
   const imagen = String(b?.imagen ?? '');
-  if (!HERRAMIENTAS[tipo] || !imagen || imagen.length > MAX_IMAGEN || !/^[A-Za-z0-9+/]+=*$/.test(imagen)) return json({ error: 'datos' }, 400);
+  if (!HERRAMIENTAS[tipo] || !(TIPOS_SECTOR[p.r.sector] ?? []).includes(tipo)) return json({ error: 'datos' }, 400);
+  if (!imagen || imagen.length > MAX_IMAGEN || !/^[A-Za-z0-9+/]+=*$/.test(imagen)) return json({ error: 'datos' }, 400);
 
   const ip = context?.ip || req.headers.get('x-nf-client-connection-ip') || '';
   if (!(await dentroDelLimite(ip, 'leer', 80))) return json({ error: 'limite' }, 429);

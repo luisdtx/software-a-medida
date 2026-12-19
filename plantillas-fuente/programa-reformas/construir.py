@@ -4,6 +4,8 @@
 Genera:
   · public/prueba/reformas/index.html   → modo "servidor" (el que se publica)
   · vista-previa/prueba-reformas.html    → modo "local", solo para enseñarlo (no se publica)
+  · public/prueba/reformas/parte/index.html  → la pantalla del móvil para que cada trabajador apunte sus partes
+  · vista-previa/parte-reformas.html         → la misma en modo "local"
 """
 import json, re
 from pathlib import Path
@@ -21,7 +23,7 @@ NAV = [
     ("Equipo", [("personal", "users", "Personal"), ("prl", "shield-check", "PRL y documentación")]),
     ("Configuración", [("conectar", "upload", "Importar presupuestos"), ("ajustes", "sliders-horizontal", "Ajustes y módulos")]),
 ]
-MAS = [("map-pin", "Fichaje con ubicación"), ("camera", "Albaranes con foto"), ("building-2", "Varias delegaciones"), ("banknote", "Conexión con tu banco")]
+MAS = [("map-pin", "Fichaje con ubicación"), ("building-2", "Varias delegaciones"), ("banknote", "Conexión con tu banco")]
 
 
 def construir(modo):
@@ -40,6 +42,17 @@ def construir(modo):
     return html
 
 
+def construir_parte(modo):
+    """Pantalla del trabajador (partes desde el móvil): página aparte, ligera, sin los datos de la empresa."""
+    carpeta = AQUI / "parte"
+    version = re.search(r"const VERSION = (\d+);", (AQUI / "js" / "02-datos.js").read_text()).group(1)
+    html = (carpeta / "plantilla.html").read_text()
+    for k, v in {"__CSS__": (carpeta / "parte.css").read_text(), "__JS__": (carpeta / "parte.js").read_text(),
+                 "__MODO__": modo, "__SECTOR__": "reformas", "__VERSION__": version}.items():
+        html = html.replace(k, v)
+    return html
+
+
 if __name__ == "__main__":
     destino = RAIZ / "public" / "prueba" / "reformas"
     destino.mkdir(parents=True, exist_ok=True)
@@ -49,3 +62,8 @@ if __name__ == "__main__":
     vp.mkdir(exist_ok=True)
     (vp / "prueba-reformas.html").write_text(construir("local"))
     print("ok", vp / "prueba-reformas.html", "(vista previa, no se publica)")
+    (destino / "parte").mkdir(exist_ok=True)
+    (destino / "parte" / "index.html").write_text(construir_parte("servidor"))
+    print("ok", destino / "parte" / "index.html")
+    (vp / "parte-reformas.html").write_text(construir_parte("local"))
+    print("ok", vp / "parte-reformas.html", "(vista previa, no se publica)")

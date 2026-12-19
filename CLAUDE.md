@@ -16,5 +16,7 @@ Plan de captación y estructura: ver BRIEF-captacion-plantillas.md. Pruebas auto
 
 ## Programas de prueba
 - Se **generan** con `python3 plantillas-fuente/programa-<sector>/construir.py` → `public/prueba/<sector>/index.html` y `vista-previa/prueba-<sector>.html`. No edites los generados.
+- Construcción tiene además la pantalla del móvil para los partes del equipo (`plantillas-fuente/programa-reformas/parte/` → `public/prueba/reformas/parte/index.html` y `vista-previa/parte-reformas.html`), generada por el mismo `construir.py`.
+- Los enlaces del equipo solo sirven para lo suyo: cada función del servidor dice qué roles admite (`autorizar(req, roles)` en `netlify/lib/prueba.mjs`); `pruebaDeLaPeticion` solo acepta al dueño. Para cambiar una prueba usa `actualizarPrueba` (no pisa cambios hechos a la vez).
 - Nada de `confirm()`, `alert()` ni `prompt()`: usa `confirmar`, `avisar` y `pedir` (diálogos de la página).
 - Prueba siempre con los scripts de `pruebas/` antes de enseñar nada a Luis.
