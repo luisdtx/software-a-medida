@@ -67,7 +67,7 @@ MOD.conectar = {
           {completo:true, nota:"«Crear una obra» la pone en marcha con los precios del presupuesto (por ejemplo, el de una licitación que has ganado) y su coste descompuesto, para seguir lo gastado frente a lo previsto. «Crear un presupuesto mío» usa los costes y calcula el precio con tus porcentajes."})
       + UI.caja("¿Usas otros programas?", `<ul class="texto-tpv"><li><strong>Excel:</strong> tus listados de obras, clientes, trabajadores o precios se cargan al poner en marcha tu programa a medida.</li>
           <li><strong>Fichaje y partes desde el móvil:</strong> en tu programa a medida cada trabajador apunta sus horas desde su móvil, con la obra y el capítulo.</li>
-          <li><strong>Albaranes con foto:</strong> el albarán del proveedor se lee con una foto y se carga a su obra.</li>
+          <li><strong>Albaranes con foto:</strong> ya los tienes en Compras y pagos. El albarán o la factura se lee con una foto y se carga a su obra y a su capítulo.</li>
           <li><strong>Banco:</strong> los cobros y pagos se pueden conciliar con tus movimientos bancarios.</li></ul>`, {completo:true})
       + `</div>`;
   },

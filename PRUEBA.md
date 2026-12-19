@@ -23,7 +23,7 @@ Lo único que no se puede evitar del todo es que alguien use otro email distinto
 | `POST /api/prueba/enlace` | `netlify/functions/prueba-enlace.mjs` — `{ email, sector }` → reenvía el enlace (respuesta igual exista o no) |
 | `GET /api/prueba/estado` | `netlify/functions/prueba-estado.mjs` — `Authorization: Bearer <token>` → `{ activa, diasRestantes, fin, datos, … }` |
 | `PUT /api/prueba/datos` | `netlify/functions/prueba-datos.mjs` — `Authorization: Bearer <token>`, `{ datos }` (máx. 400 KB) |
-| `POST /api/prueba/leer` | `netlify/functions/prueba-leer.mjs` — `Authorization: Bearer <token>`, `{ tipo: "albaran" \| "cierre", imagen: <JPEG base64>, contexto }` → lee con IA la foto de un albarán o del ticket de cierre (informe Z). Máximo 40 lecturas por prueba y 80 por IP y día |
+| `POST /api/prueba/leer` | `netlify/functions/prueba-leer.mjs` — `Authorization: Bearer <token>`, `{ tipo: "albaran" \| "cierre" \| "albaran-obra", imagen: <JPEG base64>, contexto }` → lee con IA la foto de un albarán o del ticket de cierre (restauración: `albaran`, `cierre`) o del albarán o factura de un proveedor de obra (construcción: `albaran-obra`, con la obra y el capítulo propuestos). Cada sector solo puede leer sus documentos. Máximo 40 lecturas por prueba y 80 por IP y día |
 | Limpieza diaria | `netlify/functions/prueba-limpieza.mjs` — borra las pruebas `prueba.retencion_dias` días después de terminar |
 
 Almacenes de Netlify Blobs: `pruebas` (una por `sector/sha256(email)`), `pruebas-tokens` (huella del enlace → prueba; solo se guardan huellas, nunca el enlace), `pruebas-limites` y `pruebas-lecturas` (cuántas fotos ha leído cada prueba).
@@ -37,7 +37,7 @@ El enlace del email es `https://<dominio>/prueba/<sector>/?t=<token>`. El progra
 3. En Netlify, variable `BREVO_API_KEY`.
 4. Solo para probar en local (`netlify dev`), sin Brevo: `PRUEBA_MOSTRAR_ENLACE=1` hace que la respuesta incluya el enlace. **Nunca en producción.**
 5. El formulario de la web, cuando se elige "Prueba gratis del programa", además de enviarse a Netlify Forms debe llamar a `POST /api/prueba/alta` y decir a la persona que mire su email.
-6. Política de privacidad: los datos de la prueba se guardan en Netlify y se borran `prueba.retencion_dias` días después de terminar. **Las fotos de albaranes y tickets se envían a Anthropic (Claude) para leerlas y no se guardan**: hay que decirlo en la política de privacidad (encargado del tratamiento).
+6. Política de privacidad: los datos de la prueba se guardan en Netlify y se borran `prueba.retencion_dias` días después de terminar. **Las fotos de albaranes, facturas y tickets se envían a Anthropic (Claude) para leerlas y no se guardan.** Ya está en la política de privacidad y en el encargo del tratamiento; falta confirmar con la gestoría qué ampara la transferencia a EE. UU. (marcador en la política).
 7. Lectura con foto: variable `ANTHROPIC_API_KEY` en Netlify (cuenta en console.anthropic.com, con límite de gasto mensual). Opcional `ANTHROPIC_MODEL` (por defecto `claude-haiku-5-5`, el más rápido y barato; si lee mal los albaranes escritos a mano, probar `claude-sonnet-5-5`). Sin la clave, el programa dice que la lectura no está activada y se apunta a mano.
-   - Coste aproximado: 1 o 2 céntimos por foto.
+   - Coste aproximado con `claude-haiku-5-5`: unos 0,1 céntimos por foto (0,10 $ por millón de tokens de entrada y 0,50 $ de salida). Con el máximo de 40 fotos, menos de 5 céntimos por prueba.
    - Las funciones de Netlify cortan a los 10 segundos por defecto. Si las lecturas tardan más, subir el límite de la función en Netlify (hasta 26 s) o usar Haiku.

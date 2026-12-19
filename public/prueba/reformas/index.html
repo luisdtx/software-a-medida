@@ -268,6 +268,15 @@ label.btn-foto input{position:absolute;inset:0;opacity:0;width:1px;height:1px}
 .lectura.lect-ok{background:var(--ok-f);border-color:#CFE5D6}.lectura.lect-mal{background:var(--alto-f);border-color:#F0CFCB}
 .lect-img{width:84px;height:112px;object-fit:cover;object-position:top;border-radius:6px;border:1px solid var(--linea);background:#fff;flex:none}
 .lectura > div{padding-right:22px}
+.lineas-alb{margin-top:14px;border-top:1px solid var(--linea);padding-top:12px}
+.lin-cab,.lin-fila{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1.3fr) 104px 118px 32px;gap:8px;align-items:start}
+.lin-cab{font-size:.78rem;color:var(--gris);font-weight:600;padding-bottom:6px;border-bottom:1px solid var(--linea)}
+.lin-fila{padding:8px 0;border-bottom:1px solid var(--linea-s)}
+.lin-fila .campo{width:100%;min-width:0}.lin-x{padding-top:6px}.lin-etq{display:none}
+@media (max-width:640px){.lin-cab{display:none}.lin-fila{grid-template-columns:1fr 1fr 32px;grid-template-areas:"d d x" "c c c" "i v v";padding:12px 0}
+  .lin-desc{grid-area:d}.lin-cap{grid-area:c}.lin-imp{grid-area:i}.lin-iva{grid-area:v}.lin-x{grid-area:x;padding-top:22px}
+  .lin-etq{display:block;font-size:.74rem;color:var(--gris);margin-bottom:3px}}
+.lineas-tot{margin:0;font-size:.9rem;color:var(--gris)}.lineas-tot strong{color:var(--tinta,#17140F)}
 .lect-tit{margin:0 0 4px;font-weight:600;display:flex;align-items:center;gap:8px}
 .lect-tit svg{width:18px;height:18px}
 .lectura .quitar{position:absolute;top:8px;right:8px}
@@ -606,7 +615,6 @@ input.campo-tabla[type=date]{width:138px;padding-right:4px}
         <p class="lat-tit" style="margin-top:20px">Más módulos que puedes pedir</p>
         <ul class="lat-mas">
           <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0" /> <circle cx="12" cy="10" r="3" /></svg>Fichaje con ubicación</li>
-          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>Albaranes con foto</li>
           <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 12h4" /> <path d="M10 8h4" /> <path d="M14 21v-3a2 2 0 0 0-4 0v3" /> <path d="M6 10H4a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-2" /> <path d="M6 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16" /></svg>Varias delegaciones</li>
           <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="20" height="12" x="2" y="6" rx="2" /> <circle cx="12" cy="12" r="2" /> <path d="M6 12h.01M18 12h.01" /></svg>Conexión con tu banco</li>
         </ul>
@@ -1583,7 +1591,7 @@ function pintar(){
   $("#campana-n").textContent = av; $("#campana-n").classList.toggle("oculto", !av);
   const ejemploAviso = D.ejemplo && !soloLectura ? `<div class="aviso-ejemplo"><p>Tu programa viene con una empresa de ejemplo, con sus obras, presupuestos, partes y cobros, para que veas todo funcionando. Cuando quieras, bórralo y empieza con lo tuyo.</p>${UI.btn("Empezar con mis datos", "empezar")}</div>` : "";
   // Si había un campo con el foco, se lo devolvemos tras repintar (para poder seguir tecleando con Tab)
-  const a = document.activeElement, claves = ["b","pt","cs","pp","f"];
+  const a = document.activeElement, claves = ["b","pt","cs","pp","f","cl"];
   const k = a && a.closest?.("#contenido") ? claves.find(c => a.dataset?.[c] != null) : null, sel = k ? `[data-${k}="${CSS.escape(a.dataset[k])}"]` : null;
   $("#contenido").innerHTML = ejemploAviso + barraVolver() + MOD[actual].render();
   MOD[actual].despues?.();
@@ -1664,6 +1672,183 @@ document.addEventListener("click", e => {
   if (e.target.closest("[data-cerrar-avisos]") || e.target.closest("#pop-avisos [data-ir], #pop-avisos [data-accion]") || (!e.target.closest("#pop-avisos") && !e.target.closest("#campana"))) cerrarAvisos();
 }, true);
 document.addEventListener("keydown", e => { if (e.key === "Escape") cerrarAvisos(); });
+
+/* ===== Albaranes y facturas leídos con una foto (IA) =====
+   destino: "compra" (Compras y pagos) o "pedido:<id>" (Llegó la factura de un pedido).
+   La foto no se guarda: se reduce en el navegador, se lee en el servidor y solo se guardan los datos que revisas. */
+let lectura = null;   // {destino, estado:"leyendo"|"listo"|"error", img, error, aviso}
+REINICIAR.push(() => { lectura = null; });
+const MAX_LECTURAS_PRUEBA = 40;
+const redondea = n => Math.round(num(n) * 100) / 100;
+const fechaValida = s => /^\d{4}-\d{2}-\d{2}$/.test(s || "") && !isNaN(deIso(s));
+const normTxt = s => String(s ?? "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9ñ]+/g, " ").trim();
+/** Parecido entre dos nombres: palabras en común sobre las del nombre más corto (0 a 1) */
+function parecido(a, b){
+  const A = new Set(normTxt(a).split(" ").filter(w => w.length > 1 && !["sl","sa","slu","sociedad","limitada"].includes(w))), B = new Set(normTxt(b).split(" ").filter(w => w.length > 1 && !["sl","sa","slu","sociedad","limitada"].includes(w)));
+  if (!A.size || !B.size) return 0;
+  if ([...A].join(" ") === [...B].join(" ")) return 1;
+  let n = 0; A.forEach(w => { if (B.has(w) || [...B].some(x => x.length > 3 && w.length > 3 && (x.startsWith(w) || w.startsWith(x)))) n++; });
+  return n / Math.min(A.size, B.size) - Math.abs(A.size - B.size) * .01;
+}
+function masParecido(nombre, lista, campo = "nombre", minimo = .6){
+  let mejor = null, nota = 0;
+  lista.forEach(x => { const p = parecido(nombre, x[campo]); if (p > nota) { nota = p; mejor = x; } });
+  return nota >= minimo ? mejor : null;
+}
+
+/** Reduce la foto a 1600 px como máximo (JPEG) para enviarla rápido y barato */
+async function prepararImagen(file, lado = 1600, calidad = .82){
+  const url = URL.createObjectURL(file);
+  try {
+    const img = await new Promise((ok, mal) => { const i = new Image(); i.onload = () => ok(i); i.onerror = mal; i.src = url; });
+    const k = Math.min(1, lado / Math.max(img.naturalWidth, img.naturalHeight));
+    const c = document.createElement("canvas"); c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k);
+    c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+    const dataUrl = c.toDataURL("image/jpeg", calidad);
+    return {dataUrl, base64: dataUrl.split(",")[1]};
+  } finally { URL.revokeObjectURL(url); }
+}
+/** Lo que el lector necesita saber de la empresa para proponer la obra, el capítulo y el proveedor */
+function contextoLectura(){
+  return {proveedores: D.proveedores.map(p => p.nombre).slice(0, 150),
+    obras: obrasActivas().slice(0, 40).map(o => ({id:o.id, codigo:o.codigo || "", nombre:o.nombre, direccion:o.direccion || "", cliente:cli(o.cliente)?.nombre || "", capitulos:(o.capitulos || []).map(c => ({id:c.id, nombre:c.nombre}))}))};
+}
+let antesDeLeer = null;
+/* Lleva la vista a donde se ve la lectura (el botón de arriba queda lejos del formulario) */
+const verLectura = () => requestAnimationFrame(() => { const el = $("#contenido .lectura"); if (el) el.scrollIntoView({block:"start", behavior:matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"}); });
+async function leerFoto(destino, file){
+  if (soloLectura) return;
+  antesDeLeer = destino.startsWith("pedido:") ? fotoNav() : null;
+  lectura = {destino, estado:"leyendo", img:null}; pintar(); verLectura();
+  try {
+    const {dataUrl, base64} = await prepararImagen(file);
+    lectura.img = dataUrl; pintar();
+    const r = await api("/leer", {method:"POST", body:JSON.stringify({tipo:"albaran-obra", imagen:base64, contexto:contextoLectura()})});
+    const errores = {503:"La lectura con foto todavía no está activada en esta prueba. Mientras, apúntalo a mano.", 429:`Has llegado al máximo de lecturas con foto de la prueba gratis (${MAX_LECTURAS_PRUEBA}). En tu programa a medida no hay este límite.`, 403:"Tu prueba ha terminado.", 413:"La foto es demasiado grande."};
+    if (!r.ok) throw errores[r.status] || "No hemos podido leer la foto. Prueba otra vez con más luz y el documento entero.";
+    aplicarLectura(destino, (await r.json()).resultado || {});
+  } catch(e) { lectura.estado = "error"; lectura.error = typeof e === "string" ? e : "No hemos podido leer la foto. Comprueba tu conexión y vuelve a intentarlo."; }
+  pintar(); verLectura();
+}
+/** Vista previa: no hay servidor, así que se lee un documento de ejemplo */
+async function leerDemo(destino){
+  antesDeLeer = destino.startsWith("pedido:") ? fotoNav() : null;
+  const res = demoAlbaranObra(destino);
+  lectura = {destino, estado:"leyendo", img:imagenDemo(res)}; pintar(); verLectura();
+  await new Promise(ok => setTimeout(ok, 1200));
+  aplicarLectura(destino, res);
+  pintar(); verLectura();
+}
+/* Desde Pedidos, lo leído se revisa en Compras y pagos (con «Volver» a Pedidos) */
+function irACompras(){
+  if (actual === "compras") return;
+  if (antesDeLeer) { HIST.push(antesDeLeer); antesDeLeer = null; }
+  actual = "compras"; $$("#nav .pestana").forEach(b => b.setAttribute("aria-selected", b.dataset.ir === "compras" ? "true" : "false"));
+  try { history.replaceState(null, "", "#compras"); } catch(e) {}
+  window.scrollTo({top:0});
+}
+const pedidosPendientes = (proveedor, obra = "") => D.pedidos.filter(p => p.estado !== "facturado" && p.proveedor === proveedor && (!obra || p.obra === obra));
+
+function aplicarLectura(destino, res){
+  lectura.estado = "listo";
+  const avisos = [], ped = destino.startsWith("pedido:") ? porId(D.pedidos, destino.slice(7)) : null;
+  compra = compraNueva(); compra.obra = ""; compra.leido = true;
+  let pv = null;
+  if (ped) Object.assign(compra, {obra:ped.obra, cap:ped.cap || "", tipo:ped.tipo || "mat", proveedor:ped.proveedor, concepto:ped.desc, pedido:ped.id});
+  else {
+    pv = masParecido(res.proveedor || "", D.proveedores, "nombre", .5);
+    if (pv) compra.proveedor = pv.id;
+    else if (String(res.proveedor || "").trim()) { compra.proveedor = "__nuevo"; compra.provNuevo = String(res.proveedor).trim().slice(0, 80); avisos.push(`«${compra.provNuevo}» no estaba en tus proveedores: se añade al apuntar la compra.`); }
+    compra.tipo = ["mat","maq","sub","otros"].includes(res.tipo) ? res.tipo : (pv?.tipo || "mat");
+    const o = obraP(res.obra_id);
+    if (o) compra.obra = o.id; else avisos.push("No he reconocido la obra en el documento: elígela.");
+  }
+  if (fechaValida(res.fecha) && res.fecha <= hoy()) compra.fecha = res.fecha;
+  compra.doc = String(res.numero || "").slice(0, 40);
+  if (fechaValida(res.vence) && res.vence >= compra.fecha) compra.vence = res.vence;
+  const ivaProv = String(prov(compra.proveedor)?.iva ?? compra.iva ?? 21);
+  compra.iva = ["21","10","4","0"].includes(ivaProv) ? ivaProv : "21";
+  const caps = new Set((obraP(compra.obra)?.capitulos || []).map(c => c.id));
+  compra.lineas = (Array.isArray(res.lineas) ? res.lineas : []).slice(0, 60).map(l => {
+    let imp = num(l.importe); if (!imp && num(l.cantidad) && num(l.precio_unidad)) imp = num(l.cantidad) * num(l.precio_unidad);
+    const iva = [21, 10, 4, 0].includes(num(l.iva)) && l.iva !== undefined && l.iva !== null && l.iva !== "" ? String(num(l.iva)) : compra.iva;
+    const cant = num(l.cantidad) ? `${fNum(num(l.cantidad), 2)}${l.unidad ? " " + String(l.unidad).slice(0, 8) : ""}` : "";
+    return {id:uid(), desc:String(l.descripcion || "").trim().slice(0, 120), cant, importe:redondea(imp), iva, cap:caps.has(l.capitulo_id) ? l.capitulo_id : (ped?.cap || "")};
+  }).filter(l => l.importe !== 0);
+  if (!compra.lineas.length) { compra.lineas = null; compra.importe = num(res.total_sin_iva) ? ec2(res.total_sin_iva) : ""; avisos.push("No he podido leer las líneas: revisa el importe."); }
+  else {
+    if (!ped) compra.concepto = corto(compra.lineas[0].desc || nombreTipoCoste(compra.tipo), 50) + (compra.lineas.length > 1 ? ` y ${pl(compra.lineas.length - 1, "línea")} más` : "");
+    const conIvaL = sum(compra.lineas, l => num(l.importe) * (1 + num(l.iva) / 100)), doc = num(res.total_con_iva);
+    if (doc > 0 && Math.abs(doc - conIvaL) > 1) avisos.push(`El total del documento es ${fEur(doc)} y las líneas suman ${fEur(conIvaL)} con IVA: revísalas.`);
+  }
+  // ¿Es de un pedido que tenías apuntado?
+  if (ped) avisos.unshift(`Factura del pedido «${corto(ped.desc, 50)}» (${fEur(num(ped.importe))} sin IVA). Al apuntarla, el pedido queda facturado.`);
+  else if (compra.proveedor && compra.proveedor !== "__nuevo") {
+    const total = compra.lineas ? sum(compra.lineas, l => num(l.importe)) : num(compra.importe);
+    const cand = pedidosPendientes(compra.proveedor, compra.obra).sort((a, b) => Math.abs(num(a.importe) - total) - Math.abs(num(b.importe) - total))[0];
+    if (cand && Math.abs(num(cand.importe) - total) <= Math.max(num(cand.importe) * .15, 50)) { compra.pedido = cand.id; if (!compra.obra) compra.obra = cand.obra; avisos.push(`Parece del pedido «${corto(cand.desc, 50)}»: al apuntarla, ese pedido queda facturado. Si no lo es, quítalo en «Es del pedido».`); }
+  }
+  lectura.aviso = avisos.join(" ");
+  compraMsg = ""; compraUlt = null;
+  if (destino.startsWith("pedido:")) irACompras();
+}
+
+/** Botón para hacer o elegir la foto (en la vista previa, documento de ejemplo) */
+function botonFoto(destino, texto, {sec = false, peq = false, titulo = ""} = {}){
+  if (soloLectura) return "";
+  const clase = `${sec ? "btn-sec" : "btn"}${peq ? " btn-peq" : ""} btn-foto`, t = titulo ? ` title="${esc(titulo)}"` : "", aria = !texto ? ` aria-label="${esc(titulo)}"` : "";
+  if (MODO === "local") return `<button class="${clase}" type="button" data-foto-demo="${destino}"${t}${aria}>${ico("camera")}${texto}</button>`;
+  return `<label class="${clase}"${t}>${ico("camera")}${texto}${!texto ? `<span class="sr-only">${esc(titulo)}</span>` : ""}<input type="file" accept="image/*" capture="environment" data-foto="${destino}" class="sr-only"></label>`;
+}
+/* En Pedidos se ve mientras lee (o si falla); lo leído se revisa siempre en Compras y pagos */
+function panelLectura(donde){
+  if (!lectura) return "";
+  const dePedido = lectura.destino.startsWith("pedido:");
+  if (donde === "pedidos" ? !dePedido || lectura.estado === "listo" : dePedido && lectura.estado !== "listo") return "";
+  const img = lectura.img ? `<img class="lect-img" src="${lectura.img}" alt="Foto del documento">` : "";
+  if (lectura.estado === "leyendo") return `<div class="lectura">${img}<div><p class="lect-tit"><span class="girando"></span>Leyendo el documento…</p><p class="caja-nota sin-m">Tarda unos segundos.</p></div></div>`;
+  if (lectura.estado === "error") return `<div class="lectura lect-mal">${img}<div><p class="lect-tit">${ico("circle-alert")}No se ha podido leer</p><p class="caja-nota sin-m">${esc(lectura.error)}</p></div><button class="quitar" type="button" data-foto-cerrar aria-label="Cerrar">${ico("x")}</button></div>`;
+  return `<div class="lectura lect-ok">${img}<div><p class="lect-tit">${ico("circle-check")}Leído${MODO === "local" ? " (documento de ejemplo)" : ""}</p><p class="caja-nota sin-m">Revisa los datos de abajo y pulsa «Apuntar compra». ${esc(lectura.aviso || "")}</p></div><button class="quitar" type="button" data-foto-cerrar aria-label="Cerrar">${ico("x")}</button></div>`;
+}
+document.addEventListener("change", e => { const el = e.target; if (el.dataset?.foto && el.files?.[0]) { leerFoto(el.dataset.foto, el.files[0]); el.value = ""; } });
+document.addEventListener("click", e => {
+  const d = e.target.closest("[data-foto-demo]"); if (d) { e.preventDefault(); return leerDemo(d.dataset.fotoDemo); }
+  if (e.target.closest("[data-foto-cerrar]")) { lectura = null; pintar(); }
+});
+
+/* ===== Documento de ejemplo para la vista previa ===== */
+function demoAlbaranObra(destino){
+  const ped = destino.startsWith("pedido:") ? porId(D.pedidos, destino.slice(7)) : null;
+  if (ped) {
+    const imp = redondea(num(ped.importe) * 1.03);
+    return {proveedor:nomProv(ped.proveedor), numero:"F-26/1187", fecha:hoy(), es_factura:true, vence:sumaDias(hoy(), 60), tipo:ped.tipo || "mat", obra_id:ped.obra,
+      lineas:[{descripcion:String(ped.desc).toUpperCase(), cantidad:1, unidad:"ud", precio_unidad:imp, importe:imp, iva:21, capitulo_id:ped.cap || ""}], total_sin_iva:imp, total_con_iva:redondea(imp * 1.21)};
+  }
+  const o = obrasActivas().find(x => x.estado === "curso" && (x.capitulos || []).length) || obrasActivas()[0];
+  const cap = re => (o?.capitulos || []).find(c => re.test(normTxt(c.nombre)))?.id || "";
+  const alb = cap(/albanil/), fon = cap(/fontaner|saneamiento/);
+  const pv = D.proveedores.find(p => /ebro/i.test(p.nombre)) || D.proveedores.find(p => p.tipo === "mat");
+  return {proveedor:pv?.nombre || "Materiales Ebro, S.L.", numero:"AE-30418", fecha:sumaDias(hoy(), -1), es_factura:false, tipo:"mat", obra_id:o?.id || "",
+    lineas:[{descripcion:"CEMENTO GRIS CEM II/B-L 32,5 N SACO 25 KG", cantidad:40, unidad:"saco", precio_unidad:5.2, importe:208, iva:21, capitulo_id:alb},
+      {descripcion:"LADRILLO HUECO DOBLE 24x11,5x7", cantidad:1200, unidad:"ud", precio_unidad:.28, importe:336, iva:21, capitulo_id:alb},
+      {descripcion:"TUBO PVC SANEAMIENTO D110 3 M", cantidad:12, unidad:"ud", precio_unidad:9.4, importe:112.8, iva:21, capitulo_id:fon},
+      {descripcion:"PORTES OBRA", cantidad:1, unidad:"ud", precio_unidad:35, importe:35, iva:21, capitulo_id:""}],
+    total_sin_iva:691.8, total_con_iva:837.08};
+}
+function imagenDemo(res){
+  const t = (x, y, s, txt, w = 400, a = "start") => `<text x="${x}" y="${y}" font-size="${s}" font-weight="${w}" text-anchor="${a}" font-family="Courier New, monospace" fill="#222">${esc(txt)}</text>`;
+  const o = obraP(res.obra_id), base = sum(res.lineas, l => l.importe);
+  let y = 186, filas = "";
+  res.lineas.forEach(l => { filas += t(24, y, 10, corto(l.descripcion, 34)) + t(300, y, 10, fNum(l.cantidad, 2), 400, "end") + t(396, y, 10, fEur(l.importe), 400, "end"); y += 22; });
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="420" height="560" viewBox="0 0 420 560"><rect width="420" height="560" fill="#fdfcf8"/>`
+    + t(24, 44, 16, String(res.proveedor).toUpperCase(), 700) + t(24, 64, 10, "Polígono Malpica, calle C · CIF B50XXXXXX")
+    + t(24, 100, 13, `${res.es_factura ? "FACTURA" : "ALBARÁN"} Nº ${res.numero}`, 700) + t(396, 100, 12, fFecha(res.fecha), 400, "end")
+    + t(24, 124, 10, `Obra: ${corto(o?.nombre || "—", 44)}`) + t(24, 140, 10, `Entregar en: ${corto(o?.direccion || "—", 40)}`)
+    + `<line x1="24" x2="396" y1="152" y2="152" stroke="#999"/>` + t(24, 168, 10, "ARTÍCULO", 700) + t(300, 168, 10, "CANT.", 700, "end") + t(396, 168, 10, "IMPORTE", 700, "end") + filas
+    + `<line x1="24" x2="396" y1="${y}" y2="${y}" stroke="#999"/>` + t(396, y + 24, 11, `BASE  ${fEur(base)}`, 400, "end") + t(396, y + 44, 11, `IVA 21 %  ${fEur(base * .21)}`, 400, "end") + t(396, y + 68, 13, `TOTAL  ${fEur(res.total_con_iva)}`, 700, "end")
+    + t(24, 500, 10, "Recibido conforme:") + `<path d="M40 530 q30 -26 60 0 t60 0 t40 -10" stroke="#335" fill="none" stroke-width="2"/></svg>`;
+  return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+}
 
 /* ===== Piezas de interfaz propias de este programa ===== */
 Object.assign(UI, {
@@ -2252,13 +2437,28 @@ document.addEventListener("change", e => {
 /* ===== Compras y pagos: lo que compras para cada obra y lo que tienes que pagar ===== */
 let compra = null;
 REINICIAR.push(() => { compra = null; });
-const compraNueva = () => ({fecha:hoy(), obra:obrasActivas()[0]?.id || "", cap:"", tipo:"mat", proveedor:"", concepto:"", doc:"", importe:"", iva:"21", vence:"", pagada:false});
+const compraNueva = () => ({fecha:hoy(), obra:obrasActivas()[0]?.id || "", cap:"", tipo:"mat", proveedor:"", provNuevo:"", concepto:"", doc:"", importe:"", iva:"21", vence:"", pagada:false, pedido:"", lineas:null, leido:false});
+/* Líneas leídas de un albarán: cada una con su capítulo y su IVA. Al apuntar, se junta una compra por capítulo e IVA. */
+const totalLineas = ls => ({base:sum(ls, l => num(l.importe)), iva:sum(ls, l => num(l.importe) * num(l.iva) / 100)});
+function tablaLineas(o, ro){
+  const ls = compra.lineas || [], t = totalLineas(ls);
+  const opCap = l => `<option value="">General de la obra</option>${(o?.capitulos || []).map(c => `<option value="${c.id}" ${c.id === l.cap ? "selected" : ""}>${esc(corto(c.nombre, 34))}</option>`).join("")}`;
+  const filas = ls.map(l => `<div class="lin-fila">
+      <div class="lin-desc"><span class="lin-etq">Línea</span><input class="campo" data-cl="${l.id}:desc" aria-label="Línea del albarán" value="${esc(l.desc)}"${ro}>${l.cant ? `<span class="sub">${esc(l.cant)}</span>` : ""}</div>
+      <div class="lin-cap"><span class="lin-etq">Capítulo</span><select class="campo" data-cl="${l.id}:cap" aria-label="Capítulo"${ro}>${opCap(l)}</select></div>
+      <div class="lin-imp"><span class="lin-etq">Sin IVA (€)</span><input class="campo dcha num" data-cl="${l.id}:importe" aria-label="Importe sin IVA" inputmode="decimal" value="${esc(ec(l.importe))}"${ro}></div>
+      <div class="lin-iva"><span class="lin-etq">IVA</span><select class="campo" data-cl="${l.id}:iva" aria-label="IVA"${ro}>${IVAS.map(([v, x]) => `<option value="${v}"${String(l.iva) === v ? " selected" : ""}>${v === "0" ? "0 % (ISP)" : x.replace(" (reducido)", "")}</option>`).join("")}</select></div>
+      <div class="lin-x">${UI.quitar("compra-linea-quitar", l.id, "Quitar línea")}</div></div>`).join("");
+  return `<div class="lineas-alb"><div class="lin-cab"><span>Línea del albarán</span><span>Capítulo</span><span class="dcha">Sin IVA (€)</span><span>IVA</span><span></span></div>${filas || `<p class="vacio-msg">Sin líneas.</p>`}
+    <div class="fila-btns" style="margin-top:10px">${UI.btn("Añadir línea", "compra-linea-nueva", {icono:"plus", sec:true})}<p class="lineas-tot num">Sin IVA <strong>${fEur(t.base)}</strong> · IVA ${fEur(t.iva)} · Total <strong>${fEur(t.base + t.iva)}</strong></p></div></div>`;
+}
 let compraMsg = "", compraUlt = null, verTodosPend = false;
 REINICIAR.push(() => { compraMsg = ""; compraUlt = null; verTodosPend = false; });
 MOD.compras = {
   render(){
     compra ||= compraNueva();
-    const h = hoy(), m = mesActual(), o = obraP(compra.obra), ro = soloLectura ? " disabled" : "";
+    const h = hoy(), m = mesActual(), o = obraP(compra.obra), ro = soloLectura ? " disabled" : "", conLineas = !!compra.lineas?.length;
+    const peds = compra.proveedor && compra.proveedor !== "__nuevo" ? D.pedidos.filter(x => x.proveedor === compra.proveedor && (x.estado !== "facturado" || x.id === compra.pedido)) : [];
     const pend = D.costes.filter(c => !c.pagado).sort((a, b) => a.vence.localeCompare(b.vence)), venc = pend.filter(c => c.vence < h);
     const prox = pend.filter(c => c.vence >= h && c.vence <= sumaDias(h, 30));
     const delMes = D.costes.filter(c => mesDe(c.fecha) === m);
@@ -2266,17 +2466,19 @@ MOD.compras = {
     const form = `<div class="form-g form-compra">
       <div class="fcampo"><label>Fecha</label><div class="fcampo-in"><input class="campo" type="date" data-cs="fecha" value="${compra.fecha}"${ro}></div></div>
       <div class="fcampo ancho2"><label>Obra</label><div class="fcampo-in"><select class="campo" data-cs="obra"${ro}><option value="">Elige la obra…</option>${opObras(false).map(([v, t]) => `<option value="${v}" ${v === compra.obra ? "selected" : ""}>${esc(t)}</option>`).join("")}</select></div></div>
-      <div class="fcampo"><label>Capítulo</label><div class="fcampo-in"><select class="campo" data-cs="cap"${ro}><option value="">General de la obra</option>${(o?.capitulos || []).map(c => `<option value="${c.id}" ${c.id === compra.cap ? "selected" : ""}>${esc(c.nombre)}</option>`).join("")}</select></div></div>
+      ${conLineas ? "" : `<div class="fcampo"><label>Capítulo</label><div class="fcampo-in"><select class="campo" data-cs="cap"${ro}><option value="">General de la obra</option>${(o?.capitulos || []).map(c => `<option value="${c.id}" ${c.id === compra.cap ? "selected" : ""}>${esc(c.nombre)}</option>`).join("")}</select></div></div>`}
       <div class="fcampo"><label>Tipo</label><div class="fcampo-in"><select class="campo" data-cs="tipo"${ro}>${opT}</select></div></div>
-      <div class="fcampo ancho2"><label>Proveedor</label><div class="fcampo-in"><select class="campo" data-cs="proveedor"${ro}><option value="">Elige…</option>${opProv("todos").map(([v, t]) => `<option value="${v}" ${v === compra.proveedor ? "selected" : ""}>${esc(t)}</option>`).join("")}</select><button class="btn-sec btn-peq" type="button" data-accion="prov-nuevo">Nuevo</button></div></div>
+      <div class="fcampo ancho2"><label>Proveedor</label><div class="fcampo-in"><select class="campo" data-cs="proveedor"${ro}><option value="">Elige…</option>${compra.provNuevo ? `<option value="__nuevo" ${compra.proveedor === "__nuevo" ? "selected" : ""}>Nuevo: ${esc(compra.provNuevo)}</option>` : ""}${opProv("todos").map(([v, t]) => `<option value="${v}" ${v === compra.proveedor ? "selected" : ""}>${esc(t)}</option>`).join("")}</select><button class="btn-sec btn-peq" type="button" data-accion="prov-nuevo">Nuevo</button></div></div>
       <div class="fcampo ancho2"><label>Concepto</label><div class="fcampo-in"><input class="campo" data-cs="concepto" value="${esc(compra.concepto)}" placeholder="Azulejo, cemento, certificación nº 2…"${ro}></div></div>
       <div class="fcampo"><label>Nº de albarán o factura</label><div class="fcampo-in"><input class="campo" data-cs="doc" value="${esc(compra.doc)}"${ro}></div></div>
-      <div class="fcampo"><label>Importe sin IVA</label><div class="fcampo-in"><input class="campo dcha num" data-cs="importe" inputmode="decimal" value="${esc(compra.importe)}"${ro}><span class="sufijo">€</span></div></div>
-      <div class="fcampo"><label>IVA</label><div class="fcampo-in"><select class="campo" data-cs="iva"${ro}>${IVAS.map(([v, t]) => `<option value="${v}"${String(compra.iva ?? 21) === v ? " selected" : ""}>${t}</option>`).join("")}</select></div></div>
+      ${conLineas ? "" : `<div class="fcampo"><label>Importe sin IVA</label><div class="fcampo-in"><input class="campo dcha num" data-cs="importe" inputmode="decimal" value="${esc(compra.importe)}"${ro}><span class="sufijo">€</span></div></div>
+      <div class="fcampo"><label>IVA</label><div class="fcampo-in"><select class="campo" data-cs="iva"${ro}>${IVAS.map(([v, t]) => `<option value="${v}"${String(compra.iva ?? 21) === v ? " selected" : ""}>${t}</option>`).join("")}</select></div></div>`}
       <div class="fcampo"><label>Vence el pago</label><div class="fcampo-in"><input class="campo" type="date" data-cs="vence" value="${compra.pagada ? "" : compra.vence}"${compra.pagada ? " disabled" : ""}${ro}></div></div>
-      <div class="fcampo"><label>¿Está pagada?</label><div class="fcampo-in"><label class="chk" style="min-height:42px"><input type="checkbox" data-cs="pagada" ${compra.pagada ? "checked" : ""}${ro}> Ya está pagada</label></div></div></div>
+      <div class="fcampo"><label>¿Está pagada?</label><div class="fcampo-in"><label class="chk" style="min-height:42px"><input type="checkbox" data-cs="pagada" ${compra.pagada ? "checked" : ""}${ro}> Ya está pagada</label></div></div>
+      ${peds.length ? `<div class="fcampo ancho2"><label>Es del pedido</label><div class="fcampo-in"><select class="campo" data-cs="pedido"${ro}><option value="">No es de un pedido</option>${peds.map(x => `<option value="${x.id}" ${x.id === compra.pedido ? "selected" : ""}>${esc(corto(x.desc, 40))} · ${fEur0(num(x.importe))}${x.obra !== compra.obra ? ` · ${esc(corto(nomObra(x.obra), 24))}` : ""}</option>`).join("")}</select></div></div>` : ""}</div>
+      ${conLineas ? tablaLineas(o, ro) : ""}
       <p class="caja-nota" style="margin:8px 0 0">${compra.pagada ? "Se apuntará como pagada hoy: cuenta en el coste de la obra pero no en lo que tienes que pagar." : `Si no pones fecha, vencerá a los ${num(prov(compra.proveedor)?.diasPago) || 60} días${compra.proveedor ? `, lo habitual con ${esc(nomProv(compra.proveedor))}` : ""}.`}</p>
-      <div class="fila-btns" style="margin-top:14px">${compraMsg ? `<p class="nota-ok" style="margin:0">${compraMsg}</p>` : "<span></span>"}${UI.btn("Apuntar compra", "compra-guardar", {icono:"check"})}</div>`;
+      <div class="fila-btns" style="margin-top:14px">${compraMsg ? `<p class="nota-ok" style="margin:0">${compraMsg}</p>` : "<span></span>"}<span class="fila-btns" style="margin:0">${compra.leido ? UI.btn("Descartar", "compra-descartar", {sec:true}) : ""}${UI.btn("Apuntar compra", "compra-guardar", {icono:"check"})}</span></div>`;
     const marca = c => c.id === compraUlt ? ' <span class="estado e-info"><i></i>Recién apuntada</span>' : "";
     const filaPend = c => [fFecha(c.vence), esc(nomProv(c.proveedor)), esc(corto(c.concepto, 40)) + marca(c), esc(corto(nomObra(c.obra), 32)), fEur(conIva(c)),
       c.vence < h ? UI.estado("alto", "Vencido") : c.vence <= sumaDias(h, 7) ? UI.estado("medio", "Esta semana") : UI.estado("info", "Pendiente"), `<button class="btn-sec btn-peq" type="button" data-accion="compra-pagada" data-id="${c.id}">Marcar pagado</button>`];
@@ -2285,11 +2487,12 @@ MOD.compras = {
       c.pagado ? `${UI.estado("ok", "Pagada")} <button class="enlace-btn" type="button" data-accion="compra-no-pagada" data-id="${c.id}">Deshacer</button>` : `${UI.estado(c.vence < h ? "alto" : "info", `Vence ${fFecha(c.vence)}`)} <button class="enlace-btn" type="button" data-accion="compra-pagada" data-id="${c.id}">Marcar pagada</button>`, UI.quitar("compra-quitar", c.id)];
     const ult = [...D.costes].sort((a, b) => b.fecha.localeCompare(a.fecha)).slice(0, 15);
     const año = h.slice(0, 4), porProv = {}; D.costes.filter(c => c.fecha.startsWith(año)).forEach(c => { porProv[c.proveedor] = (porProv[c.proveedor] || 0) + num(c.importe); });
-    return UI.cabecera("Compras y pagos", "Compras y pagos", "Cada albarán y cada factura de proveedor, cargados a su obra. Y lo que tienes que pagar y cuándo.", UI.btn("Exportar", "exportar", {icono:"download", sec:true}))
+    return UI.cabecera("Compras y pagos", "Compras y pagos", "Cada albarán y cada factura de proveedor, cargados a su obra. Y lo que tienes que pagar y cuándo.", botonFoto("compra", "Albarán con foto") + UI.btn("Exportar", "exportar", {icono:"download", sec:true}))
       + UI.pregunta("¿Qué tengo que pagar este mes?", pend.length ? `Tienes <strong>${fEur0(sum(pend, c => conIva(c)))}</strong> pendientes de pagar a proveedores${venc.length ? `, de los que <strong>${fEur0(sum(venc, c => num(c.importe) * 1.21))}</strong> ya han vencido` : ""}. En los próximos 30 días vencen ${fEur0(sum(prox, c => num(c.importe) * 1.21))}.` : "No tienes nada pendiente de pagar.")
       + `<div class="kpis">${UI.kpi({etq:`Comprado en ${nombreMes(m).toLowerCase()}`, val:fEur0(sum(delMes, c => num(c.importe))), per:"Sin IVA, cargado a obras"})}${UI.kpi({etq:"Pendiente de pagar", val:fEur0(sum(pend, c => conIva(c))), per:"Con IVA"})}${UI.kpi({etq:"Vencido", val:fEur0(sum(venc, c => num(c.importe) * 1.21)), per:`${venc.length} ${venc.length === 1 ? "factura" : "facturas"}`, mal:venc.length > 0})}${UI.kpi({etq:"Vence en 30 días", val:fEur0(sum(prox, c => num(c.importe) * 1.21)), per:`${prox.length} ${prox.length === 1 ? "factura" : "facturas"}`})}</div>`
       + `<div class="bloques">`
-      + UI.caja("Apuntar una compra", form, {completo:true, nota:"Carga cada compra a su obra (y a su capítulo si puedes): así sabes lo que cuesta de verdad cada obra. En tu programa a medida, el albarán se lee solo con una foto."})
+      + UI.caja("Apuntar una compra", panelLectura("compras") + form, {completo:true, id:"compra-form", derecha:botonFoto("compra", "Hacer foto", {sec:true}),
+          nota:"Carga cada compra a su obra (y a su capítulo si puedes): así sabes lo que cuesta de verdad cada obra. Con «Albarán con foto» el programa lee el albarán o la factura y tú lo revisas antes de apuntarlo; la foto no se guarda."})
       + UI.caja(`Pagos pendientes (${pend.length})`, UI.tabla([{t:"Vence"},{t:"Proveedor"},{t:"Concepto"},{t:"Obra"},{t:"Con IVA", num:true},{t:"Estado"},{t:""}], pendVer.map(filaPend), {vacio:"Nada pendiente de pagar."})
         + (pend.length > pendVer.length || verTodosPend ? `<div class="fila-btns"><span class="caja-nota">${verTodosPend ? "" : `Hay ${pl(pend.length - pendVer.length, "pago")} más que vencen después.`}</span><button class="btn-sec btn-peq" type="button" data-accion="pend-todos">${verTodosPend ? "Ver menos" : `Ver los ${pend.length} pendientes`}</button></div>` : ""),
         {completo:true, nota:"Con el IVA de cada compra. En subcontratas de obra con inversión del sujeto pasivo, el IVA es 0: lo declaras tú."})
@@ -2300,14 +2503,29 @@ MOD.compras = {
   acciones:{
     async "prov-nuevo"(){ const p = await nuevoProveedor(compra.tipo === "sub" ? "sub" : compra.tipo === "maq" ? "maq" : "mat"); if (p) { compra.proveedor = p.id; guardar(); pintar(); } },
     "compra-guardar"(){
-      const imp = num(compra.importe);
-      if (!compra.obra) return avisar("Elige la obra."); if (!(imp > 0)) return avisar("Pon el importe.");
-      const dp = num(prov(compra.proveedor)?.diasPago) || 60;
-      const c = {id:uid(), fecha:compra.fecha || hoy(), obra:compra.obra, cap:compra.cap, tipo:compra.tipo, proveedor:compra.proveedor, concepto:compra.concepto || nombreTipoCoste(compra.tipo), doc:compra.doc, importe:imp, iva:num(compra.iva ?? 21), vence:compra.vence || sumaDias(compra.fecha || hoy(), dp), pagado:compra.pagada ? hoy() : false};
-      D.costes.push(c); compraUlt = c.id;
-      compraMsg = `Apuntada: ${fEur(imp)} sin IVA en ${esc(corto(nomObra(c.obra), 40))}. ${c.pagado ? "Ya pagada." : `Sale en pagos pendientes, vence el ${fFecha(c.vence)}.`}`;
-      compra = {...compraNueva(), obra:compra.obra, tipo:compra.tipo, proveedor:compra.proveedor, fecha:compra.fecha}; guardar(); pintar();
+      const ls = (compra.lineas || []).filter(l => num(l.importe) !== 0), imp = compra.lineas ? totalLineas(ls).base : num(compra.importe);
+      if (!compra.obra) return avisar("Elige la obra."); if (!(imp > 0)) return avisar(compra.lineas ? "Pon el importe de las líneas." : "Pon el importe.");
+      if (compra.proveedor === "__nuevo") { const p = {id:uid(), nombre:compra.provNuevo || "Proveedor nuevo", tipo:compra.tipo, telefono:"", diasPago:60}; D.proveedores.push(p); compra.proveedor = p.id; }
+      const dp = num(prov(compra.proveedor)?.diasPago) || 60, fecha = compra.fecha || hoy(), vence = compra.vence || sumaDias(fecha, dp), pagado = compra.pagada ? hoy() : false;
+      // Una compra por cada capítulo e IVA (un descuento que se queda solo se suma a la más grande)
+      let grupos = [];
+      if (compra.lineas) { const g = {}; ls.forEach(l => { const k = `${l.cap || ""}|${num(l.iva)}`; (g[k] ||= {cap:l.cap || "", iva:num(l.iva), importe:0, descs:[]}); g[k].importe += num(l.importe); if (l.desc) g[k].descs.push(l.desc); });
+        grupos = Object.values(g).sort((a, b) => b.importe - a.importe);
+        grupos.filter(x => x.importe <= 0).forEach(x => { grupos[0].importe += x.importe; }); grupos = grupos.filter(x => x.importe > 0); }
+      else grupos = [{cap:compra.cap, iva:num(compra.iva ?? 21), importe:imp, descs:[]}];
+      const ped = compra.pedido ? porId(D.pedidos, compra.pedido) : null, varios = grupos.length > 1, ids = [];
+      grupos.forEach(x => { const concepto = (compra.concepto || (x.descs.length ? corto(x.descs[0], 50) + (x.descs.length > 1 ? ` y ${pl(x.descs.length - 1, "línea")} más` : "") : nombreTipoCoste(compra.tipo))) + (varios ? ` · ${capNombre(obraP(compra.obra), x.cap)}` : "");
+        const c = {id:uid(), fecha, obra:compra.obra, cap:x.cap, tipo:compra.tipo, proveedor:compra.proveedor, concepto, doc:compra.doc, importe:redondea(x.importe), iva:x.iva, vence, pagado};
+        if (ped) c.pedido = ped.id; D.costes.push(c); ids.push(c.id); });
+      compraUlt = ids[0];
+      let caro = "";
+      if (ped) { ped.estado = "facturado"; ped.coste = ids[0]; if (imp > num(ped.importe) * 1.01) caro = ` Ojo: viene ${fEur(imp - num(ped.importe))} más cara que el pedido; reclámalo al proveedor si no estaba acordado.`; }
+      compraMsg = `Apuntad${varios ? `as ${grupos.length} compras (una por capítulo e IVA)` : "a"}: ${fEur(imp)} sin IVA en ${esc(corto(nomObra(compra.obra), 40))}. ${pagado ? "Ya pagada." : `Sale en pagos pendientes, vence el ${fFecha(vence)}.`}${ped ? " El pedido queda facturado." : ""}${caro}`;
+      compra = {...compraNueva(), obra:compra.obra, tipo:compra.tipo, proveedor:compra.proveedor, fecha:compra.fecha}; lectura = null; guardar(); pintar();
     },
+    "compra-descartar"(){ compra = compraNueva(); lectura = null; compraMsg = ""; pintar(); },
+    "compra-linea-nueva"(){ (compra.lineas ||= []).push({id:uid(), desc:"", cant:"", importe:"", iva:compra.iva || "21", cap:""}); pintar(); },
+    "compra-linea-quitar"(el){ compra.lineas = (compra.lineas || []).filter(l => l.id !== el.dataset.id); if (!compra.lineas.length) compra.lineas = null; pintar(); },
     "compra-pagada"(el){ const c = porId(D.costes, el.dataset.id); c.pagado = hoy(); compraMsg = ""; guardar(); pintar(); },
     "compra-no-pagada"(el){ const c = porId(D.costes, el.dataset.id); c.pagado = false; guardar(); pintar(); },
     "pend-todos"(){ verTodosPend = !verTodosPend; pintar(); },
@@ -2316,11 +2534,15 @@ MOD.compras = {
   exportar(){ csv([["Fecha","Obra","Capítulo","Tipo","Proveedor","Concepto","Documento","Importe sin IVA","IVA %","Vence","Pagado"], ...[...D.costes].sort((a, b) => a.fecha.localeCompare(b.fecha)).map(c => [fFecha(c.fecha), nomObra(c.obra), obraP(c.obra) ? capNombre(obraP(c.obra), c.cap) : "", nombreTipoCoste(c.tipo), nomProv(c.proveedor), c.concepto, c.doc, num(c.importe), ivaDe(c), fFecha(c.vence), c.pagado ? "Sí" : "No"])], "compras"); }
 };
 document.addEventListener("input", e => { const el = e.target; if (compra && el.dataset.cs && el.tagName !== "SELECT" && el.type !== "checkbox") { compra[el.dataset.cs] = el.value; compraMsg = ""; } });
+const lineaDe = el => { const [id, campo] = el.dataset.cl.split(":"); return [(compra?.lineas || []).find(l => l.id === id), campo]; };
+document.addEventListener("input", e => { const el = e.target; if (!el.dataset?.cl || el.tagName === "SELECT") return; const [l, campo] = lineaDe(el); if (l) l[campo] = campo === "importe" ? vn(el.value) : el.value; });
+document.addEventListener("change", e => { const el = e.target; if (!el.dataset?.cl) return; const [l, campo] = lineaDe(el); if (!l) return; l[campo] = campo === "importe" ? vn(el.value) : el.value; if (campo !== "desc") repintar(); });
 document.addEventListener("change", e => { const el = e.target; if (!compra || !el.dataset.cs) return;
   compra[el.dataset.cs] = el.type === "checkbox" ? el.checked : el.value;
-  if (el.dataset.cs === "obra") compra.cap = "";
+  if (el.dataset.cs === "obra") { compra.cap = ""; (compra.lineas || []).forEach(l => { l.cap = ""; }); }
   if (el.dataset.cs === "proveedor") { const pv = prov(el.value); if (pv?.iva !== undefined && pv.iva !== "") compra.iva = String(pv.iva); else if (pv?.tipo === "sub") compra.iva = compra.iva; }
-  if (["obra","pagada","proveedor"].includes(el.dataset.cs)) repintar(); });
+  if (el.dataset.cs === "proveedor" && compra.pedido && porId(D.pedidos, compra.pedido)?.proveedor !== el.value) compra.pedido = "";
+  if (["obra","pagada","proveedor","pedido"].includes(el.dataset.cs)) repintar(); });
 
 /* ===== Presupuestos y banco de precios ===== */
 let presuSel = null, presuVista = "lista", presuCap = "", bancoFiltro = "todos", subida_ = {filtro:"", mo:"", mat:"", maq:"", sub:"", borradores:true};
@@ -2982,7 +3204,7 @@ MOD.conectar = {
           {completo:true, nota:"«Crear una obra» la pone en marcha con los precios del presupuesto (por ejemplo, el de una licitación que has ganado) y su coste descompuesto, para seguir lo gastado frente a lo previsto. «Crear un presupuesto mío» usa los costes y calcula el precio con tus porcentajes."})
       + UI.caja("¿Usas otros programas?", `<ul class="texto-tpv"><li><strong>Excel:</strong> tus listados de obras, clientes, trabajadores o precios se cargan al poner en marcha tu programa a medida.</li>
           <li><strong>Fichaje y partes desde el móvil:</strong> en tu programa a medida cada trabajador apunta sus horas desde su móvil, con la obra y el capítulo.</li>
-          <li><strong>Albaranes con foto:</strong> el albarán del proveedor se lee con una foto y se carga a su obra.</li>
+          <li><strong>Albaranes con foto:</strong> ya los tienes en Compras y pagos. El albarán o la factura se lee con una foto y se carga a su obra y a su capítulo.</li>
           <li><strong>Banco:</strong> los cobros y pagos se pueden conciliar con tus movimientos bancarios.</li></ul>`, {completo:true})
       + `</div>`;
   },
@@ -3125,9 +3347,9 @@ MOD.medida = {
       + `<div class="bloques">`
       + UI.caja("Lo que normalmente se paga por separado", UI.tabla([{t:"Para qué"},{t:"Con qué se suele hacer"}], SUELTOS) + `<p class="ahorro num">Tu programa a medida lo junta todo por <strong>25 € al mes</strong>.</p>`, {completo:true, nota:"Cada uno de esos programas tiene su cuota, sus usuarios y sus datos por separado. Aquí, un parte de horas o un albarán actualizan solos el coste de la obra, la tesorería y los resultados."})
       + UI.caja("Qué cambia frente a la prueba", `<div class="comparar comparar-v"><div><h3>Prueba gratis</h3><ul>
-          <li>${pl(DIAS_PRUEBA, "día")} y luego se cierra.</li><li>Los partes y los albaranes se apuntan desde aquí.</li><li>Pantallas iguales para todas las empresas.</li><li>Una sola persona entra.</li></ul></div>
+          <li>${pl(DIAS_PRUEBA, "día")} y luego se cierra.</li><li>Los partes se apuntan desde aquí. Hasta ${MAX_LECTURAS_PRUEBA} albaranes leídos con foto.</li><li>Pantallas iguales para todas las empresas.</li><li>Una sola persona entra.</li></ul></div>
         <div><h3>Tu programa de Software a Medida</h3><ul>
-          <li>Para siempre, con tus datos de la prueba ya cargados.</li><li>Cada trabajador apunta sus horas desde el móvil y los albaranes se leen con una foto.</li>
+          <li>Para siempre, con tus datos de la prueba ya cargados.</li><li>Cada trabajador apunta sus horas desde el móvil. Albaranes con foto sin límite.</li>
           <li>Tus capítulos, tus tipos de obra, tus formatos de presupuesto y de certificación.</li><li>Accesos para encargados, oficina y dirección, cada uno con lo suyo.</li>
           <li><strong>Y lo que necesites:</strong> se añade a tu medida cuando lo pidas, sin pagar más: añadir, quitar o cambiar módulos va incluido en la cuota.</li></ul></div></div>`, {completo:true})
       + `</div><div class="oferta"><div class="precio-of num">100 € + 25 €/mes<small>Puesta en marcha y cuota mensual. Precios sin IVA.</small></div>
@@ -3279,13 +3501,13 @@ MOD.pedidos = {
       return [fFecha(p.fecha), `<strong>${esc(corto(p.desc, 46))}</strong><span class="sub">${esc(nombreTipoCoste(p.tipo))}${p.cap ? ` · ${esc(capNombre(obraP(p.obra), p.cap))}` : ""}</span>`, esc(corto(nomObra(p.obra), 30)), esc(nomProv(p.proveedor)),
         fEur0(num(p.importe)), `${t ? UI.estado("alto", "Tarde") + "<br>" : ""}${fFecha(p.entrega)}`,
         p.estado === "facturado" ? UI.estado("ok", "Facturado") : UI.sel(`${r}:estado`, p.estado, ESTADOS_PED.filter(e => e[0] !== "facturado"), {clase:"campo campo-tabla", re:true}),
-        `<span class="fila-btns" style="margin:0;flex-wrap:nowrap">${p.estado !== "facturado" ? `<button class="btn-sec btn-peq" type="button" data-accion="ped-factura" data-id="${p.id}">Llegó la factura</button>` : ""}<button class="btn-sec btn-peq" type="button" data-accion="ped-imprimir" data-id="${p.id}" title="Hoja de pedido para el proveedor">${ico("printer")}</button>${UI.quitar("ped-quitar", p.id)}</span>`]; });
+        `<span class="fila-btns" style="margin:0;flex-wrap:nowrap">${p.estado !== "facturado" ? `<button class="btn-sec btn-peq" type="button" data-accion="ped-factura" data-id="${p.id}">Llegó la factura</button>${botonFoto("pedido:" + p.id, "", {sec:true, peq:true, titulo:"Llegó la factura: hazle una foto"})}` : ""}<button class="btn-sec btn-peq" type="button" data-accion="ped-imprimir" data-id="${p.id}" title="Hoja de pedido para el proveedor">${ico("printer")}</button>${UI.quitar("ped-quitar", p.id)}</span>`]; });
     const resp = !D.pedidos.length ? "Apunta aquí lo que pides antes de que llegue la factura: así sabes cuánto tienes comprometido en cada obra antes de que se convierta en gasto."
       : `Tienes <strong>${pl(pend.length, "pedido")}</strong> sin facturar por <strong>${fEur0(sum(pend, p => num(p.importe)))}</strong>. ${tarde.length ? `<strong class="t-baja">${pl(tarde.length, "pedido")} ${tarde.length === 1 ? "llega" : "llegan"} tarde</strong>: llama al proveedor antes de que pare la obra.` : "Ninguno llega tarde."}`;
     return UI.pregunta("¿Qué tengo pedido y todavía sin facturar?", resp)
       + `<div class="bloques">` + UI.caja("Nuevo pedido", form, {completo:true})
-      + UI.caja("Tus pedidos", UI.tabla([{t:"Fecha"},{t:"Qué"},{t:"Obra"},{t:"Proveedor"},{t:"Importe", num:true},{t:"Entrega"},{t:"Estado"},{t:""}], filas, {vacio:"Sin pedidos."}),
-          {completo:true, nota:"Cuando llegue la factura, pulsa «Llegó la factura»: se apunta en Compras y pagos con su vencimiento y te avisa si viene más cara que el pedido."})
+      + UI.caja("Tus pedidos", panelLectura("pedidos") + UI.tabla([{t:"Fecha"},{t:"Qué"},{t:"Obra"},{t:"Proveedor"},{t:"Importe", num:true},{t:"Entrega"},{t:"Estado"},{t:""}], filas, {vacio:"Sin pedidos."}),
+          {completo:true, nota:`Cuando llegue la factura, pulsa «Llegó la factura»: se apunta en Compras y pagos con su vencimiento y te avisa si viene más cara que el pedido.${soloLectura ? "" : " Con el botón de la cámara, el programa lee la factura y tú la revisas antes de apuntarla."}`})
       + this.hojaPedido() + `</div>`;
   },
   hojaPedido(){
