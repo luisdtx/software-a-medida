@@ -16,6 +16,7 @@ __CSS__
     <div class="tb-marca"><img src="/marca/icono.svg" alt="" width="26" height="26"><span id="titulo">Tu empresa</span></div>
     <div class="buscador" role="search"><input class="campo" id="buscar-global" type="search" placeholder="Buscar obra, cliente, proveedor…" autocomplete="off" aria-label="Buscar en el programa"><div class="busc-res oculto" id="busc-res"></div></div>
     <div class="tb-der">
+      <span class="pill-quien oculto" id="quien"></span>
       <span class="pill-prueba" id="dias"></span>
       <span id="guardado" aria-live="polite"></span>
       <button class="tb-ico" id="campana" type="button" aria-label="Avisos">__ICO_BELL__<span class="tb-n oculto" id="campana-n"></span></button>
@@ -28,7 +29,7 @@ __CSS__
       <nav id="nav" aria-label="Módulos del programa">
 __NAV__
       </nav>
-      <div class="lat-extra">
+      <div class="lat-extra solo-dueno">
         <p class="lat-tit" style="margin-top:20px">Más módulos que puedes pedir</p>
         <ul class="lat-mas">
 __MAS__
@@ -53,13 +54,14 @@ __MAS__
     </form>
     <p id="r-msg" aria-live="polite"></p>
     <p>¿Todavía no la has pedido? <a href="/reformas/?recurso=prueba#descarga">Pide tu prueba gratis de __DIAS__ días</a>.</p>
+    <p class="pantalla-nota">¿Entras con un enlace que te ha dado tu empresa y ya no funciona? Pídele uno nuevo a quien te lo dio.</p>
   </div>
   <div class="pantalla oculto" id="terminada">
     <img src="/marca/icono.svg" alt="" width="36" height="36">
     <h2>Tu prueba ha terminado</h2>
     <p id="terminada-texto"></p>
     <div class="btns">
-      <a class="btn" href="/contacto/?tipo=empresa&amp;sector=reformas">Quiero mi programa a medida</a>
+      <a class="btn solo-dueno" href="/contacto/?tipo=empresa&amp;sector=reformas">Quiero mi programa a medida</a>
       <button class="btn-sec" type="button" id="ver-datos">Ver mis datos</button>
       <button class="btn-sec" type="button" id="descargar-fin">Descargar mis datos</button>
     </div>

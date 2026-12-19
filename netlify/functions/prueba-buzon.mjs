@@ -1,14 +1,14 @@
 // Partes que el equipo ha enviado desde el móvil y que el programa todavía no ha recogido.
 //   GET    /api/prueba/buzon            → { partes: [...] }
 //   DELETE /api/prueba/buzon  { ids }   → los quita del buzón (el programa ya los ha guardado en sus datos)
-// Solo el dueño de la prueba. El programa los junta con sus partes (sin repetir: cada parte tiene su id),
+// El dueño y la oficina. El programa los junta con sus partes (sin repetir: cada parte tiene su id),
 // guarda, y solo después los quita del buzón: si algo falla por el camino, se recogen la próxima vez.
 import { json, autorizar, listarBuzon, leerBuzon, sacarDelBuzon } from '../lib/prueba.mjs';
 
 const MAX = 400;
 
 export default async (req) => {
-  const a = await autorizar(req, ['dueno']);
+  const a = await autorizar(req, ['dueno', 'oficina']);
   if (a.resp) return a.resp;
   const { p } = a;
   const claves = (await listarBuzon(p.clave)).slice(0, MAX);

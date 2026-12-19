@@ -26,6 +26,15 @@ NAV = [
 MAS = [("map-pin", "Fichaje con ubicación"), ("building-2", "Varias delegaciones"), ("banknote", "Conexión con tu banco")]
 
 
+def permisos_js():
+    """Los permisos de la oficina y del jefe de obra son el mismo código que usa el servidor
+    (netlify/lib/permisos.mjs). En la vista previa, sin servidor, el programa los aplica él mismo."""
+    codigo = (RAIZ / "netlify" / "lib" / "permisos.mjs").read_text()
+    codigo = re.sub(r"^export ", "", codigo, flags=re.M)
+    return ("/* ===== Permisos del equipo (copia de netlify/lib/permisos.mjs, la usa la vista previa) ===== */\n"
+            "const PERMISOS = (() => {\n" + codigo + "\nreturn { filtrar, aplicar };\n})();\n")
+
+
 def construir(modo):
     nav = []
     for grupo, items in NAV:
@@ -34,6 +43,7 @@ def construir(modo):
     nav.append(f'        <button class="pestana venta" type="button" data-ir="medida" aria-selected="false">{iconos["sparkles"]}Tu programa a medida</button>')
     mas = "\n".join(f"          <li>{iconos[i]}{t}</li>" for i, t in MAS)
     js = "\n".join(p.read_text() for p in sorted((AQUI / "js").glob("*.js")))
+    js = permisos_js() + "\n" + js
     html = (AQUI / "plantilla.html").read_text()
     for k, v in {"__CSS__": (AQUI / "estilos.css").read_text(), "__NAV__": "\n".join(nav), "__MAS__": mas, "__JS__": js,
                  "__MODO__": modo, "__DIAS__": str(DIAS), "__ICO_BELL__": iconos["bell"], "__ICO_DOWNLOAD__": iconos["download"],

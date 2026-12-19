@@ -1,6 +1,8 @@
 // Enlaces del equipo (solo el dueño de la prueba, y solo en construcción):
 //   GET    /api/prueba/accesos           → los enlaces creados (a quién, cuándo); nunca el enlace en sí
-//   POST   /api/prueba/accesos           { rol: "trabajador", trabajador: <id> } → crea el enlace y lo devuelve UNA vez
+//   POST   /api/prueba/accesos           { rol, trabajador: <id>, margenes } → crea el enlace y lo devuelve UNA vez
+//          rol: "trabajador" (solo sus partes desde el móvil), "oficina" o "jefe" (jefe de obra; con
+//          margenes: true ve precios y márgenes de sus obras). Qué puede hacer cada uno: netlify/lib/permisos.mjs
 //   DELETE /api/prueba/accesos?id=<id>   → quita el enlace: deja de funcionar al momento
 // Del enlace solo se guarda su huella (hash): si se pierde, se crea otro y el anterior deja de valer.
 import { json, autorizar, activa, nuevoAcceso, quitarAcceso, accesoPublico } from '../lib/prueba.mjs';
@@ -19,10 +21,10 @@ export default async (req) => {
   if (req.method === 'POST') {
     if (!activa(p.r)) return json({ error: 'terminada' }, 403);
     let b; try { b = await req.json(); } catch { return json({ error: 'datos' }, 400); }
-    if (b?.rol !== 'trabajador') return json({ error: 'datos' }, 400);
+    if (!['trabajador', 'oficina', 'jefe'].includes(b?.rol)) return json({ error: 'datos' }, 400);
     const t = (p.r.datos?.trabajadores ?? []).find((x) => x && x.id === b.trabajador && x.activo !== false);
     if (!t) return json({ error: 'trabajador' }, 400);   // primero hay que guardar a esa persona en Personal
-    const res = await nuevoAcceso(p.clave, { rol: 'trabajador', trabajador: t.id, nombre: txt(t.nombre, 80) || 'Trabajador' });
+    const res = await nuevoAcceso(p.clave, { rol: b.rol, trabajador: t.id, nombre: txt(t.nombre, 80) || 'Sin nombre', ...(b.rol === 'jefe' ? { margenes: b.margenes === true } : {}) });
     if (res.error) return json({ error: res.error }, res.status);
     return json(res);
   }

@@ -8,21 +8,39 @@ function abrirPrograma(){
   $("#app-shell").classList.remove("oculto");
   document.body.classList.toggle("solo-lectura", soloLectura);
   MES = mesActual();
+  document.body.classList.toggle("no-dueno", !esDueno()); document.body.classList.toggle("es-jefe", esJefe());
+  const q = $("#quien"); q.classList.toggle("oculto", esDueno()); q.textContent = esDueno() ? "" : `${PERM.nombre || "Equipo"} · ${ROL === "oficina" ? "Oficina" : "Jefe de obra"}`;
   const n = estado.diasRestantes;
   $("#dias").textContent = soloLectura ? "Prueba terminada" : (n <= 1 ? "Prueba gratis · último día" : `Prueba gratis · quedan ${pl(n, "día")}`);
   $("#franja-texto").innerHTML = soloLectura ? `<strong>Tu prueba ha terminado.</strong> Puedes ver tus datos, pero ya no se guardan cambios.`
     : `<strong>Prueba gratis hasta el ${fFechaLarga(String(estado.fin).slice(0,10))}.</strong>${MODO === "local" ? " (Vista previa: los datos se guardan solo en este navegador.)" : ""}`;
-  ir(location.hash.slice(1) && MOD[location.hash.slice(1)] ? location.hash.slice(1) : "panel");
+  ir(location.hash.slice(1) && MOD[location.hash.slice(1)] ? location.hash.slice(1) : inicio());
 }
+/* Quién entra y qué ve:
+   · dueño: todo.
+   · oficina: todo menos los ajustes; no borra obras, clientes, proveedores, personas, presupuestos ni cobros.
+   · jefe de obra: solo sus obras (avance, partes, compras y repasos). Sin «ver precios», nada de dinero.
+   Lo que manda es el servidor (netlify/lib/permisos.mjs): aquí solo se esconde lo que no le toca. */
+const esDueno = () => ROL === "dueno", esJefe = () => ROL === "jefe";
+const verDinero = () => !esJefe() || !!PERM.margenes;
+const MODS_JEFE = ["obras","partes","compras","postventa"], NO_OFICINA = ["ajustes","medida"];
+const puedeVer = id => esJefe() ? MODS_JEFE.includes(id) : ROL === "oficina" ? !NO_OFICINA.includes(id) : true;
+const inicio = () => esJefe() ? "obras" : "panel";
+/* Lo que solo hace el dueño (borrar fichas importantes y dar accesos) y lo que no hace el jefe de obra */
+const SOLO_DUENO_ACC = ["empezar","obra-borrar","extra-quitar","fac-quitar","compra-quitar","presu-borrar","precio-quitar","sub-quitar","maq-quitar","poliza-quitar",
+  "estr-quitar","cli-quitar","prov-quitar","ped-quitar","comp-quitar","trab-quitar","acc-crear","acc-quitar","usr-crear","usr-renovar","usr-quitar"];
+const NO_JEFE_ACC = ["obra-nueva","partida-nueva","partida-quitar","cap-quitar","compra-pagada","compra-no-pagada","inc-quitar","uso-quitar","acta-ver","acta-firmar"];
+const prohibida = a => (!esDueno() && SOLO_DUENO_ACC.includes(a)) || (esJefe() && NO_JEFE_ACC.includes(a));
 /* Módulos activados: los que el cliente no usa no salen en el menú (Ajustes → Módulos) */
-const activo = id => !(D.ajustes.modulos && D.ajustes.modulos[id] === false);
+const activo = id => puedeVer(id) && !(D.ajustes.modulos && D.ajustes.modulos[id] === false);
 function aplicarModulos(){
   $$("#nav .pestana[data-ir]").forEach(b => { b.hidden = !activo(b.dataset.ir); });
   $$("#nav .lat-tit").forEach(t => { let n = t.nextElementSibling, alguno = false; while (n && !n.classList.contains("lat-tit")) { if (n.matches(".pestana") && !n.hidden) alguno = true; n = n.nextElementSibling; } t.hidden = !alguno; });
 }
 
 function ir(id){
-  if (!MOD[id] || (!activo(id) && !["panel","ajustes","medida"].includes(id))) id = "panel";
+  const siempre = esDueno() ? ["panel","ajustes","medida"] : esJefe() ? ["obras"] : ["panel"];
+  if (!MOD[id] || (!activo(id) && !siempre.includes(id))) id = inicio();
   actual = id;
   $$("#nav .pestana").forEach(b => b.setAttribute("aria-selected", b.dataset.ir === id ? "true" : "false"));
   pintar();
@@ -34,12 +52,14 @@ function pintar(){
   aplicarModulos();
   const av = avisos().filter(a => a.nivel === "alto" || a.nivel === "medio").length;
   $("#campana-n").textContent = av; $("#campana-n").classList.toggle("oculto", !av);
-  const ejemploAviso = D.ejemplo && !soloLectura ? `<div class="aviso-ejemplo"><p>Tu programa viene con una empresa de ejemplo, con sus obras, presupuestos, partes y cobros, para que veas todo funcionando. Cuando quieras, bórralo y empieza con lo tuyo.</p>${UI.btn("Empezar con mis datos", "empezar")}</div>` : "";
+  const ejemploAviso = D.ejemplo && !soloLectura && esDueno() ? `<div class="aviso-ejemplo"><p>Tu programa viene con una empresa de ejemplo, con sus obras, presupuestos, partes y cobros, para que veas todo funcionando. Cuando quieras, bórralo y empieza con lo tuyo.</p>${UI.btn("Empezar con mis datos", "empezar")}</div>` : "";
   // Si había un campo con el foco, se lo devolvemos tras repintar (para poder seguir tecleando con Tab)
   const a = document.activeElement, claves = ["b","pt","cs","pp","f","cl"];
   const k = a && a.closest?.("#contenido") ? claves.find(c => a.dataset?.[c] != null) : null, sel = k ? `[data-${k}="${CSS.escape(a.dataset[k])}"]` : null;
   $("#contenido").innerHTML = ejemploAviso + barraVolver() + MOD[actual].render();
   MOD[actual].despues?.();
+  // Los ajustes son del dueño: la oficina los ve donde salgan, pero no los cambia
+  if (!esDueno()) document.querySelectorAll('#contenido [data-b^="ajustes::"]').forEach(x => { x.disabled = true; x.title = "Lo cambia el dueño del programa"; });
   if (sel) { const n = $("#contenido " + sel); n?.focus({preventScroll:true}); }
 }
 /* Repintar después de que el foco haya pasado al siguiente campo */
@@ -62,8 +82,9 @@ function setRuta(ruta, valor){
 }
 function valorDe(el){ return el.dataset.t === "bool" ? el.checked : el.dataset.t === "num" ? vn(el.value) : el.value; }
 
+const noEditable = ruta => !esDueno() && /^(ajustes|listas|campos)[:.]/.test(ruta);
 document.addEventListener("input", e => {
-  const el = e.target; if (!D || soloLectura || !el.dataset.b || el.tagName === "SELECT" || el.type === "checkbox") return;
+  const el = e.target; if (!D || soloLectura || !el.dataset.b || el.tagName === "SELECT" || el.type === "checkbox" || noEditable(el.dataset.b)) return;
   setRuta(el.dataset.b, valorDe(el)); guardar();
   if (MOD[actual].refrescar) MOD[actual].refrescar(el);
 });
@@ -71,7 +92,7 @@ document.addEventListener("change", e => {
   const el = e.target; if (!D) return;
   if (el.matches("[data-mes]")) { MES = el.value; return pintar(); }
   if (el.dataset.ui) { MOD[actual].ui?.(el); return; }
-  if (soloLectura || !el.dataset.b) return;
+  if (soloLectura || !el.dataset.b || noEditable(el.dataset.b)) return;
   if (el.tagName === "SELECT" || el.type === "checkbox") { setRuta(el.dataset.b, valorDe(el)); guardar(); }
   if (el.dataset.r || el.tagName === "SELECT" || el.type === "checkbox") repintar(); else if (MOD[actual].refrescar) MOD[actual].refrescar(el);
 });
@@ -85,9 +106,10 @@ document.addEventListener("click", async e => {
   if (a === "nav-atras") { e.preventDefault(); return navAtras(); }
   if (a === "exportar") return MOD[actual].exportar?.();
   if (a === "imprimir") return window.print();
-  if (a === "abrir-obra") { e.preventDefault(); obraSel = t.dataset.id; obraTab = "resumen"; return ir("obras"); }
+  if (a === "abrir-obra") { e.preventDefault(); obraSel = t.dataset.id; obraTab = esJefe() ? "avance" : "resumen"; return ir("obras"); }
   const NAVEGAR = ["presu-vista","ir-cobros-obra","obras-filtro","semana","obra-tab","aj-tab","plan-obra","plan-cerrar","presu-abrir","presu-volver","obra-volver","extra-imprimir","extra-imprimir-ya","presu-imprimir","pend-todos","rv-ver","rv-hoy","rv-cerrar","rv-imprimir","obra-informe","resumen-mes","cal-tab","acta-ver","acta-cerrar","acta-imprimir","ficha-volver","ficha-presu","carta-ver","carta-cerrar","carta-imprimir","exportar","sub-abrir","sub-cerrar","ped-tab","ped-imprimir","med-abrir","med-cerrar","cuad-semana","banco-filtro"];
   if (soloLectura && !NAVEGAR.includes(a)) return;
+  if (prohibida(a)) { e.preventDefault(); return avisar(esJefe() && NO_JEFE_ACC.includes(a) ? "Esto lo lleva la oficina o el dueño del programa: con tu acceso no se puede." : "Esto solo lo puede hacer el dueño del programa."); }
   if (a === "empezar") {
     if (!await confirmar("Se borrará la empresa de ejemplo para que empieces con tus datos. ¿Seguimos?")) return;
     D = vacio(); D.ajustes.negocio = estado?.negocio || ""; guardar();

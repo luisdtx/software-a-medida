@@ -5,7 +5,7 @@
 //   · construcción: "albaran-obra" (contexto { obras: [{ id, codigo, nombre, direccion, cliente, capitulos: [{ id, nombre }] }], proveedores })
 //   → { ok, resultado }  (el programa enseña lo leído y la persona lo revisa antes de guardar)
 // Sin ANTHROPIC_API_KEY responde 503 y el programa pide apuntarlo a mano.
-import { json, pruebaDeLaPeticion, activa, dentroDelLimite, sumarLectura } from '../lib/prueba.mjs';
+import { json, autorizar, activa, dentroDelLimite, sumarLectura } from '../lib/prueba.mjs';
 
 const MAX_IMAGEN = 2_000_000;      // caracteres de base64 (unos 1,5 MB); el programa reduce la foto a 1600 px
 const MAX_LECTURAS = 40;           // por prueba
@@ -147,8 +147,9 @@ function instrucciones(tipo, contexto) {
 export default async (req, context) => {
   if (req.method !== 'POST') return json({ error: 'metodo' }, 405);
   if (!process.env.ANTHROPIC_API_KEY) return json({ error: 'sin_ia' }, 503);
-  const p = await pruebaDeLaPeticion(req);
-  if (!p) return json({ error: 'enlace' }, 401);
+  const a = await autorizar(req, ['dueno', 'oficina', 'jefe']);   // el trabajador solo apunta partes
+  if (a.resp) return a.resp;
+  const { p } = a;
   if (!activa(p.r)) return json({ error: 'terminada' }, 403);
 
   const texto = await req.text();

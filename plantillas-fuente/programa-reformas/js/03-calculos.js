@@ -35,6 +35,11 @@ const docOk = (o, k) => { const d = docEst(o, k); return d.ok && (!d.vence || d.
 const tFac = f => { const base = num(f.importe), iva = base * num(f.iva) / 100, ret = base * num(f.retencion) / 100; return {base, iva, ret, total:base + iva - ret}; };
 
 /* La foto completa de una obra */
+/* % hecho de unas partidas: cada una pesa por su importe. Si no se ven los precios (jefe de obra sin
+   «ver precios»), por el «peso» que manda el servidor. «valores» = una foto del avance ({id: %}). */
+const pesoP = p => num(p.med) * num(p.pv) || num(p.peso);
+const avP = (p, valores) => Math.min(Math.max(num(valores ? valores[p.id] ?? 0 : p.av), 0), 100) / 100;
+function avanceDe(ps, valores){ const t = sum(ps, pesoP); return t > 0 ? sum(ps, p => pesoP(p) * avP(p, valores)) / t : 0; }
 function calcObra(o){
   const prev = vacioN(), ej = vacioN();
   let venta = 0, prod = 0;
@@ -52,7 +57,7 @@ function calcObra(o){
   const cobrado = sum(fs.filter(f => f.cobrado), f => tFac(f).total), pendienteCobro = sum(fs.filter(f => !f.cobrado), f => tFac(f).total);
   const retPend = sum(fs.filter(f => !f.devuelta), f => tFac(f).ret);
   const horas = sum(D.partes.filter(p => p.obra === o.id), p => num(p.horas));
-  return {venta, ventaTot, vEx, cEx, produccion, avance: ventaTot > 0 ? produccion / ventaTot : 0, prev, ej, real, costePrev, costeEj, costeReal,
+  return {venta, ventaTot, vEx, cEx, produccion, avance: ventaTot > 0 ? produccion / ventaTot : avanceDe(o.partidas), prev, ej, real, costePrev, costeEj, costeReal,
     desvio: costeReal - costeEj, desvioPct: costeEj > 0 ? (costeReal - costeEj) / costeEj : 0, eac,
     margenIni: ventaTot - costePrev, margenIniPct: ventaTot > 0 ? (ventaTot - costePrev) / ventaTot : NaN,
     margenFin: ventaTot - eac, margenFinPct: ventaTot > 0 ? (ventaTot - eac) / ventaTot : NaN,
@@ -115,7 +120,19 @@ function movimientos(dias = 91){
 }
 
 /* Avisos */
+/* Avisos del jefe de obra: los de sus obras, sin cobros ni pagos (de eso se ocupan la oficina y el dueño) */
+function avisosJefe(){
+  const A = [], h = hoy();
+  obrasActivas().forEach(o => { const c = calcObra(o);
+    if (verDinero() && c.costeEj > 500 && c.desvioPct * 100 > num(D.ajustes.avisoDesvio || 10)) A.push(["alto", `${corto(o.nombre)}: gastas más de lo presupuestado`, `Llevas ${fEur0(c.costeReal)} gastados y lo hecho debería haber costado ${fEur0(c.costeEj)}.`, "obras", o.id]);
+    if (o.fin && o.fin < h && o.estado === "curso") A.push(["medio", `${corto(o.nombre)}: fuera de plazo`, `Tenía que acabar el ${fFecha(o.fin)} y va por el ${fPct(c.avance, 0)}.`, "obras", o.id]);
+    const rp = D.repasos.filter(r => r.obra === o.id && r.estado !== "hecho"); if (rp.length && c.avance > .85) A.push(["info", `${corto(o.nombre)}: ${pl(rp.length, "repaso")} sin hacer`, "Ciérralos antes de entregar la obra.", "postventa", o.id]);
+  });
+  if (activo("postventa")) D.incidencias.filter(i => i.estado === "abierta" && i.fecha <= sumaDias(h, -7)).forEach(i => A.push(["medio", `Incidencia sin resolver: ${corto(i.desc || "sin descripción", 40)}`, `En ${corto(nomObra(i.obra), 40)} desde el ${fFecha(i.fecha)}.`, "postventa", i.obra]));
+  return A.map(([nivel, titulo, detalle, modulo, obra]) => ({nivel, titulo, detalle, modulo, obra})).filter(a => activo(a.modulo));
+}
 function avisos(){
+  if (esJefe()) return avisosJefe();
   const A = [], h = hoy(), aj = D.ajustes, act = id => activo(id);
   obrasActivas().forEach(o => { const c = calcObra(o);
     if (c.costeEj > 500 && c.desvioPct * 100 > num(aj.avisoDesvio)) A.push(["alto", `${corto(o.nombre)}: gastas más de lo presupuestado`, `Llevas ${fEur0(c.costeReal)} gastados y lo hecho debería costar ${fEur0(c.costeEj)} (+${fPct(c.desvioPct)}). Si sigue así, la obra acabará dejando ${fEur0(c.margenFin)}.`, "obras", o.id]);

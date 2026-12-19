@@ -1,11 +1,54 @@
 /* ===== Ajustes y módulos ===== */
-let ajTab = "empresa";
-REINICIAR.push(() => { ajTab = "empresa"; });
+let ajTab = "empresa", usr = {trab:"", rol:"jefe", margenes:false};
+REINICIAR.push(() => { ajTab = "empresa"; usr = {trab:"", rol:"jefe", margenes:false}; });
+/* Crea el enlace al programa de una persona (oficina o jefe de obra) y lo enseña para mandarlo */
+async function crearEnlacePrograma(el, t, rol, margenes){
+  el.disabled = true; el.textContent = "Creando…";
+  const r = await crearAcceso(rol === "jefe" ? {rol, trabajador:t.id, margenes} : {rol, trabajador:t.id});
+  if (r.error) { pintar(); return avisar(ERROR_ACCESO[r.error] || "No se ha podido crear el enlace. Inténtalo de nuevo."); }
+  const url = enlacePrograma(r.token), neg = D.ajustes.negocio || "la empresa";
+  enlaceNuevo = {donde:"usuarios", nombre:t.nombre, url, tel:t.telefono || "", intro:"Mándaselo: lo abre en el ordenador o en el móvil y entra con su acceso.",
+    texto:`Hola, ${t.nombre.split(" ")[0]}. Este es tu enlace para entrar en el programa de ${neg}:\n${url}\nEs personal: no lo compartas.`};
+  pintar(); requestAnimationFrame(() => $("#enlace-nuevo")?.scrollIntoView({block:"center"}));
+}
 MOD.ajustes = {
   render(){
-    const tabs = UI.tabs([["empresa","Tu empresa"],["modulos","Módulos"],["panel","Cuadro de mando"],["listas","Listas y campos"],["estructura","Gastos de estructura"],["clientes","Clientes"],["proveedores","Proveedores"]], ajTab, "aj-tab");
+    const tabs = UI.tabs([["empresa","Tu empresa"],["usuarios","Usuarios"],["modulos","Módulos"],["panel","Cuadro de mando"],["listas","Listas y campos"],["estructura","Gastos de estructura"],["clientes","Clientes"],["proveedores","Proveedores"]], ajTab, "aj-tab");
     return UI.cabecera("Configuración", "Ajustes y módulos", "Tus datos, tus objetivos y los módulos que quieres ver. Todo se puede cambiar cuando quieras.")
       + tabs + `<div class="bloques">${(this[ajTab] || this.empresa).call(this)}</div>`;
+  },
+  /* Quién más entra en el programa: la oficina y los jefes de obra, cada uno con su enlace */
+  usuarios(){
+    const nota = "Cada enlace es personal y lo puedes quitar cuando quieras: deja de funcionar al momento. Lo que ve y lo que cambia cada uno lo controla el servidor, no solo la pantalla.";
+    if (ACCESOS === null) return UI.caja("Dar acceso a tu equipo", `<p class="vacio-msg">Cargando los accesos…</p>`, {completo:true, nota});
+    const gente = D.trabajadores.filter(t => t.activo !== false && String(t.nombre || "").trim());
+    if (!gente.some(t => t.id === usr.trab)) usr.trab = gente[0]?.id || "";
+    const obrasJefe = id => D.obras.filter(o => o.jefe === id).length, prog = ACCESOS.filter(a => a.rol === "oficina" || a.rol === "jefe");
+    const papel = a => a.rol === "oficina" ? "Oficina" : `Jefe de obra · ${a.margenes ? "ve precios y márgenes" : "sin precios"}`;
+    const filas = prog.map(a => { const n = obrasJefe(a.trabajador), id = `data-id="${a.id}"`;
+      return [`<strong>${esc(a.nombre || "—")}</strong>`, papel(a) + (a.rol === "jefe" ? `<span class="sub">${n ? `Jefe de ${pl(n, "obra")}` : "Todavía no es jefe de ninguna obra"}</span>` : ""), fFecha(String(a.creado).slice(0, 10)),
+        soloLectura ? "" : `<span class="fila-btns">${UI.btn("Enlace nuevo", "usr-renovar", {sec:true, extra:id})}${UI.btn("Quitar acceso", "usr-quitar", {sec:true, extra:id})}</span>`]; });
+    const sinObras = usr.rol === "jefe" && usr.trab && !obrasJefe(usr.trab);
+    const form = !gente.length ? `<p class="vacio-msg">Primero añade a las personas de tu empresa en <a href="#" data-ir="personal">Personal</a>.</p>` : `<div class="form-g form-obra">
+        <div class="fcampo"><label for="usr-trab">Persona</label><div class="fcampo-in"><select class="campo" id="usr-trab" data-ui="usr-trab">${gente.map(t => `<option value="${t.id}"${t.id === usr.trab ? " selected" : ""}>${esc(t.nombre)}${t.puesto ? ` · ${esc(t.puesto)}` : ""}</option>`).join("")}</select></div></div>
+        <div class="fcampo"><label for="usr-rol">Qué puede hacer</label><div class="fcampo-in"><select class="campo" id="usr-rol" data-ui="usr-rol"><option value="oficina"${usr.rol === "oficina" ? " selected" : ""}>Oficina</option><option value="jefe"${usr.rol === "jefe" ? " selected" : ""}>Jefe de obra</option></select></div></div>
+        ${usr.rol === "jefe" ? `<div class="fcampo ancho2"><label>Precios</label><div class="fcampo-in"><label class="chk" style="min-height:42px"><input type="checkbox" data-ui="usr-margenes"${usr.margenes ? " checked" : ""}> Ve los precios, los costes y los márgenes de sus obras</label></div></div>` : ""}</div>
+      ${sinObras ? `<p class="caja-nota t-baja">Todavía no es jefe de ninguna obra: ponlo como «Jefe de obra» en Obras → Datos de la obra. Si no, entrará y no verá ninguna.</p>` : ""}
+      ${soloLectura ? "" : `<div class="fila-btns" style="margin-top:12px">${UI.btn("Crear enlace", "usr-crear", {icono:"send"})}</div>`}`;
+    const que = `<ul class="lista-roles">
+        <li><strong>Oficina:</strong> todo el programa menos estos ajustes. No puede borrar obras, clientes, proveedores, personas, presupuestos, compras ni cobros.</li>
+        <li><strong>Jefe de obra:</strong> solo sus obras (las que tienen su nombre en «Jefe de obra»): el avance de las partidas, los partes de horas, las compras y los repasos. No ve cobros ni pagos; sin «ve los precios», tampoco precios, costes ni márgenes.</li>
+        <li><strong>Equipo de obra:</strong> sus partes de horas desde el móvil. Esos enlaces se dan en <a href="#" data-ir="personal">Personal</a>.</li></ul>`;
+    return UI.caja("Dar acceso a tu equipo", que + form + panelEnlace("usuarios"), {completo:true, id:"usuarios", nota})
+      + UI.caja(`Quién entra en tu programa (${prog.length})`, UI.tabla([{t:"Persona"},{t:"Acceso"},{t:"Desde"},{t:""}], filas, {vacio:"Por ahora solo entras tú."}), {completo:true});
+  },
+  despues(){ if (ajTab === "usuarios" && ACCESOS === null) cargarAccesos().then(() => { if (actual === "ajustes") pintarSinMolestar(); }); },
+  ui(el){
+    if (el.dataset.ui === "usr-trab") usr.trab = el.value;
+    else if (el.dataset.ui === "usr-rol") usr.rol = el.value === "oficina" ? "oficina" : "jefe";
+    else if (el.dataset.ui === "usr-margenes") usr.margenes = el.checked;
+    else return;
+    enlaceNuevo = null; pintar();
   },
   empresa(){
     const a = D.ajustes;
@@ -63,6 +106,25 @@ MOD.ajustes = {
     return UI.caja("Proveedores y subcontratas", UI.tabla([{t:"Nombre"},{t:"Tipo"},{t:"Teléfono"},{t:"Les pagas a (días)", num:true},{t:"IVA habitual"},{t:""},{t:""}], filas, {vacio:"Sin proveedores."}) + `<div class="fila-btns" style="margin-top:12px">${UI.btn("Añadir proveedor", "prov-nuevo-aj", {icono:"plus", sec:true})}</div>`, {completo:true});
   },
   acciones:{
+    async "usr-crear"(el){
+      const t = trab(usr.trab); if (!t) return avisar("Elige a la persona.");
+      const ya = (ACCESOS || []).find(a => (a.rol === "oficina" || a.rol === "jefe") && a.trabajador === t.id);
+      if (ya && !await confirmar(`${t.nombre} ya tiene un enlace al programa. Se crea uno nuevo con este acceso y el anterior deja de funcionar. ¿Seguimos?`)) return;
+      return crearEnlacePrograma(el, t, usr.rol, usr.rol === "jefe" && usr.margenes);
+    },
+    async "usr-renovar"(el){
+      const a = (ACCESOS || []).find(x => x.id === el.dataset.id), t = a && trab(a.trabajador); if (!t) return avisar("Esa persona ya no está en tu equipo.");
+      if (!await confirmar(`Se crea un enlace nuevo para ${t.nombre} y el que tiene ahora deja de funcionar. ¿Seguimos?`)) return;
+      return crearEnlacePrograma(el, t, a.rol, !!a.margenes);
+    },
+    async "usr-quitar"(el){
+      const a = (ACCESOS || []).find(x => x.id === el.dataset.id); if (!a) return;
+      if (!await confirmar(`¿Quitar el acceso de ${a.nombre}? Su enlace deja de funcionar al momento. Lo que ya ha apuntado se queda.`)) return;
+      if (!await quitarAcceso(a.id)) return avisar("No se ha podido quitar. Revisa tu conexión y vuelve a intentarlo.");
+      enlaceNuevo = null; pintar();
+    },
+    "acc-copiar"(el){ return MOD.personal.acciones["acc-copiar"](el); },
+    "acc-cerrar"(){ enlaceNuevo = null; pintar(); },
     "aj-tab"(el){ ajTab = el.dataset.v; pintar(); },
     "logo-quitar"(){ D.ajustes.logo = ""; guardar(); pintar(); },
     "kpi-subir"(el){ moverKpi(el.dataset.v, -1); }, "kpi-bajar"(el){ moverKpi(el.dataset.v, 1); },

@@ -27,7 +27,7 @@ const srv = MODO === "local" ? simulado() : {
 };
 function simulado(){
   const K_ACC = "sam-accesos-local-" + SECTOR, K_BUZON = "sam-buzon-local-" + SECTOR, K_DATOS = "sam-prueba-local-" + SECTOR + "-v" + VERSION;
-  const acceso = () => leerLocal(K_ACC, []).find(a => a.token === token);
+  const acceso = () => leerLocal(K_ACC, []).find(a => a.token === token && a.rol === "trabajador");   // como el servidor: solo enlaces de partes
   const ACTIVAS = ["preparacion", "curso", "parada"];
   return {
     async get(){

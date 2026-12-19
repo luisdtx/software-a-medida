@@ -60,7 +60,7 @@ function meterPartesMovil(ps){
   return n;
 }
 async function traerBuzon(){
-  if (recogiendo || soloLectura || !D) return;
+  if (recogiendo || soloLectura || !D || ROL === "jefe") return;   // el buzón lo recogen el dueño y la oficina
   recogiendo = true;
   try {
     let ps;
@@ -78,7 +78,7 @@ async function traerBuzon(){
 }
 /* Al volver a la pestaña: si otro dispositivo ha guardado, juntamos sus cambios con los nuestros */
 async function sincronizar(){
-  if (MODO === "local" || soloLectura || !token || document.hidden) return traerBuzon();
+  if (soloLectura || document.hidden || (MODO !== "local" && !token)) return traerBuzon();
   try {
     const r = await api("/estado?solo=version"); if (!r.ok) return;
     const v = await r.json();
@@ -96,13 +96,16 @@ async function sincronizar(){
 function empezarSincro(){
   if (soloLectura) return;
   traerBuzon();
-  setInterval(() => { if (!document.hidden) traerBuzon(); }, MODO === "local" ? 4000 : 90000);
+  // En la vista previa se mira cada 4 segundos (otra pestaña puede ser el jefe de obra); en la web, cada minuto
+  // y medio: el dueño y la oficina recogen el buzón, el jefe de obra se pone al día con lo que guardan los demás.
+  setInterval(() => { if (!document.hidden) (MODO === "local" || ROL === "jefe" ? sincronizar() : traerBuzon()); }, MODO === "local" ? 4000 : 90000);
   document.addEventListener("visibilitychange", () => { if (!document.hidden) sincronizar(); });
 }
 
 /* ----- Enlaces del equipo ----- */
 let ACCESOS = null;   // null = todavía sin cargar
 async function cargarAccesos(){
+  if (ROL !== "dueno") { ACCESOS = []; return ACCESOS; }   // los enlaces los gestiona el dueño
   if (MODO === "local") { ACCESOS = leerLocal(CLAVE_ACCESOS_LOCAL, []).map(({token, ...a}) => a); return ACCESOS; }
   try { const r = await api("/accesos"); ACCESOS = r.ok ? (await r.json()).accesos || [] : (ACCESOS || []); } catch(e) { ACCESOS = ACCESOS || []; }
   return ACCESOS;
@@ -111,7 +114,9 @@ async function cargarAccesos(){
 async function crearAcceso(datos){
   if (!(await enviar())) return {error:"guardar"};
   if (MODO === "local") {
-    const token = "local" + uid() + uid() + uid(), lista = leerLocal(CLAVE_ACCESOS_LOCAL, []).filter(a => !(a.rol === datos.rol && a.trabajador === datos.trabajador));
+    // Como en el servidor: un enlace de partes por persona y un enlace al programa (oficina o jefe de obra) por persona
+    const programa = r => r === "oficina" || r === "jefe", mismo = a => a.trabajador === datos.trabajador && (a.rol === datos.rol || (programa(a.rol) && programa(datos.rol)));
+    const token = "local" + uid() + uid() + uid(), lista = leerLocal(CLAVE_ACCESOS_LOCAL, []).filter(a => !mismo(a));
     const acceso = {id:uid(), ...datos, nombre:trab(datos.trabajador)?.nombre || "Trabajador", creado:new Date().toISOString()};
     ponerLocal(CLAVE_ACCESOS_LOCAL, [...lista, {...acceso, token}]); await cargarAccesos(); return {token, acceso};
   }
@@ -125,5 +130,6 @@ async function quitarAcceso(id){
   if (MODO === "local") { ponerLocal(CLAVE_ACCESOS_LOCAL, leerLocal(CLAVE_ACCESOS_LOCAL, []).filter(a => a.id !== id)); await cargarAccesos(); return true; }
   try { const r = await api("/accesos?id=" + encodeURIComponent(id), {method:"DELETE"}); await cargarAccesos(); return r.ok || r.status === 404; } catch(e) { return false; }
 }
+const enlacePrograma = t => MODO === "local" ? new URL(`prueba-${SECTOR}.html?t=${t}`, location.href).href : `${location.origin}/prueba/${SECTOR}/?t=${t}`;
 const enlaceParte = t => MODO === "local" ? new URL(`parte-${SECTOR}.html?t=${t}`, location.href).href : `${location.origin}/prueba/${SECTOR}/parte/?t=${t}`;
 const ERROR_ACCESO = {terminada:"La prueba ha terminado: ya no se pueden crear enlaces.", demasiados:"Has llegado al máximo de enlaces de la prueba. Quita alguno que no se use.", trabajador:"Guarda primero a esa persona en tu equipo.", guardar:"No se ha podido guardar: revisa tu conexión y vuelve a intentarlo.", red:"Sin conexión. Inténtalo de nuevo."};

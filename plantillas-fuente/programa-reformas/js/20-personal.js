@@ -2,8 +2,18 @@
 let enlaceNuevo = null;   // {nombre, url, tel}: el enlace recién creado (solo se enseña una vez)
 REINICIAR.push(() => { enlaceNuevo = null; });
 const waUrl = (tel, texto) => { let n = String(tel || "").replace(/\D/g, "").replace(/^00/, ""); if (n.length === 9) n = "34" + n; return `https://wa.me/${n.length >= 11 ? n : ""}?text=${encodeURIComponent(texto)}`; };
+/* El enlace recién creado (en Personal o en Ajustes → Usuarios): se enseña una sola vez, para mandarlo */
+function panelEnlace(donde){
+  const e = enlaceNuevo; if (!e || e.donde !== donde) return "";
+  return `<div class="enlace-nuevo" id="enlace-nuevo">
+      <p><strong>Enlace de ${esc(e.nombre)}.</strong> ${esc(e.intro)}</p>
+      <input class="campo" id="enlace-url" readonly value="${esc(e.url)}" aria-label="Enlace de ${esc(e.nombre)}">
+      <div class="fila-btns"><a class="btn" href="${esc(waUrl(e.tel, e.texto))}" target="_blank" rel="noopener">${ico("whatsapp")}Enviar por WhatsApp</a>${UI.btn("Copiar enlace", "acc-copiar", {icono:"copy", sec:true})}${UI.btn("Hecho", "acc-cerrar", {sec:true})}<span class="nota-ok" id="enlace-msg" aria-live="polite"></span></div>
+      <p class="sub">Por seguridad, el enlace solo se ve ahora. Si se pierde, crea uno nuevo: el anterior deja de funcionar.</p></div>`;
+}
 function cajaMovil(){
   if (!activo("partes")) return "";
+  if (!esDueno()) return UI.caja("Partes desde el móvil", `<p class="caja-frase">Tu equipo puede apuntar sus horas desde el móvil y llegan solas a <a href="#" data-ir="partes">Partes de horas</a>. Los enlaces los da el dueño del programa.</p>`, {completo:true, id:"movil"});
   const nota = "Con su enlace, cada uno solo ve sus partes y los nombres de las obras y sus capítulos: nada de precios, costes ni datos de los demás. No guarda la ubicación y no es el registro de jornada. Puedes quitar un enlace cuando quieras: deja de funcionar al momento.";
   if (ACCESOS === null) return UI.caja("Partes desde el móvil", `<p class="vacio-msg">Cargando los enlaces de tu equipo…</p>`, {completo:true, id:"movil", nota});
   const gente = D.trabajadores.filter(t => t.activo !== false && t.enObra !== false);
@@ -13,12 +23,7 @@ function cajaMovil(){
     const btns = soloLectura ? "" : a ? `<span class="fila-btns">${UI.btn("Enlace nuevo", "acc-crear", {sec:true, extra:id})}${UI.btn("Quitar acceso", "acc-quitar", {sec:true, extra:`data-id="${a.id}"`})}</span>` : UI.btn("Crear enlace", "acc-crear", {icono:"send", sec:true, extra:id});
     return [`<strong>${esc(t.nombre || "Sin nombre")}</strong><span class="sub">${esc(t.puesto || "")}</span>`, a ? UI.estado("ok", `Activo desde el ${fFecha(String(a.creado).slice(0, 10))}`) : `<span class="sub">Sin enlace</span>`, u ? fFecha(u) : "—", btns];
   });
-  const msg = n => `Hola, ${n}. Este es tu enlace para apuntar tus horas de obra desde el móvil:\n${enlaceNuevo.url}\nGuárdalo o añádelo a la pantalla de inicio. Es personal: no lo compartas.`;
-  const nuevo = enlaceNuevo ? `<div class="enlace-nuevo" id="enlace-nuevo">
-      <p><strong>Enlace de ${esc(enlaceNuevo.nombre)}.</strong> Mándaselo y que lo abra en su móvil.</p>
-      <input class="campo" id="enlace-url" readonly value="${esc(enlaceNuevo.url)}" aria-label="Enlace de ${esc(enlaceNuevo.nombre)}">
-      <div class="fila-btns"><a class="btn" href="${esc(waUrl(enlaceNuevo.tel, msg(enlaceNuevo.nombre.split(" ")[0])))}" target="_blank" rel="noopener">${ico("whatsapp")}Enviar por WhatsApp</a>${UI.btn("Copiar enlace", "acc-copiar", {icono:"copy", sec:true})}${UI.btn("Hecho", "acc-cerrar", {sec:true})}<span class="nota-ok" id="enlace-msg" aria-live="polite"></span></div>
-      <p class="sub">Por seguridad, el enlace solo se ve ahora. Si se pierde, crea uno nuevo: el anterior deja de funcionar.</p></div>` : "";
+  const nuevo = panelEnlace("personal");
   return UI.caja("Partes desde el móvil", `<p class="caja-frase">Da a cada persona de tu equipo su enlace. Lo abre en su móvil, ve la obra que le toca hoy según el cuadrante y apunta sus horas, el capítulo y una nota. Sus partes llegan solos a <a href="#" data-ir="partes">Partes de horas</a>.</p>${nuevo}`
     + UI.tabla([{t:"Persona"},{t:"Enlace"},{t:"Último parte desde el móvil"},{t:""}], filas, {vacio:"Añade a tu equipo arriba y márcalo «En obra»."}), {completo:true, id:"movil", nota});
 }
@@ -38,7 +43,7 @@ MOD.personal = {
       + `<div class="bloques">` + UI.caja("Tu equipo", UI.tabla([{t:"Nombre"},{t:"Puesto"},{t:"Coste por hora (€)", num:true},{t:"Horas en obras (30 días)"},{t:"Cargado a obras"},{t:"Obras", num:true},{t:""},{t:""}], filas, {vacio:"Sin personas todavía."}),
           {completo:true, nota:"Desmarca «En obra» a quien no trabaja en las obras (oficina, encargado general): su coste va a la estructura y no cuenta en las horas sin imputar. El coste por hora es lo que te cuesta cada persona de verdad: sueldo bruto, Seguridad Social de empresa, pagas extra, vacaciones y ropa, dividido entre las horas que trabaja al año. Pregúntaselo a tu gestoría si no lo tienes."}) + cajaMovil() + cajaCosteHora() + `</div>`;
   },
-  despues(){ if (ACCESOS === null && activo("partes")) cargarAccesos().then(() => { if (actual === "personal") pintarSinMolestar(); }); },
+  despues(){ if (ACCESOS === null && activo("partes") && esDueno()) cargarAccesos().then(() => { if (actual === "personal") pintarSinMolestar(); }); },
   acciones:{
     async "acc-crear"(el){
       const t = trab(el.dataset.id); if (!t) return;
@@ -48,7 +53,9 @@ MOD.personal = {
       el.disabled = true; el.textContent = "Creando…";
       const r = await crearAcceso({rol:"trabajador", trabajador:t.id});
       if (r.error) { pintar(); return avisar(ERROR_ACCESO[r.error] || "No se ha podido crear el enlace. Inténtalo de nuevo."); }
-      enlaceNuevo = {nombre:t.nombre, url:enlaceParte(r.token), tel:t.telefono || ""};
+      const url = enlaceParte(r.token);
+      enlaceNuevo = {donde:"personal", nombre:t.nombre, url, tel:t.telefono || "", intro:"Mándaselo y que lo abra en su móvil.",
+        texto:`Hola, ${t.nombre.split(" ")[0]}. Este es tu enlace para apuntar tus horas de obra desde el móvil:\n${url}\nGuárdalo o añádelo a la pantalla de inicio. Es personal: no lo compartas.`};
       pintar(); requestAnimationFrame(() => $("#enlace-nuevo")?.scrollIntoView({block:"center"}));
     },
     async "acc-quitar"(el){

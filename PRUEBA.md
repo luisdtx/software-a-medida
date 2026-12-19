@@ -20,14 +20,15 @@ Lo único que no se puede evitar del todo es que alguien use otro email distinto
 | Programa de prueba (HTML) | `public/prueba/<sector>/index.html` — se genera con `python3 plantillas-fuente/programa-<sector>/construir.py` |
 | Partes desde el móvil (HTML, construcción) | `public/prueba/reformas/parte/index.html` — lo genera el mismo `construir.py` de construcción |
 | Lógica común | `netlify/lib/prueba.mjs` |
+| Qué ve y qué cambia cada persona del equipo | `netlify/lib/permisos.mjs` — la oficina y los jefes de obra (construcción). El programa lleva una copia para la vista previa (la mete `construir.py`) |
 | `POST /api/prueba/alta` | `netlify/functions/prueba-alta.mjs` — `{ email, sector, negocio, acepto_privacidad }` → envía el enlace |
 | `POST /api/prueba/enlace` | `netlify/functions/prueba-enlace.mjs` — `{ email, sector }` → reenvía el enlace (respuesta igual exista o no) |
-| `GET /api/prueba/estado` | `netlify/functions/prueba-estado.mjs` — `Authorization: Bearer <token>` → `{ activa, diasRestantes, fin, datos, … }` |
+| `GET /api/prueba/estado` | `netlify/functions/prueba-estado.mjs` — `Authorization: Bearer <token>` → `{ activa, diasRestantes, fin, datos, rol, … }`. Con el enlace de la oficina o de un jefe de obra, además `permisos { nombre, margenes }`, sin el email, y el jefe de obra recibe solo lo suyo (ver «Usuarios y permisos») |
 | `GET /api/prueba/estado?solo=version` | Igual, pero solo `{ actualizado, activa }`: para ver si otro dispositivo ha guardado sin descargar todos los datos |
-| `PUT /api/prueba/datos` | `netlify/functions/prueba-datos.mjs` — `Authorization: Bearer <token>`, `{ datos, base }` (máx. 400 KB). `base` es la versión (`actualizado`) sobre la que trabaja el programa: si otro dispositivo ha guardado entre medias responde `409` con `{ datos, actualizado }` y el programa junta los dos cambios y vuelve a guardar. Sin `base` (programa de restauración) guarda sin mirar |
-| `GET/POST/DELETE /api/prueba/accesos` | `netlify/functions/prueba-accesos.mjs` — solo el dueño y solo construcción. Enlaces del equipo: `POST { rol: "trabajador", trabajador }` crea el enlace de una persona de Personal y lo devuelve **una sola vez**; `DELETE ?id=` lo quita. Máximo 40 por prueba |
+| `PUT /api/prueba/datos` | `netlify/functions/prueba-datos.mjs` — `Authorization: Bearer <token>`, `{ datos, base }` (máx. 400 KB). `base` es la versión (`actualizado`) sobre la que trabaja el programa: si otro dispositivo ha guardado entre medias responde `409` con `{ datos, actualizado }` y el programa junta los dos cambios y vuelve a guardar. Sin `base` (programa de restauración) guarda sin mirar. La oficina y los jefes de obra siempre mandan `base`; de lo suyo solo se aplica lo que su acceso permite y, si algo se queda sin aplicar, la respuesta trae `datos` (como han quedado) para que el programa se ponga al día |
+| `GET/POST/DELETE /api/prueba/accesos` | `netlify/functions/prueba-accesos.mjs` — solo el dueño y solo construcción. Enlaces del equipo: `POST { rol: "trabajador" \| "oficina" \| "jefe", trabajador, margenes }` crea el enlace de una persona de Personal y lo devuelve **una sola vez** (`margenes`, solo para el jefe de obra: ve precios y márgenes de sus obras); `DELETE ?id=` lo quita. Cada persona tiene como mucho un enlace de partes y uno al programa (oficina o jefe de obra): uno nuevo anula el anterior. Máximo 40 por prueba |
 | `GET/POST/DELETE /api/prueba/parte` | `netlify/functions/prueba-parte.mjs` — con el enlace de un trabajador. `GET` → su nombre, la obra que le toca hoy según el cuadrante, las obras en marcha (solo nombre y capítulos) y sus partes de 14 días. `POST { id, fecha, obra, cap, horas, nota }` → al buzón (hasta 7 días atrás, 0,25–16 h, obra en marcha). `DELETE ?id=` quita uno suyo que la oficina no haya recogido |
-| `GET/DELETE /api/prueba/buzon` | `netlify/functions/prueba-buzon.mjs` — solo el dueño. Los partes enviados desde el móvil que el programa aún no ha recogido. El programa los mete en sus datos, guarda y luego los quita (`DELETE { ids }`) |
+| `GET/DELETE /api/prueba/buzon` | `netlify/functions/prueba-buzon.mjs` — el dueño y la oficina. Los partes enviados desde el móvil que el programa aún no ha recogido. El programa los mete en sus datos, guarda y luego los quita (`DELETE { ids }`) |
 | `POST /api/prueba/leer` | `netlify/functions/prueba-leer.mjs` — `Authorization: Bearer <token>`, `{ tipo: "albaran" \| "cierre" \| "albaran-obra", imagen: <JPEG base64>, contexto }` → lee con IA la foto de un albarán o del ticket de cierre (restauración: `albaran`, `cierre`) o del albarán o factura de un proveedor de obra (construcción: `albaran-obra`, con la obra y el capítulo propuestos). Cada sector solo puede leer sus documentos. Máximo 40 lecturas por prueba y 80 por IP y día |
 | Limpieza diaria | `netlify/functions/prueba-limpieza.mjs` — borra las pruebas `prueba.retencion_dias` días después de terminar |
 
@@ -42,6 +43,21 @@ Todo lo que cambia una prueba se guarda con «solo si nadie la ha tocado entre m
 - Los partes van al buzón. El programa del dueño lo mira al abrirse, cada 90 segundos mientras está abierto y al volver a la pestaña. Si ya había un parte de esa persona, día, obra y capítulo (por ejemplo, creado desde el cuadrante), manda el del móvil.
 - No guarda la ubicación y no es el registro de jornada.
 - Al borrar la prueba (`prueba.retencion_dias` días después de terminar) se borran también los enlaces del equipo y el buzón.
+
+### Usuarios y permisos (construcción)
+
+En **Ajustes → Usuarios**, el dueño da a una persona de Personal un enlace al programa con uno de estos accesos (las reglas están en `netlify/lib/permisos.mjs`; manda el servidor, el programa solo esconde botones):
+
+| Acceso | Qué ve | Qué puede cambiar |
+|---|---|---|
+| Dueño (enlace del email) | Todo | Todo; es el único que da y quita accesos |
+| Oficina | Todo menos Ajustes y «Tu programa a medida» | Todo menos los ajustes, las listas y los campos propios. No puede borrar obras, clientes, proveedores, personas, presupuestos, facturas, compras, subcontratas, extras, máquinas, pólizas, pedidos, comparativos, precios ni gastos de estructura (si los quita, el servidor los recupera). Recoge el buzón de partes |
+| Jefe de obra | Solo sus obras (las que le tienen como «Jefe de obra» en Obras → Datos): avance, partes, compras, repasos e incidencias. Sin «ve los precios», el servidor ni le manda precios de venta, costes por unidad, costes por hora, cobros ni pagos (cada partida lleva solo su «peso» para calcular el % hecho) | Partes (y quitarlos), compras nuevas (entran como no pagadas; no las quita ni marca pagos), el % hecho de las partidas y su historial, repasos (y quitarlos), incidencias y proveedores nuevos. Nada más |
+| Trabajador | Su pantalla de partes del móvil | Sus partes |
+
+El enlace de la oficina y del jefe de obra es `https://<dominio>/prueba/<sector>/?t=<token>`, como el del dueño. El jefe de obra se pone al día cada 90 segundos con lo que guardan los demás. Quitar el acceso lo corta al momento (también lo que tenga abierto: el siguiente guardado ya no entra).
+
+En la vista previa (`vista-previa/prueba-reformas.html`) los enlaces del equipo también funcionan: abren el programa en otra pestaña con ese acceso y los mismos permisos (el programa hace de servidor con los datos guardados en el navegador).
 
 El enlace del email es `https://<dominio>/prueba/<sector>/?t=<token>`. El programa guarda el token en el navegador y lo quita de la barra de direcciones. Cada prueba admite hasta 5 enlaces válidos a la vez (ordenador, móvil…).
 

@@ -138,11 +138,15 @@ const datosEmpresa = () => ({
   v: 1, ajustes: { negocio: 'Reformas Ebro' },
   trabajadores: [{ id: 't1', nombre: 'Antonio Gil', costeHora: 22, activo: true }, { id: 't2', nombre: 'Marta Sanz', costeHora: 24, activo: true }, { id: 't3', nombre: 'Baja', activo: false }],
   obras: [
-    { id: 'o1', codigo: 'O-1', nombre: 'Reforma Delicias 32', estado: 'curso', equipo: ['t1'], presupuesto: 50000, capitulos: [{ id: 'c1', nombre: 'Albañilería', precio: 900 }], partidas: [{ precio: 33 }] },
-    { id: 'o2', codigo: 'O-2', nombre: 'Baño c/ Predicadores', estado: 'curso', equipo: ['t2'], capitulos: [{ id: 'c9', nombre: 'Fontanería' }] },
+    { id: 'o1', codigo: 'O-1', nombre: 'Reforma Delicias 32', cliente: 'cl1', estado: 'curso', jefe: 't1', equipo: ['t1'], cobro: 'hitos', retencion: 0, capitulos: [{ id: 'c1', nombre: 'Albañilería' }],
+      partidas: [{ id: 'pa1', cap: 'c1', codigo: '01', desc: 'Tabique', ud: 'm²', med: 10, pv: 33, mo: 10, mat: 5, maq: 0, sub: 0, av: 20 }], avances: [] },
+    { id: 'o2', codigo: 'O-2', nombre: 'Baño c/ Predicadores', cliente: 'cl2', estado: 'curso', jefe: 't2', equipo: ['t2'], capitulos: [{ id: 'c9', nombre: 'Fontanería' }], partidas: [], avances: [] },
     { id: 'o3', codigo: 'O-3', nombre: 'Obra cerrada', estado: 'cerrada', capitulos: [] },
   ],
-  partes: [], costes: [{ id: 'k1', importe: 1234 }], semanas: { [lunesM]: { t1: ['o2', 'o2', 'o2', 'o2', 'o2'] } }, cuadrante: {}, ausencias: [],
+  clientes: [{ id: 'cl1', nombre: 'Laura y Daniel', nif: '12345678Z' }, { id: 'cl2', nombre: 'Comunidad Predicadores', nif: 'H50000000' }],
+  proveedores: [{ id: 'pr1', nombre: 'Materiales Ebro', tipo: 'mat', telefono: '', diasPago: 60 }],
+  facturas: [{ id: 'f1', obra: 'o1', importe: 5000 }], repasos: [], incidencias: [], usos: [], maquinas: [],
+  partes: [], costes: [{ id: 'k1', obra: 'o1', fecha: '2026-12-01', importe: 1234, pagado: false, proveedor: 'pr1', concepto: 'Ladrillo' }, { id: 'k2', obra: 'o2', fecha: '2026-12-02', importe: 99, pagado: false }], semanas: { [lunesM]: { t1: ['o2', 'o2', 'o2', 'o2', 'o2'] } }, cuadrante: {}, ausencias: [],
 });
 const guardarDatos = (token, datos, base) => datosF(peticion('/api/prueba/datos', { metodo: 'PUT', token, cuerpo: base === undefined ? { datos } : { datos, base } }));
 
@@ -209,9 +213,9 @@ await comprobar('no se crea enlace para alguien que no está en Personal o no es
   assert.equal((await accesosF(peticion('/api/prueba/accesos', { token: restauracion.token }))).status, 400);
 });
 await comprobar('con el enlace del trabajador no se ven ni se guardan los datos de la empresa', async () => {
-  assert.equal((await estadoF(peticion('/api/prueba/estado', { token: tokenT1 }))).status, 401);
-  assert.equal((await guardarDatos(tokenT1, datosEmpresa())).status, 401);
-  assert.equal((await leer(peticion('/api/prueba/leer', { metodo: 'POST', token: tokenT1, cuerpo: { tipo: 'albaran-obra', imagen: 'QUJD' } }), ctx())).status, 401);
+  assert.equal((await estadoF(peticion('/api/prueba/estado', { token: tokenT1 }))).status, 403);
+  assert.equal((await guardarDatos(tokenT1, datosEmpresa(), null)).status, 403);
+  assert.equal((await leer(peticion('/api/prueba/leer', { metodo: 'POST', token: tokenT1, cuerpo: { tipo: 'albaran-obra', imagen: 'QUJD' } }), ctx())).status, 403);
   assert.equal((await accesosF(peticion('/api/prueba/accesos', { token: tokenT1 }))).status, 403);
   assert.equal((await buzonF(peticion('/api/prueba/buzon', { token: tokenT1 }))).status, 403);
   assert.equal((await parteF(peticion('/api/prueba/parte', { token: emp.token }))).status, 403);
@@ -300,6 +304,156 @@ await comprobar('al borrar la prueba (30 días después) se borran también los 
   assert.equal((await lib.listarBuzon(emp.clave)).length, 0);
   assert.equal((await parteF(peticion('/api/prueba/parte', { token: tokenT1 }))).status, 401);
   assert.equal(await lib.leer(emp.clave), null);
+});
+
+// ===== Paso 3: usuarios y permisos =====
+console.log('\nUsuarios y permisos (oficina y jefe de obra)');
+const emp3 = await nuevaPrueba('reformas');
+const crearAcc = async (cuerpo) => (await accesosF(peticion('/api/prueba/accesos', { metodo: 'POST', token: emp3.token, cuerpo }))).json();
+const estadoDe = async (token) => (await estadoF(peticion('/api/prueba/estado', { token }))).json();
+let tokOfi, tokJefe, tokJefeM, accJefe;
+await comprobar('el dueño da acceso a la oficina y a un jefe de obra; una persona tiene un solo enlace al programa', async () => {
+  assert.equal((await guardarDatos(emp3.token, datosEmpresa(), null)).status, 200);
+  tokOfi = (await crearAcc({ rol: 'oficina', trabajador: 't2' })).token;
+  const j = await crearAcc({ rol: 'jefe', trabajador: 't1', margenes: false });
+  tokJefe = j.token; accJefe = j.acceso;
+  assert.equal(accJefe.margenes, false);
+  assert.ok((await crearAcc({ rol: 'trabajador', trabajador: 't1' })).token);   // su enlace de partes convive con el de jefe
+  const l = (await (await accesosF(peticion('/api/prueba/accesos', { token: emp3.token }))).json()).accesos;
+  assert.deepEqual(l.map((a) => `${a.rol}:${a.trabajador}`).sort(), ['jefe:t1', 'oficina:t2', 'trabajador:t1']);
+  assert.equal((await accesosF(peticion('/api/prueba/accesos', { metodo: 'POST', token: emp3.token, cuerpo: { rol: 'jefazo', trabajador: 't1' } }))).status, 400);
+});
+await comprobar('el jefe de obra sin márgenes recibe solo sus obras, sin precios, costes por unidad ni coste por hora', async () => {
+  const e = await estadoDe(tokJefe);
+  assert.equal(e.rol, 'jefe');
+  assert.equal(e.email, undefined);
+  assert.equal(e.permisos.nombre, 'Antonio Gil');
+  assert.deepEqual(e.datos.obras.map((o) => o.id), ['o1']);
+  assert.deepEqual(Object.keys(e.datos.obras[0].partidas[0]).sort(), ['av', 'cap', 'codigo', 'desc', 'id', 'med', 'peso', 'ud']);
+  assert.equal(e.datos.obras[0].partidas[0].peso, 1);              // lo que pesa en la obra, para el % hecho (sin precios)
+  assert.equal(e.datos.ajustes.objetivoMargen, undefined);
+  assert.equal(e.datos.obras[0].cobro, undefined);
+  assert.deepEqual(e.datos.costes.map((c) => c.id), ['k1']);
+  assert.deepEqual(e.datos.facturas, []);
+  assert.deepEqual(e.datos.clientes.map((c) => c.id), ['cl1']);
+  assert.equal(e.datos.clientes[0].nif, undefined);
+  assert.ok(e.datos.trabajadores.every((t) => t.costeHora === ''));
+  const t = JSON.stringify(e.datos);
+  for (const x of ['"pv"', '"mo"', 'Predicadores', '5000', '12345678Z']) assert.ok(!t.includes(x), x);
+});
+await comprobar('con «ver márgenes» el jefe de obra recibe los precios de sus obras', async () => {
+  tokJefeM = (await crearAcc({ rol: 'jefe', trabajador: 't1', margenes: true })).token;
+  assert.equal((await estadoF(peticion('/api/prueba/estado', { token: tokJefe }))).status, 401);   // el anterior deja de valer
+  const e = await estadoDe(tokJefeM);
+  assert.equal(e.permisos.margenes, true);
+  assert.equal(e.datos.obras[0].partidas[0].pv, 33);
+  assert.equal(e.datos.trabajadores.find((x) => x.id === 't1').costeHora, 22);
+  assert.deepEqual(e.datos.facturas, []);
+  tokJefe = (await crearAcc({ rol: 'jefe', trabajador: 't1', margenes: false })).token;
+});
+await comprobar('el jefe de obra guarda partes, compras y avance de SUS obras; lo demás no se aplica', async () => {
+  const e = await estadoDe(tokJefe), d = structuredClone(e.datos);
+  d.partes.push({ id: 'pj1', fecha: hoyM, trabajador: 't1', obra: 'o1', cap: 'c1', horas: 8, nota: 'mía' });
+  d.partes.push({ id: 'pj2', fecha: hoyM, trabajador: 't2', obra: 'o2', cap: '', horas: 8, nota: 'obra ajena' });
+  d.costes.push({ id: 'kj1', fecha: hoyM, obra: 'o1', cap: 'c1', tipo: 'mat', proveedor: 'prN', concepto: 'Cemento', doc: 'A-1', importe: 208, iva: '21', vence: '', pagado: false });
+  d.costes.push({ id: 'kj2', fecha: hoyM, obra: 'o1', cap: '', tipo: 'mat', proveedor: 'prN', concepto: 'Arena', doc: '', importe: 40, iva: '21', vence: '', pagado: hoyM });   // la da por pagada
+  d.repasos.push({ id: 'rj1', obra: 'o1', desc: 'Sellar plato de ducha', quien: '', estado: 'pendiente', fecha: hoyM });
+  d.costes.find((c) => c.id === 'k1').pagado = true;                 // pagar es cosa de la oficina
+  d.proveedores.push({ id: 'prN', nombre: 'Hormigones del Moncayo', tipo: 'mat', telefono: '', diasPago: 60 });
+  d.obras[0].partidas[0].av = 60;
+  d.obras[0].partidas[0].pv = 1;                                     // intenta poner precio
+  d.obras[0].nombre = 'Cambiado por el jefe';
+  d.obras.push({ id: 'oX', nombre: 'Obra nueva del jefe', estado: 'curso', capitulos: [], partidas: [] });
+  d.trabajadores[0].nombre = 'Otro nombre';
+  d.ajustes.negocio = 'Otra empresa';
+  const r = await guardarDatos(tokJefe, d, e.actualizado);
+  assert.equal(r.status, 200);
+  const b = await r.json();
+  assert.ok(b.datos, 'devuelve los datos como han quedado');
+  assert.deepEqual(b.datos.obras.map((o) => o.id), ['o1']);
+  const full = (await lib.leer(emp3.clave)).datos;
+  assert.ok(full.partes.some((x) => x.id === 'pj1'));
+  assert.ok(!full.partes.some((x) => x.id === 'pj2'));
+  assert.equal(full.costes.find((c) => c.id === 'kj1').importe, 208);
+  assert.equal(full.costes.find((c) => c.id === 'k1').pagado, false);
+  assert.equal(full.costes.find((c) => c.id === 'kj2').pagado, false);   // entra como no pagada
+  assert.ok(full.repasos.some((x) => x.id === 'rj1'));
+  assert.ok(full.proveedores.some((x) => x.id === 'prN'));
+  const o1 = full.obras.find((o) => o.id === 'o1');
+  assert.equal(o1.partidas[0].av, 60);
+  assert.equal(o1.partidas[0].pv, 33);
+  assert.equal(o1.partidas[0].mo, 10);
+  assert.equal(o1.nombre, 'Reforma Delicias 32');
+  assert.equal(o1.cobro, 'hitos');
+  assert.ok(!full.obras.some((o) => o.id === 'oX'));
+  assert.equal(full.trabajadores[0].nombre, 'Antonio Gil');
+  assert.equal(full.trabajadores[0].costeHora, 22);
+  assert.equal(full.ajustes.negocio, 'Reformas Ebro');
+  assert.equal(full.facturas.length, 1);
+  assert.equal(full.obras.find((o) => o.id === 'o2').nombre, 'Baño c/ Predicadores');
+});
+await comprobar('el jefe de obra puede quitar partes y repasos de sus obras, pero no compras', async () => {
+  const e = await estadoDe(tokJefe), d = structuredClone(e.datos);
+  d.partes = d.partes.filter((x) => x.id !== 'pj1');
+  d.repasos = d.repasos.filter((x) => x.id !== 'rj1');
+  d.costes = d.costes.filter((x) => x.id !== 'kj1');
+  const b = await (await guardarDatos(tokJefe, d, e.actualizado)).json();
+  const full = (await lib.leer(emp3.clave)).datos;
+  assert.ok(!full.partes.some((x) => x.id === 'pj1'));
+  assert.ok(!full.repasos.some((x) => x.id === 'rj1'));
+  assert.ok(full.costes.some((x) => x.id === 'kj1'));
+  assert.ok(b.datos.costes.some((x) => x.id === 'kj1'));
+});
+await comprobar('el jefe de obra no recoge el buzón ni crea enlaces, y siempre dice de qué versión parte', async () => {
+  assert.equal((await buzonF(peticion('/api/prueba/buzon', { token: tokJefe }))).status, 403);
+  assert.equal((await accesosF(peticion('/api/prueba/accesos', { token: tokJefe }))).status, 403);
+  assert.equal((await guardarDatos(tokJefe, (await estadoDe(tokJefe)).datos)).status, 400);
+  const vieja = await guardarDatos(tokJefe, (await estadoDe(tokJefe)).datos, '2000-01-01T00:00:00.000Z');
+  assert.equal(vieja.status, 409);
+  const v = await vieja.json();
+  assert.deepEqual(v.datos.obras.map((o) => o.id), ['o1']);      // el 409 también va filtrado
+  assert.deepEqual(v.datos.facturas, []);
+});
+await comprobar('la oficina ve todo, pero no cambia los ajustes ni borra obras ni compras (se recuperan)', async () => {
+  const e = await estadoDe(tokOfi);
+  assert.equal(e.rol, 'oficina');
+  assert.equal(e.email, undefined);
+  assert.equal(e.datos.facturas.length, 1);
+  assert.equal(e.datos.obras.length, 3);
+  const d = structuredClone(e.datos);
+  d.ajustes.negocio = 'La oficina cambia el nombre';
+  d.obras = d.obras.filter((o) => o.id !== 'o2');
+  d.costes = d.costes.filter((c) => c.id !== 'k2');
+  d.clientes.push({ id: 'clN', nombre: 'Cliente nuevo' });
+  d.facturas[0].importe = 5100;
+  d.partes = d.partes.filter((x) => x.id !== 'pj1');
+  d.partes.push({ id: 'po1', fecha: hoyM, trabajador: 't2', obra: 'o2', cap: '', horas: 4, nota: '' });
+  const b = await (await guardarDatos(tokOfi, d, e.actualizado)).json();
+  assert.ok(b.datos);
+  const full = (await lib.leer(emp3.clave)).datos;
+  assert.equal(full.ajustes.negocio, 'Reformas Ebro');
+  assert.ok(full.obras.some((o) => o.id === 'o2'));
+  assert.ok(full.costes.some((c) => c.id === 'k2'));
+  assert.ok(full.clientes.some((c) => c.id === 'clN'));
+  assert.equal(full.facturas[0].importe, 5100);
+  assert.ok(full.partes.some((x) => x.id === 'po1'));
+  assert.ok(b.datos.obras.some((o) => o.id === 'o2'));
+});
+await comprobar('la oficina recoge el buzón y lee albaranes; no gestiona los enlaces', async () => {
+  assert.equal((await buzonF(peticion('/api/prueba/buzon', { token: tokOfi }))).status, 200);
+  assert.equal((await accesosF(peticion('/api/prueba/accesos', { token: tokOfi }))).status, 403);
+  respuestaIA = { lineas: [] };
+  assert.equal((await leer(peticion('/api/prueba/leer', { metodo: 'POST', token: tokOfi, cuerpo: { tipo: 'albaran-obra', imagen: 'QUJD' } }), ctx())).status, 200);
+  assert.equal((await leer(peticion('/api/prueba/leer', { metodo: 'POST', token: tokJefe, cuerpo: { tipo: 'albaran-obra', imagen: 'QUJD' } }), ctx())).status, 200);
+});
+await comprobar('el dueño sigue guardando todo, y al quitar un acceso deja de entrar', async () => {
+  const v = (await estadoDe(emp3.token)).actualizado;
+  const d = (await lib.leer(emp3.clave)).datos; d.ajustes.negocio = 'Nombre del dueño';
+  assert.equal((await guardarDatos(emp3.token, d, v)).status, 200);
+  const acc = (await (await accesosF(peticion('/api/prueba/accesos', { token: emp3.token }))).json()).accesos.find((a) => a.rol === 'oficina');
+  assert.equal((await accesosF(peticion(`/api/prueba/accesos?id=${acc.id}`, { metodo: 'DELETE', token: emp3.token }))).status, 200);
+  assert.equal((await estadoF(peticion('/api/prueba/estado', { token: tokOfi }))).status, 401);
+  assert.equal((await guardarDatos(tokOfi, d, null)).status, 401);
 });
 
 await blobs.stop();

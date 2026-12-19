@@ -30,7 +30,7 @@ export const SECTORES = ['restauracion', 'reformas'];                           
 export const MAX_DATOS = 400_000;                                      // tamaño máximo de los datos de una prueba (bytes)
 const MAX_ENLACES = 5;                                                 // enlaces válidos a la vez (ordenador, móvil…)
 export const MAX_ACCESOS = 40;                                         // enlaces del equipo por prueba
-export const ROLES = ['dueno', 'trabajador'];                          // quién puede entrar en una prueba
+export const ROLES = ['dueno', 'oficina', 'jefe', 'trabajador'];       // quién puede entrar en una prueba (ver permisos.mjs)
 
 const almacen = (nombre) => getStore({ name: nombre, consistency: 'strong' });
 const espera = () => new Promise((res) => setTimeout(res, 30 + Math.random() * 120));
@@ -160,7 +160,9 @@ export async function nuevoAcceso(clave, datosAcceso) {
   const res = await actualizarPrueba(clave, (r) => {
     if (!activa(r)) return { error: 'terminada', status: 403 };
     const antes = r.accesos ?? [];
-    quitados = antes.filter((a) => datosAcceso.trabajador && a.rol === datosAcceso.rol && a.trabajador === datosAcceso.trabajador);
+    // Una persona tiene como mucho un enlace al programa (oficina o jefe de obra) y otro para sus partes
+    const programa = (rol) => rol === 'oficina' || rol === 'jefe';
+    quitados = antes.filter((a) => datosAcceso.trabajador && a.trabajador === datosAcceso.trabajador && (a.rol === datosAcceso.rol || (programa(a.rol) && programa(datosAcceso.rol))));
     const quedan = antes.filter((a) => !quitados.includes(a));
     if (quedan.length >= MAX_ACCESOS) return { error: 'demasiados', status: 409 };
     r.accesos = [...quedan, { ...datosAcceso, id, th, creado: new Date().toISOString() }];
