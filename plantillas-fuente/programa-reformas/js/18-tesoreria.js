@@ -15,7 +15,7 @@ MOD.tesoreria = {
     return UI.cabecera("Tesorería", "Tesorería", "Lo que vas a cobrar y pagar en las próximas 13 semanas, con el saldo que te quedaría cada semana.")
       + UI.pregunta("¿Voy a tener dinero para pagar?", resp)
       + `<div class="kpis">${UI.kpi({etq:"En el banco hoy", val:conSaldo ? fEur0(num(D.ajustes.saldo)) : "—", per:pz.limite ? `Y ${fEur0(pz.disponible)} libres en la póliza` : "Lo actualizas en Ajustes"})}${UI.kpi({etq:"Entra en 30 días", val:fEur0(sum(prox.filter(m => m.importe > 0), m => m.importe)), per:"Cobros y facturación prevista"})}${UI.kpi({etq:"Sale en 30 días", val:fEur0(-sum(prox.filter(m => m.importe < 0), m => m.importe)), per:"Proveedores, nóminas y estructura"})}${UI.kpi({etq:"Saldo más bajo", val:conSaldo ? fEur0(min.saldo) : "—", per:conSaldo ? `Semana del ${fFecha(min.a)}` : "", mal:conSaldo && min.saldo < 0})}</div>`
-      + `<div class="bloques">`
+      + `<div class="bloques">` + cajaBanco()
       + UI.caja("Saldo previsto semana a semana", conSaldo ? G.linea({etq:semanas.map(x => fFecha(x.a).slice(0, 5)), series:[{nombre:"Saldo", vals:semanas.map(x => x.saldo), color:"#17140F", area:true}], cadaEtq:2, cero:true, ...(pz.limite ? {ref:-pz.disponible, refTxt:"Hasta aquí llega tu póliza"} : {})}) : `<p class="vacio-msg">Pon tu saldo de hoy en Ajustes.</p>`, {completo:true, nota:"Incluye los cobros pendientes, lo que queda por facturar de cada obra repartido hasta su fin previsto (cobrado según los días de pago del cliente), los pagos a proveedores, las nóminas del equipo de obra y los gastos de estructura. No incluye impuestos: pregunta a tu gestoría cuánto te toca pagar de IVA y de IRPF o Sociedades."})
       + UI.caja("Pólizas de crédito", UI.tabla([{t:"Banco"},{t:"Límite", num:true},{t:"Dispuesto hoy", num:true},{t:"Interés", num:true},{t:"Vence"},{t:"Notas"},{t:""}], pz.ps.map(p => { const r = `polizas:${p.id}`;
           return [UI.txtT(`${r}:banco`, p.banco, {ancho:"150px"}), UI.numT(`${r}:limite`, p.limite, {ancho:"90px", re:true}), UI.numT(`${r}:dispuesto`, p.dispuesto, {ancho:"90px", re:true}), `<span class="av-in">${UI.numT(`${r}:interes`, p.interes, {ancho:"56px", re:true})}<span>%</span></span>`,
@@ -26,8 +26,21 @@ MOD.tesoreria = {
       + `</div>`;
   },
   acciones:{
+    "extracto-ejemplo"(){ abrirExtracto("Extracto de ejemplo.csv", filasAMovs(partirCsv(extractoEjemplo()))); },
+    "extracto-filtro"(el){ bancoFiltro2 = el.dataset.v; pintar(); },
+    "extracto-marcar"(){ marcarExtracto(); },
+    "extracto-deshacer"(){ deshacerExtracto(); },
+    "extracto-cerrar"(){ banco = null; bancoHecho = null; pintar(); },
+    "extracto-saldo"(){ if (!banco || banco.saldo == null) return; D.ajustes.saldo = banco.saldo; guardar(); pintar(); },
     "poliza-nueva"(){ D.polizas.push({id:uid(), banco:"", limite:"", dispuesto:"", interes:"", vence:"", nota:""}); guardar(); pintar(); },
     async "poliza-quitar"(el){ if (!await confirmar("¿Quitar esta póliza?")) return; D.polizas = D.polizas.filter(p => p.id !== el.dataset.id); guardar(); pintar(); }
+  },
+  ui(el){
+    const m = banco?.movs[+el.dataset.i]; if (!m || m.hecho) return;
+    if (el.dataset.ui === "extracto-ok") { m.ok = el.checked; return pintar(); }
+    if (el.dataset.ui === "extracto-par") { const id = el.value;
+      banco.movs.forEach(x => { if (x !== m && !x.hecho && x.par?.ids.includes(id)) { x.par = null; x.ok = false; } });
+      m.par = id ? {tipo:m.importe > 0 ? "cobro" : "pago", ids:[id]} : null; m.ok = m.seguro = !!id; pintar(); }
   }
 };
 

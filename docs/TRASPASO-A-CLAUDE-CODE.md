@@ -26,7 +26,7 @@ Escrito el 19 de diciembre de 2026 al pasar el trabajo del chat de Claude a Clau
 6. **Git:** trabaja en ramas y abre PR; nunca push directo a `main`. Las fusiona Luis en GitHub.
 7. **Lo generado no se edita a mano:** `public/plantillas/**/index.html` sale de `plantillas-fuente/*.py` (y el escandallo de `plantillas-fuente/escandallo.html`); `public/prueba/<sector>/index.html` y `vista-previa/prueba-<sector>.html` salen de `plantillas-fuente/programa-<sector>/construir.py`. Cambia la fuente y regenera.
 8. **Nada de `confirm()`, `alert()` ni `prompt()`**: el visor de vistas previas los bloquea y parece que los botones no funcionan. Usa los diálogos de la página (`confirmar`, `avisar`, `pedir`, que devuelven promesas; el manejador tiene que ser `async`).
-9. **Sin fotos** en la prueba: el servidor limita los datos a `MAX_DATOS = 400_000` bytes (el logo se reduce a menos de 50 KB).
+9. **Sin fotos** en los datos de la prueba: el servidor limita los datos a `MAX_DATOS = 400_000` bytes (el logo se reduce a menos de 50 KB). Las fotos de obra de construcción van aparte (`/api/prueba/fotos`, almacén `pruebas-fotos`, máximo 60 por prueba).
 10. **Prueba siempre** antes de enseñar nada (ver `pruebas/README.md`). Luis no tolera botones que no hacen nada ni textos que no aparecen.
 
 ## 4. Estado del repositorio (GitHub `luisdtx/software-a-medida`)
@@ -74,6 +74,8 @@ Los informes están como documentos en el Claude de Luis: «Auditoría y plan de
 **Hecho el 19-12-2026:** Luis ha fusionado las PR #6 y #5 en `main` (la #4 iba dentro de la #5). Sigue abierta la **#3 (SEPA)**: revísala con él.
 
 ### Fase 3 del programa de construcción (la terminas tú)
+
+**Estado (diciembre de 2026):** los cinco puntos están hechos, cada uno en su PR (#8 albaranes, #9 partes, #10 usuarios, #11 fotos y #12 banco), pendientes de que Luis las fusione en ese orden. Detalles en `PRUEBA.md`.
 
 Antes de programar, preséntale a Luis un **plan corto** con lo que cada punto necesita (servicios, coste aproximado al mes, límites) y espera su visto bueno en lo que cueste dinero o afecte a datos personales. Después, en este orden, de menos a más riesgo:
 
